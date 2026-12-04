@@ -304,3 +304,24 @@ begin
       ) order by t.created_at desc) from public.tickets t where t.client_id = c.id), '[]'::json)
   );
 end $$;
+
+-- ---------- Gastos programados (pagos que tengo que hacer) ----------
+create table if not exists public.scheduled_expenses (
+  id uuid primary key default gen_random_uuid(),
+  concept text not null,                    -- renovación de dominio, hosting, licencia, renta…
+  provider text,                            -- IONOS, NEUBOX, Google, Manychat…
+  category text,
+  amount numeric(12,2) not null default 0,
+  currency text not null default 'MXN',
+  period text not null default 'mensual' check (period in ('mensual','bimestral','trimestral','semestral','anual','unico')),
+  next_date date not null,
+  status text not null default 'activo' check (status in ('activo','pausado','terminado')),
+  client_id uuid references public.clients(id) on delete set null,   -- si el gasto es por un cliente
+  method text,
+  notes text,
+  created_at timestamptz not null default now()
+);
+alter table public.scheduled_expenses enable row level security;
+drop policy if exists admin_all on public.scheduled_expenses;
+create policy admin_all on public.scheduled_expenses for all to authenticated using (public.is_admin()) with check (public.is_admin());
+alter table public.transactions add column if not exists scheduled_expense_id uuid references public.scheduled_expenses(id) on delete set null;

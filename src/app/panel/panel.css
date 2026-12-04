@@ -472,3 +472,32 @@ body:has(.pa-loading) {
   .pj2-stepper { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pj2-table th:nth-child(3), .pj2-table td:nth-child(3), .pj2-table th:nth-child(5), .pj2-table td:nth-child(5) { display: none; }
 }
+
+/* ---------- Pagos por hacer ---------- */
+.gp-group > header { display: flex; align-items: center; justify-content: space-between; padding: 0.9rem 1.1rem; margin: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.gp-group > header h2 { margin: 0; }
+.gp-group > header strong { color: #fff; }
+.gp-group.late { border-color: rgba(248, 113, 113, 0.4); }
+.gp-group.late > header h2 { color: #fca5a5; }
+.gp-group.soon > header h2 { color: #fde047; }
+.gp-group ul { list-style: none; margin: 0; padding: 0; }
+.gp-group li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto auto; align-items: center; gap: 1rem; padding: 0.8rem 1.1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
+.gp-group li:last-child { border-bottom: 0; }
+.gp-date { display: grid; justify-items: center; padding: 0.35rem 0; border-radius: 0.7rem; background: rgba(255, 255, 255, 0.05); }
+.gp-date b { color: #fff; font-size: 1.2rem; line-height: 1; }
+.gp-date small { color: #8f9bb5; font-size: 0.7rem; text-transform: uppercase; }
+.gp-info { display: grid; gap: 0.15rem; min-width: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.gp-info strong { color: #fff; }
+.gp-info:hover strong { color: #7dd3fc; }
+.gp-info small { color: #7d8aa6; font-size: 0.8rem; }
+.gp-client { display: inline-flex; align-items: center; gap: 0.4rem; color: #a9b6d0; font-size: 0.8rem; }
+.gp-client .pa-avatar { width: 20px; height: 20px; border-radius: 6px; font-size: 0.55rem; padding: 1px; }
+.gp-right { display: grid; justify-items: end; gap: 0.1rem; }
+.gp-right strong { color: #fff; }
+.gp-when { font-size: 0.78rem; font-weight: 700; color: #a9b6d0; }
+.gp-when.soon { color: #facc15; }
+.gp-when.late { color: #f87171; }
+@media (max-width: 640px) {
+  .gp-group li { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .gp-group li > .pa-btn { grid-column: 2 / -1; justify-self: start; }
+}

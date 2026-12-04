@@ -16,6 +16,9 @@ export default function PanelHome() {
   );
   const subs = useQuery<S[]>((sb) => sb.from("subscriptions").select("id,name,amount,period,next_charge,status,clients(name)").eq("status", "activa").order("next_charge") as never);
   const txs = useQuery<Tx[]>((sb) => sb.from("transactions").select("kind,amount,paid,date").gte("date", `${month}-01`) as never);
+  const expenses = useQuery<{ id: string; concept: string; provider: string | null; amount: number; currency: string; next_date: string }[]>((sb) =>
+    sb.from("scheduled_expenses").select("id,concept,provider,amount,currency,next_date").eq("status", "activo").order("next_date") as never
+  );
   const projects = useQuery<P[]>((sb) =>
     sb.from("projects").select("id,name,stage,due_date,clients(name)").not("stage", "in", "(soporte,cancelado,pausado)").order("due_date", { nullsFirst: false }) as never
   );
@@ -28,6 +31,7 @@ export default function PanelHome() {
   const perYear = (subs.data || []).filter((s) => s.period === "anual").reduce((a, s) => a + Number(s.amount), 0);
   const in15 = new Date(Date.now() + 15 * 864e5).toISOString().slice(0, 10);
   const upcoming = (subs.data || []).filter((s) => s.next_charge && s.next_charge <= in15);
+  const toPay = (expenses.data || []).filter((e) => e.next_date <= in15);
   const urgent = (tickets.data || []).filter((t) => t.priority === "urgente" || t.priority === "alta").length;
   const monthName = new Date().toLocaleString("es-MX", { month: "long" });
 
@@ -88,6 +92,28 @@ export default function PanelHome() {
                     </span>
                     <span className={s.next_charge! < today() ? "pa-late" : ""}>{fdate(s.next_charge)}</span>
                     <strong>{money(s.amount)}</strong>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <header style={{ marginTop: "1.2rem" }}>
+            <h2>Pagos por hacer (15 días)</h2>
+            <Link href="/panel/pagos">Pagos</Link>
+          </header>
+          {!toPay.length ? (
+            <Empty>Sin pagos en los próximos 15 días.</Empty>
+          ) : (
+            <ul className="pa-list">
+              {toPay.map((e) => (
+                <li key={e.id}>
+                  <Link href="/panel/pagos">
+                    <span className="pa-grow">
+                      <strong>{e.concept}</strong>
+                      <small>{e.provider || "—"}</small>
+                    </span>
+                    <span className={e.next_date < today() ? "pa-late" : ""}>{fdate(e.next_date)}</span>
+                    <strong className="pa-neg">{money(e.amount, e.currency)}</strong>
                   </Link>
                 </li>
               ))}

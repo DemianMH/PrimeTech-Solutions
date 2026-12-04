@@ -66,3 +66,20 @@ export const txFields = (kind: "ingreso" | "gasto", clients: Opt, projects: Opt)
   { name: "paid", label: kind === "ingreso" ? "Ya está cobrado" : "Ya está pagado", type: "checkbox" },
   { name: "notes", label: "Notas", type: "textarea" },
 ];
+
+export const expenseFields = (clients: Opt): Field[] => [
+  { name: "concept", label: "Qué tengo que pagar", required: true, full: true, placeholder: "Renovación de dominio, hosting, licencia, renta…" },
+  { name: "provider", label: "A quién", placeholder: "IONOS, NEUBOX, Google, Manychat…" },
+  { name: "category", label: "Categoría", type: "select", required: true, options: TX_CATEGORIES.gasto.map((c) => ({ value: c, label: c })) },
+  { name: "amount", label: "Monto", type: "number", required: true },
+  { name: "currency", label: "Moneda", type: "select", required: true, options: [{ value: "MXN", label: "MXN" }, { value: "USD", label: "USD" }] },
+  { name: "period", label: "Se repite", type: "select", required: true, options: Object.entries(PERIODS).map(([v, p]) => ({ value: v, label: p.label })) },
+  { name: "next_date", label: "Fecha de pago", type: "date", required: true },
+  { name: "client_id", label: "Es por el cliente", type: "select", options: clients, hint: "Opcional: si este gasto es por un cliente (su dominio, su hosting…)." },
+  { name: "method", label: "Forma de pago", type: "select", options: ["Tarjeta", "Transferencia", "Efectivo", "Domiciliado", "Otro"].map((v) => ({ value: v, label: v })) },
+  {
+    name: "status", label: "Estado", type: "select", required: true,
+    options: [{ value: "activo", label: "Activo" }, { value: "pausado", label: "Pausado" }, { value: "terminado", label: "Terminado" }],
+  },
+  { name: "notes", label: "Notas", type: "textarea" },
+];

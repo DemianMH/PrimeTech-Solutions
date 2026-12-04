@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { BarChart3, Briefcase, LayoutDashboard, LifeBuoy, LogOut, Menu, Repeat, Users, X } from "lucide-react";
+import { BarChart3, Briefcase, CalendarClock, LayoutDashboard, LifeBuoy, LogOut, Menu, Repeat, Users, X } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase";
 
 const NAV = [
@@ -15,6 +15,7 @@ const NAV = [
   { href: "/panel/proyectos", label: "Proyectos", icon: Briefcase },
   { href: "/panel/suscripciones", label: "Suscripciones", icon: Repeat },
   { href: "/panel/contabilidad", label: "Contabilidad", icon: BarChart3 },
+  { href: "/panel/pagos", label: "Pagos por hacer", icon: CalendarClock },
 ];
 
 export function PanelShell({ children }: { children: ReactNode }) {
