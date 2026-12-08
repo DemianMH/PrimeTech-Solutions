@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase";
 import { layout, panelUrl, quote, sendMail } from "@/lib/mailer";
+import { sendPush } from "@/lib/push";
 
 export const dynamic = "force-dynamic";
 
@@ -16,5 +17,6 @@ export async function POST(req: Request) {
     `💬 Respuesta del cliente en el ticket #${b.number || ""}`,
     layout(`El cliente respondió el ticket #${b.number || ""}`, quote(body), { label: "Abrir en el panel", href: panelUrl(`/tickets/${b.ticketId}`) })
   );
+  await sendPush({ title: `💬 Respuesta en el ticket #${b.number || ""}`, message: body, tags: ["speech_balloon"], click: panelUrl(`/tickets/${b.ticketId}`) });
   return NextResponse.json({ ok: true });
 }

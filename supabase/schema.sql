@@ -325,3 +325,29 @@ alter table public.scheduled_expenses enable row level security;
 drop policy if exists admin_all on public.scheduled_expenses;
 create policy admin_all on public.scheduled_expenses for all to authenticated using (public.is_admin()) with check (public.is_admin());
 alter table public.transactions add column if not exists scheduled_expense_id uuid references public.scheduled_expenses(id) on delete set null;
+
+-- ---------- Resumen diario para notificaciones (ntfy) ----------
+create table if not exists public.app_secrets (key text primary key, value text not null);
+alter table public.app_secrets enable row level security;  -- sin políticas: nadie la lee desde el sitio
+
+create or replace function public.daily_digest(p_secret text) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare lim date := (now() at time zone 'America/Mexico_City')::date + 1;
+begin
+  if not exists (select 1 from public.app_secrets where key = 'digest' and value = p_secret) then
+    raise exception 'no autorizado';
+  end if;
+  return json_build_object(
+    'cobros', coalesce((select json_agg(json_build_object('cliente', c.name, 'servicio', s.name, 'monto', s.amount, 'moneda', s.currency, 'fecha', s.next_charge) order by s.next_charge)
+       from public.subscriptions s join public.clients c on c.id = s.client_id where s.status = 'activa' and s.next_charge <= lim), '[]'),
+    'pagos', coalesce((select json_agg(json_build_object('concepto', e.concept, 'proveedor', e.provider, 'monto', e.amount, 'moneda', e.currency, 'fecha', e.next_date) order by e.next_date)
+       from public.scheduled_expenses e where e.status = 'activo' and e.next_date <= lim), '[]'),
+    'entregas', coalesce((select json_agg(json_build_object('proyecto', p.name, 'cliente', c.name, 'fecha', p.due_date) order by p.due_date)
+       from public.projects p left join public.clients c on c.id = p.client_id
+       where p.stage in ('prospecto','diagnostico','propuesta','construccion','entrega') and p.due_date <= lim + 1), '[]'),
+    'tickets_abiertos', (select count(*) from public.tickets where status in ('nuevo','en_proceso','en_espera')),
+    'tickets_urgentes', (select count(*) from public.tickets where status in ('nuevo','en_proceso') and priority in ('alta','urgente'))
+  );
+end $$;
+revoke all on function public.daily_digest(text) from public;
+grant execute on function public.daily_digest(text) to anon;

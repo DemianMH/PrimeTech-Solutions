@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase";
 import { layout, p, panelUrl, portalUrl, quote, rows, sendMail } from "@/lib/mailer";
+import { PRIORITY_PUSH, sendPush } from "@/lib/push";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,16 @@ export async function POST(req: Request) {
     ["Archivos", files.length ? `${files.length} adjunto(s)` : null],
   ]);
 
+  const prio = str(b.priority, 20) || "normal";
   await Promise.all([
+    sendPush({
+      title: `🎫 #${t.number} · ${t.client}`,
+      message: `${subject}
+${str(b.category, 120)} · prioridad ${prio}${files.length ? ` · ${files.length} adjunto(s)` : ""}`,
+      priority: PRIORITY_PUSH[prio] || 3,
+      tags: prio === "urgente" ? ["rotating_light"] : ["ticket"],
+      click: panelUrl(`/tickets/${t.id}`),
+    }),
     sendMail(
       process.env.NOTIFY_EMAIL,
       `🎫 Ticket #${t.number} · ${t.client}: ${subject}`,
