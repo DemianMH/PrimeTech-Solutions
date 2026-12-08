@@ -1,6 +1,11 @@
 // Campos de los formularios del panel (reutilizados en varias pantallas).
 import type { Field } from "./ui";
-import { PERIODS, STAGES, TX_CATEGORIES } from "@/lib/tickets";
+import { PERIODS, PERSONAL_CATEGORIES, SCOPES, STAGES, TX_CATEGORIES } from "@/lib/tickets";
+
+const catOpts = (kind: "ingreso" | "gasto") => [
+  ...TX_CATEGORIES[kind].map((c) => ({ value: c, label: c })),
+  ...PERSONAL_CATEGORIES[kind].map((c) => ({ value: c, label: `${c} · personal` })),
+];
 
 type Opt = { value: string; label: string }[];
 
@@ -51,6 +56,7 @@ export const subscriptionFields = (clients: Opt): Field[] => [
   { name: "period", label: "Periodo", type: "select", required: true, options: Object.entries(PERIODS).map(([v, p]) => ({ value: v, label: p.label })) },
   { name: "start_date", label: "Inicio", type: "date" },
   { name: "next_charge", label: "Próximo cobro", type: "date", required: true },
+  { name: "remind_days", label: "Avisarme días antes", type: "number", hint: "Alerta al celular con botón para mandarle WhatsApp al cliente y registrar el cobro." },
   { name: "status", label: "Estado", type: "select", required: true, options: ["activa", "pausada", "cancelada"].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) })) },
   { name: "notes", label: "Notas", type: "textarea" },
 ];
@@ -59,7 +65,8 @@ export const txFields = (kind: "ingreso" | "gasto", clients: Opt, projects: Opt)
   { name: "date", label: "Fecha", type: "date", required: true },
   { name: "amount", label: "Monto", type: "number", required: true },
   { name: "concept", label: "Concepto", required: true, full: true },
-  { name: "category", label: "Categoría", type: "select", required: true, options: TX_CATEGORIES[kind].map((c) => ({ value: c, label: c })) },
+  { name: "scope", label: "¿De qué es?", type: "select", required: true, options: SCOPES },
+  { name: "category", label: "Categoría", type: "select", required: true, options: catOpts(kind) },
   { name: "method", label: "Forma de pago", type: "select", options: ["Transferencia", "Efectivo", "Tarjeta", "Depósito", "Otro"].map((v) => ({ value: v, label: v })) },
   { name: "client_id", label: "Cliente", type: "select", options: clients },
   { name: "project_id", label: "Proyecto", type: "select", options: projects },
@@ -70,7 +77,10 @@ export const txFields = (kind: "ingreso" | "gasto", clients: Opt, projects: Opt)
 export const expenseFields = (clients: Opt): Field[] => [
   { name: "concept", label: "Qué tengo que pagar", required: true, full: true, placeholder: "Renovación de dominio, hosting, licencia, renta…" },
   { name: "provider", label: "A quién", placeholder: "IONOS, NEUBOX, Google, Manychat…" },
-  { name: "category", label: "Categoría", type: "select", required: true, options: TX_CATEGORIES.gasto.map((c) => ({ value: c, label: c })) },
+  { name: "scope", label: "¿De qué es?", type: "select", required: true, options: SCOPES },
+  { name: "category", label: "Categoría", type: "select", required: true, options: catOpts("gasto") },
+  { name: "pay_url", label: "Enlace para pagar", type: "url", placeholder: "https://… (portal del proveedor, banco, etc.)", hint: "La alerta del celular tendrá un botón «Ir a pagar» que abre este enlace." },
+  { name: "remind_days", label: "Avisarme días antes", type: "number", hint: "Te llega una alerta al celular desde estos días antes y hasta que lo marques pagado." },
   { name: "amount", label: "Monto", type: "number", required: true },
   { name: "currency", label: "Moneda", type: "select", required: true, options: [{ value: "MXN", label: "MXN" }, { value: "USD", label: "USD" }] },
   { name: "period", label: "Se repite", type: "select", required: true, options: Object.entries(PERIODS).map(([v, p]) => ({ value: v, label: p.label })) },

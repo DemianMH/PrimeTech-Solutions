@@ -1,18 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { Badge, Empty, FormModal, PageHead, Stat, save, remove, useQuery } from "@/components/panel/ui";
+import { useEffect, useRef, useState } from "react";
+import { FaWhatsapp } from "react-icons/fa";
+import { Avatar, Badge, Empty, FormModal, PageHead, Stat, save, remove, useQuery } from "@/components/panel/ui";
 import { subscriptionFields } from "@/components/panel/forms";
 import { supabaseBrowser } from "@/lib/supabase";
 import { PERIODS, addMonths, fdate, money, today } from "@/lib/tickets";
 
 type S = Record<string, unknown> & {
   id: string; client_id: string; name: string; amount: number; currency: string; period: string;
-  next_charge: string | null; status: string; clients: { name: string; color: string } | null;
+  next_charge: string | null; status: string; clients: { name: string; color: string; phone: string | null; logo_url: string | null } | null;
 };
 
 export default function SubscriptionsPage() {
-  const subs = useQuery<S[]>((sb) => sb.from("subscriptions").select("*,clients(name,color)").order("next_charge") as never);
+  const subs = useQuery<S[]>((sb) => sb.from("subscriptions").select("*,clients(name,color,phone,logo_url)").order("next_charge") as never);
   const clients = useQuery<{ id: string; name: string }[]>((sb) => sb.from("clients").select("id,name").order("name") as never);
   const [edit, setEdit] = useState<Record<string, unknown> | null>(null);
   const [flash, setFlash] = useState("");
@@ -39,9 +40,28 @@ export default function SubscriptionsPage() {
     subs.reload();
   };
 
+  // Desde la alerta del celular: /panel/suscripciones?cobrar=<id> abre el registro de ese cobro.
+  const deepLink = useRef(false);
+  useEffect(() => {
+    if (deepLink.current || !subs.data) return;
+    const id = new URLSearchParams(window.location.search).get("cobrar");
+    const s = id && subs.data.find((x) => x.id === id);
+    deepLink.current = true;
+    if (s && s.status === "activa") charge(s);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subs.data]);
+
+  const waLink = (s: S) => {
+    const tel = (s.clients?.phone || "").replace(/D/g, "").slice(-10);
+    if (!tel) return null;
+    const late = s.next_charge && s.next_charge < today();
+    const text = `Hola, te recuerdo que ${late ? "quedó pendiente" : `el ${fdate(s.next_charge)} vence`} el pago de ${s.name} por ${money(s.amount, s.currency)}. ¡Gracias! — PrimeTech Solutions`;
+    return `https://wa.me/52${tel}?text=${encodeURIComponent(text)}`;
+  };
+
   return (
     <>
-      <PageHead title="Suscripciones" sub="Servicios recurrentes de tus clientes y sus fechas de cobro." actions={<button className="pa-btn" onClick={() => setEdit({ currency: "MXN", period: "mensual", status: "activa", start_date: today(), next_charge: today() })}>Nueva suscripción</button>} />
+      <PageHead title="Suscripciones" sub="Servicios recurrentes de tus clientes y sus fechas de cobro." actions={<button className="pa-btn" onClick={() => setEdit({ currency: "MXN", period: "mensual", status: "activa", start_date: today(), next_charge: today(), remind_days: 3 })}>Nueva suscripción</button>} />
       {flash && <p className="pa-flash" onClick={() => setFlash("")}>{flash}</p>}
       <div className="pa-stats">
         <Stat label="Mensualidades" value={`${money(perMonth)} al mes`} hint={`${active.filter((s) => s.period === "mensual").length} clientes pagan cada mes`} accent="#c084fc" />
@@ -71,8 +91,10 @@ export default function SubscriptionsPage() {
               {subs.data.map((s) => (
                 <tr key={s.id}>
                   <td>
-                    <span className="pa-dot" style={{ background: s.clients?.color || "#22d3ee" }} />
-                    {s.clients?.name}
+                    <span className="pj2-cell">
+                      <Avatar name={s.clients?.name || "?"} color={s.clients?.color} logo={s.clients?.logo_url} />
+                      {s.clients?.name}
+                    </span>
                   </td>
                   <td>
                     <button className="pa-link" onClick={() => setEdit(s)}>
@@ -87,9 +109,16 @@ export default function SubscriptionsPage() {
                   </td>
                   <td>
                     {s.status === "activa" && (
-                      <button className="pa-btn small" onClick={() => charge(s)}>
-                        Registrar cobro
-                      </button>
+                      <span className="pa-row-actions">
+                        {waLink(s) && (
+                          <a className="pa-btn ghost small" href={waLink(s)!} target="_blank" rel="noreferrer" title="Recordarle por WhatsApp">
+                            <FaWhatsapp />
+                          </a>
+                        )}
+                        <button className="pa-btn small" onClick={() => charge(s)}>
+                          Registrar cobro
+                        </button>
+                      </span>
                     )}
                   </td>
                 </tr>

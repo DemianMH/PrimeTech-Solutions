@@ -40,6 +40,17 @@ export const TX_CATEGORIES = {
   gasto: ["Equipo / material", "Hosting y dominios", "Software y licencias", "Publicidad", "Transporte", "Comisiones", "Otro gasto"],
 };
 
+/** Categorías para tus finanzas personales (separadas del negocio). */
+export const PERSONAL_CATEGORIES = {
+  ingreso: ["Sueldo / nómina", "Otro ingreso personal"],
+  gasto: ["Casa y servicios", "Comida", "Familia", "Deudas y abonos", "Salud", "Transporte personal", "Entretenimiento", "Otro gasto personal"],
+};
+
+export const SCOPES = [
+  { value: "negocio", label: "Negocio (PrimeTech)" },
+  { value: "personal", label: "Personal" },
+];
+
 export const SUPPORT_CATEGORIES = [
   "Soporte técnico",
   "Reparación de software",

@@ -8,7 +8,7 @@ import { PERIODS, addMonths, fdate, money, today } from "@/lib/tickets";
 import { supabaseBrowser } from "@/lib/supabase";
 
 type Tx = Record<string, unknown> & {
-  id: string; date: string; kind: "ingreso" | "gasto"; amount: number; concept: string; category: string | null; method: string | null;
+  id: string; date: string; kind: "ingreso" | "gasto"; amount: number; scope: string; concept: string; category: string | null; method: string | null;
   paid: boolean; client_id: string | null; project_id: string | null; clients: { name: string } | null; projects: { name: string } | null;
 };
 
@@ -25,14 +25,30 @@ const monthLabel = (ym: string, short = false) => {
 /** Borra un movimiento. Si era el cobro de una suscripción, regresa su «próximo cobro» un periodo. */
 async function deleteTx(row: Record<string, unknown>) {
   const e = await remove("transactions", row.id as string);
-  if (e || !row.subscription_id) return e;
+  if (e) return e;
   const sb = supabaseBrowser();
-  const { data: sub } = await sb.from("subscriptions").select("period,next_charge").eq("id", row.subscription_id as string).single();
-  const months = sub ? PERIODS[sub.period]?.months || 0 : 0;
-  if (!sub?.next_charge || !months) return;
-  const back = addMonths(sub.next_charge, -months);
-  if (confirm(`Este movimiento era el cobro de una suscripción. ¿Regreso su próximo cobro de ${fdate(sub.next_charge)} a ${fdate(back)}?`))
-    await sb.from("subscriptions").update({ next_charge: back }).eq("id", row.subscription_id as string);
+  // Si era el cobro de una suscripción o el pago de un gasto programado, ofrece regresar su fecha.
+  if (row.subscription_id) {
+    const { data: sub } = await sb.from("subscriptions").select("period,next_charge").eq("id", row.subscription_id as string).single();
+    const months = sub ? PERIODS[sub.period]?.months || 0 : 0;
+    if (!sub?.next_charge || !months) return;
+    const back = addMonths(sub.next_charge, -months);
+    if (confirm(`Este movimiento era el cobro de una suscripción. ¿Regreso su próximo cobro de ${fdate(sub.next_charge)} a ${fdate(back)}?`))
+      await sb.from("subscriptions").update({ next_charge: back }).eq("id", row.subscription_id as string);
+  } else if (row.scheduled_expense_id) {
+    const { data: ex } = await sb.from("scheduled_expenses").select("period,next_date,status").eq("id", row.scheduled_expense_id as string).single();
+    if (!ex) return;
+    const months = PERIODS[ex.period]?.months || 0;
+    if (!months && ex.status === "terminado") {
+      if (confirm("Este movimiento era un pago programado único. ¿Lo vuelvo a poner como pendiente?"))
+        await sb.from("scheduled_expenses").update({ status: "activo" }).eq("id", row.scheduled_expense_id as string);
+      return;
+    }
+    if (!months) return;
+    const back = addMonths(ex.next_date, -months);
+    if (confirm(`Este movimiento era un pago programado. ¿Regreso su fecha de ${fdate(ex.next_date)} a ${fdate(back)}?`))
+      await sb.from("scheduled_expenses").update({ next_date: back }).eq("id", row.scheduled_expense_id as string);
+  }
 }
 
 export default function AccountingPage() {
@@ -43,8 +59,11 @@ export default function AccountingPage() {
   const projects = useQuery<{ id: string; name: string }[]>((sb) => sb.from("projects").select("id,name").order("name") as never);
   const [edit, setEdit] = useState<{ kind: "ingreso" | "gasto"; row: Record<string, unknown> } | null>(null);
   const [filter, setFilter] = useState<"todo" | "ingreso" | "gasto" | "pendiente">("todo");
+  const [scope, setScope] = useState<"negocio" | "personal" | "todo">("negocio");
+  const scoped = useMemo(() => (txs.data || []).filter((t) => scope === "todo" || (t.scope || "negocio") === scope), [txs.data, scope]);
+  const newScope = scope === "personal" ? "personal" : "negocio";
 
-  const monthTx = useMemo(() => (txs.data || []).filter((t) => t.date.startsWith(ym)), [txs.data, ym]);
+  const monthTx = useMemo(() => scoped.filter((t) => t.date.startsWith(ym)), [scoped, ym]);
   const sum = (list: Tx[], kind: string, paid?: boolean) =>
     list.filter((t) => t.kind === kind && (paid === undefined || t.paid === paid)).reduce((a, t) => a + Number(t.amount), 0);
   const income = sum(monthTx, "ingreso", true);
@@ -54,7 +73,7 @@ export default function AccountingPage() {
 
   const months = Array.from({ length: 6 }, (_, i) => shift(ym, i - 5));
   const series = months.map((m) => {
-    const l = (txs.data || []).filter((t) => t.date.startsWith(m));
+    const l = scoped.filter((t) => t.date.startsWith(m));
     return { m, inc: sum(l, "ingreso", true), exp: sum(l, "gasto", true) };
   });
   const max = Math.max(1, ...series.flatMap((s) => [s.inc, s.exp]));
@@ -75,16 +94,16 @@ export default function AccountingPage() {
   const pOpts = (projects.data || []).map((p) => ({ value: p.id, label: p.name }));
 
   const exportCsv = () => {
-    const head = "Fecha,Tipo,Concepto,Categoría,Cliente,Proyecto,Forma de pago,Estado,Monto";
+    const head = "Fecha,Ámbito,Tipo,Concepto,Categoría,Cliente,Proyecto,Forma de pago,Estado,Monto";
     const lines = monthTx.map((t) =>
-      [t.date, t.kind, t.concept, t.category, t.clients?.name, t.projects?.name, t.method, t.paid ? "Pagado" : "Pendiente", (t.kind === "gasto" ? -1 : 1) * Number(t.amount)]
+      [t.date, t.scope || "negocio", t.kind, t.concept, t.category, t.clients?.name, t.projects?.name, t.method, t.paid ? "Pagado" : "Pendiente", (t.kind === "gasto" ? -1 : 1) * Number(t.amount)]
         .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
         .join(",")
     );
     const blob = new Blob(["﻿" + [head, ...lines].join("\n")], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `contabilidad-${ym}.csv`;
+    a.download = `contabilidad-${scope}-${ym}.csv`;
     a.click();
   };
 
@@ -98,16 +117,23 @@ export default function AccountingPage() {
             <button className="pa-btn ghost" onClick={exportCsv}>
               <Download size={15} /> Excel (CSV)
             </button>
-            <button className="pa-btn ghost" onClick={() => setEdit({ kind: "gasto", row: { date: today(), paid: true, category: "Otro gasto" } })}>
+            <button className="pa-btn ghost" onClick={() => setEdit({ kind: "gasto", row: { date: today(), paid: true, category: newScope === "personal" ? "Otro gasto personal" : "Otro gasto", scope: newScope } })}>
               + Gasto
             </button>
-            <button className="pa-btn" onClick={() => setEdit({ kind: "ingreso", row: { date: today(), paid: true, category: "Proyecto", method: "Transferencia" } })}>
+            <button className="pa-btn" onClick={() => setEdit({ kind: "ingreso", row: { date: today(), paid: true, category: newScope === "personal" ? "Sueldo / nómina" : "Proyecto", method: "Transferencia", scope: newScope } })}>
               + Ingreso
             </button>
           </>
         }
       />
       <div className="pa-month">
+        <div className="pj2-toggle">
+          {([["negocio", "Negocio"], ["personal", "Personal"], ["todo", "Todo"]] as const).map(([k, l]) => (
+            <button key={k} className={scope === k ? "active" : ""} onClick={() => setScope(k)}>
+              {l}
+            </button>
+          ))}
+        </div>
         <button className="pa-icon" onClick={() => setYm(shift(ym, -1))} aria-label="Mes anterior">
           <ChevronLeft size={18} />
         </button>
@@ -119,7 +145,7 @@ export default function AccountingPage() {
       <div className="pa-stats">
         <Stat label="Ingresos cobrados" value={money(income)} accent="#4ade80" />
         <Stat label="Gastos pagados" value={money(expense)} accent="#fb923c" />
-        <Stat label="Utilidad" value={money(income - expense)} hint={income ? `${Math.round(((income - expense) / income) * 100)}% de margen` : undefined} accent="#38bdf8" />
+        <Stat label={scope === "personal" ? "Lo que te queda" : "Utilidad"} value={money(income - expense)} hint={income ? `${Math.round(((income - expense) / income) * 100)}% de margen` : undefined} accent="#38bdf8" />
         <Stat label="Por cobrar" value={money(toCollect)} hint={toPay ? `${money(toPay)} por pagar` : undefined} accent="#facc15" />
       </div>
 
@@ -206,7 +232,10 @@ export default function AccountingPage() {
               {rows.map((t) => (
                 <tr key={t.id} onClick={() => setEdit({ kind: t.kind, row: t })}>
                   <td className="pa-muted">{fdate(t.date)}</td>
-                  <td>{t.concept}</td>
+                  <td>
+                    {t.concept}
+                    {scope === "todo" && t.scope === "personal" && <span className="gp-personal">Personal</span>}
+                  </td>
                   <td className="pa-muted">{t.category}</td>
                   <td className="pa-muted">{[t.clients?.name, t.projects?.name].filter(Boolean).join(" · ") || "—"}</td>
                   <td>{t.paid ? <Badge label={t.kind === "ingreso" ? "Cobrado" : "Pagado"} color="#4ade80" /> : <Badge label={t.kind === "ingreso" ? "Por cobrar" : "Por pagar"} color="#facc15" />}</td>

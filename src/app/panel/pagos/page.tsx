@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Plus } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, ExternalLink, Plus } from "lucide-react";
 import { Avatar, Badge, Empty, FormModal, PageHead, Stat, remove, save, useQuery } from "@/components/panel/ui";
 import { expenseFields } from "@/components/panel/forms";
 import { supabaseBrowser } from "@/lib/supabase";
@@ -10,6 +10,7 @@ import { PERIODS, addMonths, fdate, money, today } from "@/lib/tickets";
 type E = Record<string, unknown> & {
   id: string; concept: string; provider: string | null; category: string | null; amount: number; currency: string;
   period: string; next_date: string; status: string; client_id: string | null; method: string | null; notes: string | null;
+  pay_url: string | null; scope: string; remind_days: number;
   clients: { name: string; color: string; logo_url: string | null } | null;
 };
 
@@ -49,7 +50,7 @@ export default function ScheduledExpensesPage() {
     const sb = supabaseBrowser();
     const { error } = await sb.from("transactions").insert({
       date: today(), kind: "gasto", amount: e.amount, concept: `${e.concept}${e.provider ? ` · ${e.provider}` : ""}`,
-      category: e.category || "Otro gasto", client_id: e.client_id, method: e.method, paid: true, scheduled_expense_id: e.id,
+      category: e.category || "Otro gasto", client_id: e.client_id, method: e.method, paid: true, scheduled_expense_id: e.id, scope: e.scope || "negocio",
     });
     if (error) return setFlash(error.message);
     const m = PERIODS[e.period]?.months || 0;
@@ -58,6 +59,17 @@ export default function ScheduledExpensesPage() {
     setFlash(`Pago registrado en Contabilidad.${next ? ` Próximo pago: ${fdate(next)}.` : ""}`);
     list.reload();
   };
+
+  // Desde la alerta del celular: /panel/pagos?pagar=<id> abre el registro de ese pago.
+  const deepLink = useRef(false);
+  useEffect(() => {
+    if (deepLink.current || !list.data) return;
+    const id = new URLSearchParams(window.location.search).get("pagar");
+    const e = id && list.data.find((x) => x.id === id);
+    deepLink.current = true;
+    if (e && e.status === "activo") pay(e);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [list.data]);
 
   const group = (title: string, items: E[], tone = "") =>
     !!items.length && (
@@ -77,6 +89,7 @@ export default function ScheduledExpensesPage() {
                 <strong>{e.concept}</strong>
                 <small>
                   {[e.provider, PERIODS[e.period]?.label, e.method].filter(Boolean).join(" · ")}
+                  {e.scope === "personal" && <span className="gp-personal">Personal</span>}
                 </small>
                 {e.clients && (
                   <span className="gp-client">
@@ -88,9 +101,16 @@ export default function ScheduledExpensesPage() {
                 <strong>{money(e.amount, e.currency)}</strong>
                 <When d={e.next_date} />
               </div>
-              <button type="button" className="pa-btn small" onClick={() => pay(e)}>
-                <Check size={14} /> Pagado
-              </button>
+              <span className="pa-row-actions">
+                {e.pay_url && (
+                  <a className="pa-btn ghost small" href={e.pay_url} target="_blank" rel="noreferrer">
+                    <ExternalLink size={14} /> Ir a pagar
+                  </a>
+                )}
+                <button type="button" className="pa-btn small" onClick={() => pay(e)}>
+                  <Check size={14} /> Pagado
+                </button>
+              </span>
             </li>
           ))}
         </ul>
@@ -103,7 +123,7 @@ export default function ScheduledExpensesPage() {
         title="Pagos por hacer"
         sub="Programa tus gastos (dominios, hosting, licencias, renta…) y márcalos como pagados para que pasen a Contabilidad."
         actions={
-          <button className="pa-btn" onClick={() => setEdit({ currency: "MXN", period: "mensual", status: "activo", next_date: today(), category: "Hosting y dominios", method: "Tarjeta" })}>
+          <button className="pa-btn" onClick={() => setEdit({ currency: "MXN", period: "mensual", status: "activo", next_date: today(), category: "Hosting y dominios", method: "Tarjeta", scope: "negocio", remind_days: 3 })}>
             <Plus size={16} /> Programar pago
           </button>
         }

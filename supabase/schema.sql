@@ -351,3 +351,71 @@ begin
 end $$;
 revoke all on function public.daily_digest(text) from public;
 grant execute on function public.daily_digest(text) to anon;
+
+-- ---------- v3: negocio/personal, alertas con botones, flujo ----------
+alter table public.transactions add column if not exists scope text not null default 'negocio' check (scope in ('negocio','personal'));
+alter table public.scheduled_expenses add column if not exists scope text not null default 'negocio' check (scope in ('negocio','personal'));
+alter table public.scheduled_expenses add column if not exists pay_url text;          -- enlace para ir a pagar
+alter table public.scheduled_expenses add column if not exists remind_days int not null default 3;
+alter table public.subscriptions add column if not exists remind_days int not null default 3;
+
+-- Datos para las alertas: lo que vence dentro de su ventana de aviso (o atrasado)
+create or replace function public.daily_digest(p_secret text) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare hoy date := (now() at time zone 'America/Mexico_City')::date;
+begin
+  if not exists (select 1 from public.app_secrets where key = 'digest' and value = p_secret) then
+    raise exception 'no autorizado';
+  end if;
+  return json_build_object(
+    'hoy', hoy,
+    'cobros', coalesce((select json_agg(json_build_object('id', s.id, 'cliente', c.name, 'telefono', c.phone, 'servicio', s.name,
+        'monto', s.amount, 'moneda', s.currency, 'fecha', s.next_charge) order by s.next_charge)
+       from public.subscriptions s join public.clients c on c.id = s.client_id
+       where s.status = 'activa' and s.next_charge <= hoy + s.remind_days), '[]'),
+    'pagos', coalesce((select json_agg(json_build_object('id', e.id, 'concepto', e.concept, 'proveedor', e.provider, 'monto', e.amount,
+        'moneda', e.currency, 'fecha', e.next_date, 'pay_url', e.pay_url, 'scope', e.scope) order by e.next_date)
+       from public.scheduled_expenses e where e.status = 'activo' and e.next_date <= hoy + e.remind_days), '[]'),
+    'entregas', coalesce((select json_agg(json_build_object('proyecto', p.name, 'cliente', c.name, 'fecha', p.due_date) order by p.due_date)
+       from public.projects p left join public.clients c on c.id = p.client_id
+       where p.stage in ('prospecto','diagnostico','propuesta','construccion','entrega') and p.due_date <= hoy + 2), '[]'),
+    'tickets_abiertos', (select count(*) from public.tickets where status in ('nuevo','en_proceso','en_espera')),
+    'tickets_urgentes', (select count(*) from public.tickets where status in ('nuevo','en_proceso') and priority in ('alta','urgente'))
+  );
+end $$;
+
+-- Marcar pagado/cobrado desde el botón de la alerta. Solo vale para la fecha avisada (no cobra dos veces).
+create or replace function public.alert_mark(p_secret text, p_kind text, p_id uuid, p_date date) returns json
+language plpgsql security definer set search_path = public as $$
+declare e public.scheduled_expenses; s public.subscriptions; m int; nxt date;
+begin
+  if not exists (select 1 from public.app_secrets where key = 'digest' and value = p_secret) then
+    raise exception 'no autorizado';
+  end if;
+  if p_kind = 'pago' then
+    select * into e from public.scheduled_expenses where id = p_id;
+    if not found then return json_build_object('ok', false, 'msg', 'No encontrado'); end if;
+    if e.next_date <> p_date or e.status <> 'activo' then return json_build_object('ok', true, 'msg', 'Ya estaba registrado'); end if;
+    insert into public.transactions(date, kind, amount, concept, category, client_id, method, paid, scheduled_expense_id, scope)
+    values ((now() at time zone 'America/Mexico_City')::date, 'gasto', e.amount, e.concept || coalesce(' · ' || e.provider, ''),
+            coalesce(e.category, 'Otro gasto'), e.client_id, e.method, true, e.id, e.scope);
+    m := case e.period when 'mensual' then 1 when 'bimestral' then 2 when 'trimestral' then 3 when 'semestral' then 6 when 'anual' then 12 else 0 end;
+    if m > 0 then nxt := (e.next_date + make_interval(months => m))::date; update public.scheduled_expenses set next_date = nxt where id = e.id;
+    else update public.scheduled_expenses set status = 'terminado' where id = e.id; end if;
+    return json_build_object('ok', true, 'msg', 'Pago registrado: ' || e.concept, 'next', nxt);
+  elsif p_kind = 'cobro' then
+    select * into s from public.subscriptions where id = p_id;
+    if not found then return json_build_object('ok', false, 'msg', 'No encontrado'); end if;
+    if s.next_charge <> p_date or s.status <> 'activa' then return json_build_object('ok', true, 'msg', 'Ya estaba registrado'); end if;
+    insert into public.transactions(date, kind, amount, concept, category, client_id, subscription_id, paid, method, scope)
+    values ((now() at time zone 'America/Mexico_City')::date, 'ingreso', s.amount, s.name || ' · ' || to_char(s.next_charge, 'DD/MM/YYYY'),
+            'Suscripción', s.client_id, s.id, true, 'Transferencia', 'negocio');
+    m := case s.period when 'mensual' then 1 when 'bimestral' then 2 when 'trimestral' then 3 when 'semestral' then 6 when 'anual' then 12 else 0 end;
+    if m > 0 then nxt := (s.next_charge + make_interval(months => m))::date; update public.subscriptions set next_charge = nxt where id = s.id;
+    else update public.subscriptions set status = 'cancelada' where id = s.id; end if;
+    return json_build_object('ok', true, 'msg', 'Cobro registrado: ' || s.name, 'next', nxt);
+  end if;
+  return json_build_object('ok', false, 'msg', 'Tipo no válido');
+end $$;
+revoke all on function public.alert_mark(text, text, uuid, date) from public;
+grant execute on function public.alert_mark(text, text, uuid, date) to anon;

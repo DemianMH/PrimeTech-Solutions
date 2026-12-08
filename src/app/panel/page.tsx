@@ -5,8 +5,8 @@ import { Badge, Empty, PageHead, Stat, useQuery } from "@/components/panel/ui";
 import { TICKET_STATUS, PRIORITY, STAGES, fdate, money, today } from "@/lib/tickets";
 
 type T = { id: string; number: number; subject: string; status: string; priority: string; created_at: string; clients: { name: string } | null };
-type S = { id: string; name: string; amount: number; period: string; next_charge: string | null; status: string; clients: { name: string } | null };
-type Tx = { kind: string; amount: number; paid: boolean; date: string };
+type S = { id: string; name: string; amount: number; currency: string; period: string; next_charge: string | null; status: string; clients: { name: string } | null };
+type Tx = { kind: string; amount: number; paid: boolean; date: string; scope: string };
 type P = { id: string; name: string; stage: string; due_date: string | null; clients: { name: string } | null };
 
 export default function PanelHome() {
@@ -14,10 +14,13 @@ export default function PanelHome() {
   const tickets = useQuery<T[]>((sb) =>
     sb.from("tickets").select("id,number,subject,status,priority,created_at,clients(name)").in("status", ["nuevo", "en_proceso", "en_espera"]).order("created_at", { ascending: false }) as never
   );
-  const subs = useQuery<S[]>((sb) => sb.from("subscriptions").select("id,name,amount,period,next_charge,status,clients(name)").eq("status", "activa").order("next_charge") as never);
-  const txs = useQuery<Tx[]>((sb) => sb.from("transactions").select("kind,amount,paid,date").gte("date", `${month}-01`) as never);
-  const expenses = useQuery<{ id: string; concept: string; provider: string | null; amount: number; currency: string; next_date: string }[]>((sb) =>
-    sb.from("scheduled_expenses").select("id,concept,provider,amount,currency,next_date").eq("status", "activo").order("next_date") as never
+  const subs = useQuery<S[]>((sb) => sb.from("subscriptions").select("id,name,amount,currency,period,next_charge,status,clients(name)").eq("status", "activa").order("next_charge") as never);
+  const txs = useQuery<Tx[]>((sb) => sb.from("transactions").select("kind,amount,paid,date,scope").gte("date", `${month}-01`).eq("scope", "negocio") as never);
+  const expenses = useQuery<{ id: string; concept: string; provider: string | null; amount: number; currency: string; next_date: string; scope: string }[]>((sb) =>
+    sb.from("scheduled_expenses").select("id,concept,provider,amount,currency,next_date,scope").eq("status", "activo").order("next_date") as never
+  );
+  const owed = useQuery<{ name: string; amount: number; stage: string; transactions: { kind: string; amount: number; paid: boolean }[] }[]>((sb) =>
+    sb.from("projects").select("name,amount,stage,transactions(kind,amount,paid)").neq("stage", "cancelado") as never
   );
   const projects = useQuery<P[]>((sb) =>
     sb.from("projects").select("id,name,stage,due_date,clients(name)").not("stage", "in", "(soporte,cancelado,pausado)").order("due_date", { nullsFirst: false }) as never
@@ -35,6 +38,20 @@ export default function PanelHome() {
   const urgent = (tickets.data || []).filter((t) => t.priority === "urgente" || t.priority === "alta").length;
   const monthName = new Date().toLocaleString("es-MX", { month: "long" });
 
+  // Flujo de los próximos 30 días: cobros esperados (suscripciones) contra pagos programados.
+  const in30 = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  const flow = [
+    ...(subs.data || []).filter((s) => s.next_charge && s.next_charge <= in30).map((s) => ({ date: s.next_charge!, label: `${s.clients?.name} · ${s.name}`, amount: Number(s.amount), href: "/panel/suscripciones" })),
+    ...(expenses.data || []).filter((e) => e.next_date <= in30).map((e) => ({ date: e.next_date, label: `${e.concept}${e.provider ? ` · ${e.provider}` : ""}${e.scope === "personal" ? " (personal)" : ""}`, amount: -Number(e.amount), href: "/panel/pagos" })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+  const flowIn = flow.filter((f) => f.amount > 0).reduce((a, f) => a + f.amount, 0);
+  const flowOut = flow.filter((f) => f.amount < 0).reduce((a, f) => a - f.amount, 0);
+  const projectsOwed = (owed.data || []).reduce((a, p) => {
+    const paid = p.transactions.filter((t) => t.kind === "ingreso" && t.paid).reduce((x, t) => x + Number(t.amount), 0);
+    return a + Math.max(0, Number(p.amount || 0) - paid);
+  }, 0);
+  let running = 0;
+
   return (
     <>
       <PageHead title="Hola, Demian" sub={`Así va PrimeTech en ${monthName}.`} actions={<Link className="pa-btn" href="/panel/tickets?nuevo=1">Nuevo ticket</Link>} />
@@ -44,6 +61,41 @@ export default function PanelHome() {
         <Stat label="Gastos del mes" value={money(expense)} hint={`Utilidad ${money(income - expense)}`} accent="#fb923c" />
         <Stat label="Mensualidades" value={`${money(perMonth)} al mes`} hint={`+ ${money(perYear)} al año en renovaciones · ${clients.data?.length ?? 0} clientes activos`} accent="#c084fc" />
       </div>
+
+      <section className="pa-card fl-card">
+        <header>
+          <h2>Flujo de los próximos 30 días</h2>
+          <span className="fl-sum">
+            <span className="pa-pos">+{money(flowIn)}</span>
+            <span className="pa-neg">−{money(flowOut)}</span>
+            <strong className={flowIn - flowOut >= 0 ? "pa-pos" : "pa-neg"}>= {money(flowIn - flowOut)}</strong>
+          </span>
+        </header>
+        {projectsOwed > 0 && (
+          <p className="fl-owed">
+            Además te deben <strong>{money(projectsOwed)}</strong> de proyectos. <Link href="/panel/proyectos">Ver proyectos</Link>
+          </p>
+        )}
+        {!flow.length ? (
+          <Empty>No hay cobros ni pagos programados en los próximos 30 días.</Empty>
+        ) : (
+          <ol className="fl-list">
+            {flow.map((f, i) => {
+              running += f.amount;
+              return (
+                <li key={i} className={f.amount >= 0 ? "in" : "out"}>
+                  <Link href={f.href}>
+                    <time className={f.date < today() ? "pa-late" : ""}>{fdate(f.date)}</time>
+                    <span>{f.label}</span>
+                    <strong>{(f.amount >= 0 ? "+" : "−") + money(Math.abs(f.amount))}</strong>
+                    <small className={running >= 0 ? "" : "pa-neg"}>{money(running)}</small>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
 
       <div className="pa-cols">
         <section className="pa-card">
