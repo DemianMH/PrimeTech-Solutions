@@ -419,3 +419,14 @@ begin
 end $$;
 revoke all on function public.alert_mark(text, text, uuid, date) from public;
 grant execute on function public.alert_mark(text, text, uuid, date) to anon;
+
+-- Red de seguridad: si algún formulario manda el ámbito vacío, se guarda como negocio.
+create or replace function fill_scope() returns trigger language plpgsql as $$
+begin
+  new.scope := coalesce(nullif(new.scope, ''), 'negocio');
+  return new;
+end $$;
+drop trigger if exists trg_tx_scope on transactions;
+create trigger trg_tx_scope before insert or update on transactions for each row execute function fill_scope();
+drop trigger if exists trg_se_scope on scheduled_expenses;
+create trigger trg_se_scope before insert or update on scheduled_expenses for each row execute function fill_scope();

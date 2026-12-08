@@ -328,7 +328,7 @@ export default function ProjectsPage() {
         <FormModal
           title={`Pago de «${payFor.name}»`}
           fields={txFields("ingreso", opts, all.map((p) => ({ value: p.id, label: p.name })))}
-          initial={{ date: today(), paid: true, category: "Proyecto", method: "Transferencia", client_id: payFor.client_id, project_id: payFor.id, concept: `Anticipo · ${payFor.name}` }}
+          initial={{ date: today(), paid: true, category: "Proyecto", method: "Transferencia", client_id: payFor.client_id, project_id: payFor.id, concept: `Anticipo · ${payFor.name}`, scope: "negocio" }}
           onClose={() => setPayFor(null)}
           onSave={async (v) => {
             const e = await save("transactions", { ...v, kind: "ingreso", paid: Boolean(v.paid) });

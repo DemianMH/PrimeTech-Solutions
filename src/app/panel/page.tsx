@@ -88,7 +88,7 @@ export default function PanelHome() {
                     <time className={f.date < today() ? "pa-late" : ""}>{fdate(f.date)}</time>
                     <span>{f.label}</span>
                     <strong>{(f.amount >= 0 ? "+" : "−") + money(Math.abs(f.amount))}</strong>
-                    <small className={running >= 0 ? "" : "pa-neg"}>{money(running)}</small>
+                    <small className={running >= 0 ? "" : "pa-neg"}>{(running < 0 ? "−" : "") + money(Math.abs(running))}</small>
                   </Link>
                 </li>
               );
@@ -176,7 +176,7 @@ export default function PanelHome() {
             <Link href="/panel/proyectos">Proyectos</Link>
           </header>
           {!projects.data?.length ? (
-            <Empty>Sin proyectos en curso.</Empty>
+            <Empty>{(() => { const n = (owed.data || []).filter((p) => p.stage === "soporte").length; return n ? `Nada en construcción. ${n} ${n === 1 ? "proyecto está" : "proyectos están"} en soporte.` : "Sin proyectos en curso."; })()}</Empty>
           ) : (
             <ul className="pa-list">
               {projects.data.slice(0, 6).map((p) => (

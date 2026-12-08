@@ -51,6 +51,8 @@ async function deleteTx(row: Record<string, unknown>) {
   }
 }
 
+const compact = (n: number) => (n < 0 ? "−" : "") + "$" + new Intl.NumberFormat("es-MX", Math.abs(n) < 10000 ? { maximumFractionDigits: 0 } : { notation: "compact", maximumFractionDigits: 1 }).format(Math.abs(n));
+
 export default function AccountingPage() {
   const [ym, setYm] = useState(today().slice(0, 7));
   const from = shift(ym, -5) + "-01";
@@ -160,6 +162,7 @@ export default function AccountingPage() {
                   <i style={{ height: `${(s.exp / max) * 100}%` }} className="exp" />
                 </div>
                 <span>{monthLabel(s.m, true)}</span>
+                <em className={!s.inc && !s.exp ? "zero" : s.inc - s.exp < 0 ? "neg" : ""}>{!s.inc && !s.exp ? "—" : compact(s.inc - s.exp)}</em>
               </button>
             ))}
           </div>

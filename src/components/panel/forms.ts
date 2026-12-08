@@ -3,8 +3,8 @@ import type { Field } from "./ui";
 import { PERIODS, PERSONAL_CATEGORIES, SCOPES, STAGES, TX_CATEGORIES } from "@/lib/tickets";
 
 const catOpts = (kind: "ingreso" | "gasto") => [
-  ...TX_CATEGORIES[kind].map((c) => ({ value: c, label: c })),
-  ...PERSONAL_CATEGORIES[kind].map((c) => ({ value: c, label: `${c} · personal` })),
+  ...TX_CATEGORIES[kind].map((c) => ({ value: c, label: c, scope: "negocio" })),
+  ...PERSONAL_CATEGORIES[kind].map((c) => ({ value: c, label: c, scope: "personal" })),
 ];
 
 type Opt = { value: string; label: string }[];

@@ -88,8 +88,8 @@ export default function SubscriptionsPage() {
               </tr>
             </thead>
             <tbody>
-              {subs.data.map((s) => (
-                <tr key={s.id}>
+              {[...subs.data].sort((a, b) => Number(a.status !== "activa") - Number(b.status !== "activa")).map((s) => (
+                <tr key={s.id} className={s.status === "activa" ? "" : "pa-dim"}>
                   <td>
                     <span className="pj2-cell">
                       <Avatar name={s.clients?.name || "?"} color={s.clients?.color} logo={s.clients?.logo_url} />

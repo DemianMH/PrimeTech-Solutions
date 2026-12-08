@@ -67,7 +67,8 @@ export type Field = {
   name: string;
   label: string;
   type?: "text" | "email" | "tel" | "number" | "date" | "textarea" | "select" | "checkbox" | "color" | "url";
-  options?: { value: string; label: string }[];
+  /** Opciones; las que traen `scope` solo se muestran cuando el campo «scope» del formulario coincide. */
+  options?: { value: string; label: string; scope?: string }[];
   required?: boolean;
   placeholder?: string;
   full?: boolean;
@@ -75,6 +76,21 @@ export type Field = {
 };
 
 type Row = Record<string, unknown>;
+
+/** Traduce los errores de la base de datos a algo entendible. */
+export function friendlyError(msg: string, fields: Field[] = []) {
+  const label = (col: string) => fields.find((f) => f.name === col)?.label || col;
+  let m = msg.match(/null value in column "(\w+)"/);
+  if (m) return `Falta llenar «${label(m[1])}».`;
+  m = msg.match(/violates check constraint "\w*?_(\w+)_check"/);
+  if (m) return `El valor de «${label(m[1])}» no es válido.`;
+  if (/duplicate key/.test(msg)) return "Ya existe un registro igual.";
+  if (/violates foreign key/.test(msg)) return "Este registro está ligado a otros datos (cliente, proyecto o movimientos). Quita esos vínculos primero.";
+  if (/invalid input syntax/.test(msg)) return "Hay un dato con formato incorrecto (fecha o número).";
+  if (/row-level security|JWT|permission denied/i.test(msg)) return "Tu sesión expiró. Recarga la página y vuelve a entrar.";
+  if (/Failed to fetch|NetworkError/i.test(msg)) return "Sin conexión. Revisa tu internet e inténtalo de nuevo.";
+  return msg;
+}
 
 export function FormModal({
   title,
@@ -93,26 +109,55 @@ export function FormModal({
 }) {
   const [values, setValues] = useState<Row>(() => {
     const v: Row = {};
-    fields.forEach((f) => (v[f.name] = initial?.[f.name] ?? (f.type === "checkbox" ? false : "")));
+    fields.forEach((f) => {
+      v[f.name] = initial?.[f.name] ?? (f.type === "checkbox" ? false : "");
+      // Un select obligatorio muestra su primera opción: el valor guardado debe ser esa misma opción.
+      const opts = (f.options || []).filter((o) => !o.scope || !v.scope || o.scope === v.scope);
+      if (f.type === "select" && f.required && opts.length && !opts.some((o) => o.value === v[f.name])) v[f.name] = opts[0].value;
+    });
     return v;
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const set = (name: string, value: unknown) => setValues((p) => ({ ...p, [name]: value }));
+  const optsFor = (f: Field, v: Row = values) => (f.options || []).filter((o) => !o.scope || !v.scope || o.scope === v.scope);
+  const set = (name: string, value: unknown) =>
+    setValues((p) => {
+      const next = { ...p, [name]: value };
+      // Si cambia el ámbito, la categoría debe ser una de las que quedan visibles.
+      fields.forEach((f) => {
+        const o = optsFor(f, next);
+        if (f.type === "select" && f.required && o.length && !o.some((x) => x.value === next[f.name])) next[f.name] = o[0].value;
+      });
+      return next;
+    });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError("");
     const clean: Row = {};
+    const problems: string[] = [];
     fields.forEach((f) => {
-      const v = values[f.name];
-      clean[f.name] = f.type === "number" ? (v === "" ? null : Number(v)) : v === "" ? null : v;
+      let v = values[f.name];
+      if (typeof v === "string") v = v.trim();
+      if (f.type === "number" && v !== "" && v != null) {
+        const n = Number(v);
+        if (!Number.isFinite(n)) problems.push(`«${f.label}» debe ser un número.`);
+        else if (f.name === "amount" && n <= 0) problems.push(`«${f.label}» debe ser mayor a 0.`);
+        else if (n < 0) problems.push(`«${f.label}» no puede ser negativo.`);
+        clean[f.name] = n;
+      } else clean[f.name] = v === "" || v === undefined ? null : v;
+      if (f.required && f.type !== "checkbox" && clean[f.name] == null) problems.push(`Falta llenar «${f.label}».`);
+      if (f.type === "url" && typeof clean[f.name] === "string" && !/^https?:\/\//i.test(clean[f.name] as string)) clean[f.name] = `https://${clean[f.name]}`;
     });
+    if (problems.length) {
+      setBusy(false);
+      return setError(problems.join(" "));
+    }
     const err = await onSave(clean);
     setBusy(false);
-    if (err) setError(err);
+    if (err) setError(friendlyError(err, fields));
     else onClose();
   };
 
@@ -137,7 +182,7 @@ export function FormModal({
                   ) : f.type === "select" ? (
                     <select value={String(values[f.name] ?? "")} required={f.required} onChange={(e) => set(f.name, e.target.value)}>
                       {!f.required && <option value="">—</option>}
-                      {f.options?.map((o) => (
+                      {optsFor(f).map((o) => (
                         <option key={o.value} value={o.value}>
                           {o.label}
                         </option>

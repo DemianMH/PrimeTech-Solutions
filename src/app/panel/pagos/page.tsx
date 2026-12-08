@@ -134,7 +134,7 @@ export default function ScheduledExpensesPage() {
         <Stat label="Por pagar este mes" value={money(sum(dueThisMonth))} hint={`${dueThisMonth.length} pagos`} accent="#fb923c" />
         <Stat label="Próximos 7 días" value={money(sum(week))} hint={week[0] ? `Siguiente: ${week[0].concept}` : "Nada esta semana"} accent="#facc15" />
         <Stat label="Atrasados" value={late.length} hint={late.length ? money(sum(late)) : "Al corriente"} accent="#f87171" />
-        <Stat label="Gastos fijos" value={`${money(fixedMonthly)} al mes`} hint={`+ ${money(fixedYearly)} al año`} accent="#c084fc" />
+        <Stat label="Gastos fijos" value={`${money(fixedMonthly)} al mes`} hint={fixedYearly ? `+ ${money(fixedYearly)} al año` : "Sin pagos anuales"} accent="#c084fc" />
       </div>
 
       {list.loading ? (
