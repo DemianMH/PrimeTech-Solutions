@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { use, useState } from "react";
 import { ArrowLeft, Download, Lock, Mail, Phone, Send } from "lucide-react";
 import { Badge, Empty, useQuery, notify } from "@/components/panel/ui";
 import { supabaseBrowser } from "@/lib/supabase";
@@ -16,15 +16,16 @@ type Ticket = {
   ticket_files: { id: string; name: string; path: string; size: number | null }[];
 };
 
-export default function TicketDetail({ params }: { params: { id: string } }) {
+export default function TicketDetail({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
   const t = useQuery<Ticket>(
     (sb) =>
       sb
         .from("tickets")
         .select("*,clients(id,name,email,phone,portal_token),ticket_messages(id,author,body,internal,created_at),ticket_files(id,name,path,size)")
-        .eq("id", params.id)
+        .eq("id", id)
         .single() as never,
-    [params.id]
+    [id]
   );
   const [body, setBody] = useState("");
   const [internal, setInternal] = useState(false);

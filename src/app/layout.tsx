@@ -83,7 +83,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   };
 
   return (
-    <html lang="es-MX" className={`${inter.variable} ${grotesk.variable} ${marca.variable}`}>
+    <html lang="es-MX" data-scroll-behavior="smooth" className={`${inter.variable} ${grotesk.variable} ${marca.variable}`}>
       <body>
         <MetaPixel />
         <script

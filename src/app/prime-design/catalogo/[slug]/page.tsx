@@ -7,15 +7,15 @@ import { ProductQuoteForm, SpecList } from "@/components/site/PrimeDesign";
 import { designProducts, getDesignProduct } from "@/lib/prime-design";
 
 type PageProps = {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 };
 
 export function generateStaticParams() {
   return designProducts.map((product) => ({ slug: product.slug }));
 }
 
-export function generateMetadata({ params }: PageProps): Metadata {
-  const product = getDesignProduct(params.slug);
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const product = getDesignProduct((await params).slug);
   return {
     title: { absolute: `${product.title} | Prime Design` },
     description: product.use,
@@ -23,8 +23,9 @@ export function generateMetadata({ params }: PageProps): Metadata {
   };
 }
 
-export default function ProductDetailPage({ params }: PageProps) {
-  const product = designProducts.find((item) => item.slug === params.slug);
+export default async function ProductDetailPage({ params }: PageProps) {
+  const { slug } = await params;
+  const product = designProducts.find((item) => item.slug === slug);
   if (!product) {
     notFound();
   }

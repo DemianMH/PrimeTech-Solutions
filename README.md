@@ -2,7 +2,7 @@
 
 Sitio público, Prime Design y panel interno de [primetechsolutionsmx.org](https://primetechsolutionsmx.org).
 
-Next.js 14 (App Router) · React 18 · TypeScript · Supabase · Netlify
+Next.js 16 (App Router) · React 19 · TypeScript · Supabase · Netlify
 
 ## Empezar
 

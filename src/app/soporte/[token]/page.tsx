@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { use, useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, ChevronDown, FileText, Paperclip, Send, X } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { supabasePortal } from "@/lib/supabase";
@@ -18,8 +18,8 @@ const MAX_FILES = 8;
 const MAX_MB = 15;
 const ACCEPT = "image/*,.pdf,.xls,.xlsx,.csv,.doc,.docx,.txt,.zip";
 
-export default function PortalPage({ params }: { params: { token: string } }) {
-  const token = params.token;
+export default function PortalPage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = use(params);
   const [info, setInfo] = useState<Info | null | undefined>(undefined);
   const [tab, setTab] = useState<"nuevo" | "pendientes" | "resueltos">("nuevo");
   const [done, setDone] = useState<number | null>(null);

@@ -7,15 +7,15 @@ import { Cierre, Cubos, Hex, Marco, whatsappUrl } from "@/components/site/Marca"
 import { paymentPolicy, processSteps, serviceBySlug, services } from "@/lib/site";
 
 type PageProps = {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 };
 
 export function generateStaticParams() {
   return services.map((service) => ({ slug: service.slug }));
 }
 
-export function generateMetadata({ params }: PageProps): Metadata {
-  const service = serviceBySlug(params.slug);
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const service = serviceBySlug((await params).slug);
   if (!service) {
     return { title: "Servicio no encontrado" };
   }
@@ -26,8 +26,8 @@ export function generateMetadata({ params }: PageProps): Metadata {
   };
 }
 
-export default function ServiceDetailPage({ params }: PageProps) {
-  const service = serviceBySlug(params.slug);
+export default async function ServiceDetailPage({ params }: PageProps) {
+  const service = serviceBySlug((await params).slug);
   if (!service) {
     notFound();
   }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { use, useState } from "react";
 import { ArrowLeft, Copy, ExternalLink, Mail, Plus, RefreshCw, Trash2, Wrench } from "lucide-react";
 import { Avatar, Badge, Empty, FormModal, Stat, friendlyError, notify, remove, save, useQuery } from "@/components/panel/ui";
 import { clientFields, projectFields, subscriptionFields } from "@/components/panel/forms";
@@ -18,15 +18,16 @@ type Client = Record<string, unknown> & {
   transactions: { id: string; date: string; kind: string; amount: number; currency?: string; concept: string; paid: boolean }[];
 };
 
-export default function ClientDetail({ params }: { params: { id: string } }) {
+export default function ClientDetail({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
   const c = useQuery<Client>(
     (sb) =>
       sb
         .from("clients")
         .select("*,client_services(id,name,active),tickets(id,number,subject,status,priority,created_at),projects(*),subscriptions(*),transactions(id,date,kind,amount,currency,concept,paid)")
-        .eq("id", params.id)
+        .eq("id", id)
         .single() as never,
-    [params.id]
+    [id]
   );
   const [tab, setTab] = useState("tickets");
   const [modal, setModal] = useState<null | { kind: "client" | "project" | "sub"; row?: Record<string, unknown> }>(null);
