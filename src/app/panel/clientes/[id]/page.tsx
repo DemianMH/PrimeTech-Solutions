@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, Copy, ExternalLink, Mail, Plus, Trash2, Wrench } from "lucide-react";
-import { Avatar, Badge, Empty, FormModal, Stat, notify, remove, save, useQuery } from "@/components/panel/ui";
+import { ArrowLeft, Copy, ExternalLink, Mail, Plus, RefreshCw, Trash2, Wrench } from "lucide-react";
+import { Avatar, Badge, Empty, FormModal, Stat, friendlyError, notify, remove, save, useQuery } from "@/components/panel/ui";
 import { clientFields, projectFields, subscriptionFields } from "@/components/panel/forms";
 import { supabaseBrowser } from "@/lib/supabase";
-import { PERIODS, PRIORITY, STAGES, SUPPORT_CATEGORIES, TICKET_STATUS, fdate, money, subsSummary, today } from "@/lib/tickets";
+import { PERIODS, PRIORITY, STAGES, SUPPORT_CATEGORIES, TICKET_STATUS, fdate, money, moneyAll, subsSummary, sumMoney, today } from "@/lib/tickets";
 
 type Client = Record<string, unknown> & {
   id: string; name: string; email: string | null; phone: string | null; contact_name: string | null; industry: string | null;
@@ -15,7 +15,7 @@ type Client = Record<string, unknown> & {
   tickets: { id: string; number: number; subject: string; status: string; priority: string; created_at: string }[];
   projects: (Record<string, unknown> & { id: string; name: string; stage: string; amount: number; due_date: string | null })[];
   subscriptions: (Record<string, unknown> & { id: string; name: string; amount: number; currency: string; period: string; next_charge: string | null; status: string })[];
-  transactions: { id: string; date: string; kind: string; amount: number; concept: string; paid: boolean }[];
+  transactions: { id: string; date: string; kind: string; amount: number; currency?: string; concept: string; paid: boolean }[];
 };
 
 export default function ClientDetail({ params }: { params: { id: string } }) {
@@ -23,7 +23,7 @@ export default function ClientDetail({ params }: { params: { id: string } }) {
     (sb) =>
       sb
         .from("clients")
-        .select("*,client_services(id,name,active),tickets(id,number,subject,status,priority,created_at),projects(*),subscriptions(*),transactions(id,date,kind,amount,concept,paid)")
+        .select("*,client_services(id,name,active),tickets(id,number,subject,status,priority,created_at),projects(*),subscriptions(*),transactions(id,date,kind,amount,currency,concept,paid)")
         .eq("id", params.id)
         .single() as never,
     [params.id]
@@ -41,12 +41,18 @@ export default function ClientDetail({ params }: { params: { id: string } }) {
   const pays = subsSummary(client.subscriptions);
   const nextCharge = client.subscriptions.filter((s) => s.status === "activa" && s.next_charge).map((s) => s.next_charge as string).sort()[0];
   const year = today().slice(0, 4);
-  const billedYear = client.transactions.filter((t) => t.kind === "ingreso" && t.paid && t.date.startsWith(year)).reduce((a, t) => a + Number(t.amount), 0);
-  const owed = client.transactions.filter((t) => t.kind === "ingreso" && !t.paid).reduce((a, t) => a + Number(t.amount), 0);
+  const billedYear = moneyAll(sumMoney(client.transactions.filter((t) => t.kind === "ingreso" && t.paid && t.date.startsWith(year))));
+  const unpaid = client.transactions.filter((t) => t.kind === "ingreso" && !t.paid);
   const clientOpt = [{ value: client.id, label: client.name }];
 
   const toggleSupport = async () => {
     await save("clients", { support_enabled: !client.support_enabled }, client.id);
+    c.reload();
+  };
+  const renewLink = async () => {
+    if (!confirm(`¿Crear un link nuevo para ${client.name}? El link actual dejará de funcionar y tendrás que compartirle el nuevo.`)) return;
+    const { error } = await supabaseBrowser().rpc("renovar_portal", { p_client: client.id });
+    setFlash(error ? friendlyError(error.message) : "Listo: el link anterior ya no funciona. Comparte el nuevo con tu cliente.");
     c.reload();
   };
   const uploadLogo = async (file?: File) => {
@@ -117,17 +123,20 @@ export default function ClientDetail({ params }: { params: { id: string } }) {
             </a>
           )}
           {client.email && (
-            <button className="pa-btn ghost small" onClick={() => { notify({ clientId: client.id, kind: "portal" }); setFlash(`Se envió el link a ${client.email}.`); }}>
+            <button className="pa-btn ghost small" onClick={() => { notify({ clientId: client.id, kind: "portal" }).then((r) => setFlash(r.sent ? `Se envió el link a ${client.email}.` : `El correo no salió (${r.reason}).`)); }}>
               <Mail size={14} /> Enviar por correo
             </button>
           )}
+          <button className="pa-btn ghost small" onClick={renewLink} title="Si el link se filtró, crea uno nuevo y el anterior deja de servir">
+            <RefreshCw size={14} /> Renovar link
+          </button>
         </div>
       </section>
 
       <div className="pa-stats">
         <Stat label="Tickets abiertos" value={open.length} hint={`${client.tickets.length} en total`} accent="#38bdf8" />
         <Stat label="Lo que paga" value={pays[0] || "—"} hint={[...pays.slice(1), nextCharge ? `próximo cobro ${fdate(nextCharge)}` : ""].filter(Boolean).join(" · ") || "Sin suscripción activa"} accent="#c084fc" />
-        <Stat label={`Cobrado en ${year}`} value={money(billedYear)} hint={owed ? `${money(owed)} por cobrar` : "Sin adeudos"} accent="#4ade80" />
+        <Stat label={`Cobrado en ${year}`} value={billedYear} hint={unpaid.length ? `${moneyAll(sumMoney(unpaid))} por cobrar` : "Sin adeudos"} accent="#4ade80" />
         <Stat label="Proyectos" value={client.projects.length} accent="#facc15" />
       </div>
 
@@ -262,9 +271,9 @@ export default function ClientDetail({ params }: { params: { id: string } }) {
                 {[...client.transactions].sort((a, b) => b.date.localeCompare(a.date)).map((t) => (
                   <tr key={t.id}>
                     <td className="pa-muted">{fdate(t.date)}</td>
-                    <td>{t.concept}</td>
+                    <td className="main">{t.concept}</td>
                     <td>{!t.paid && <Badge label={t.kind === "ingreso" ? "Por cobrar" : "Por pagar"} color="#facc15" />}</td>
-                    <td className={t.kind === "ingreso" ? "pa-pos" : "pa-neg"}>{(t.kind === "gasto" ? "−" : "") + money(t.amount)}</td>
+                    <td className={`push ${t.kind === "ingreso" ? "pa-pos" : "pa-neg"}`}>{(t.kind === "gasto" ? "−" : "") + money(t.amount, t.currency)}</td>
                   </tr>
                 ))}
               </tbody>

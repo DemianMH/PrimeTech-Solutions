@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent as RKeyboardEvent, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase";
 
@@ -28,6 +28,30 @@ export function Empty({ children }: { children: ReactNode }) {
   return <div className="pa-empty">{children}</div>;
 }
 
+/** Aviso visible cuando una consulta falla (antes se veía como si no hubiera datos). */
+export function LoadError({ msg, onRetry }: { msg: string; onRetry?: () => void }) {
+  return (
+    <div className="pa-loaderror" role="alert">
+      <strong>No se pudieron cargar los datos.</strong>
+      <p>{friendlyError(msg)}</p>
+      {onRetry && (
+        <button type="button" className="pa-btn small" onClick={onRetry}>
+          Intentar de nuevo
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Renglón de tabla que se abre con clic o con Enter. */
+export const rowProps = (open: () => void) => ({
+  onClick: open,
+  tabIndex: 0,
+  onKeyDown: (e: RKeyboardEvent) => {
+    if (e.key === "Enter" && e.target === e.currentTarget) open();
+  },
+});
+
 export function PageHead({ title, sub, actions }: { title: string; sub?: string; actions?: ReactNode }) {
   return (
     <header className="pa-head">
@@ -41,14 +65,35 @@ export function PageHead({ title, sub, actions }: { title: string; sub?: string;
 }
 
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  const box = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  // Teclado: Esc cierra, Tab se queda dentro de la ventana y al cerrar el foco regresa a donde estaba.
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const before = document.activeElement as HTMLElement | null;
+    const items = () =>
+      Array.from(box.current?.querySelectorAll<HTMLElement>("input,select,textarea,button,a[href]") || []).filter((el) => !el.hasAttribute("disabled") && el.offsetParent);
+    (items().find((el) => /INPUT|SELECT|TEXTAREA/.test(el.tagName)) || items()[0])?.focus();
+    const k = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return close.current();
+      if (e.key !== "Tab") return;
+      const l = items();
+      if (!l.length) return;
+      const edge = e.shiftKey ? l[0] : l[l.length - 1];
+      if (document.activeElement === edge || !box.current?.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? l[l.length - 1] : l[0]).focus();
+      }
+    };
     window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
-  }, [onClose]);
+    return () => {
+      window.removeEventListener("keydown", k);
+      before?.focus?.();
+    };
+  }, []);
   return (
     <div className="pa-modal-bg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`pa-modal ${wide ? "wide" : ""}`} role="dialog" aria-label={title}>
+      <div ref={box} className={`pa-modal ${wide ? "wide" : ""}`} role="dialog" aria-modal="true" aria-label={title}>
         <header>
           <h2>{title}</h2>
           <button type="button" className="pa-icon" onClick={onClose} aria-label="Cerrar">
@@ -88,6 +133,7 @@ export function friendlyError(msg: string, fields: Field[] = []) {
   if (/violates foreign key/.test(msg)) return "Este registro está ligado a otros datos (cliente, proyecto o movimientos). Quita esos vínculos primero.";
   if (/invalid input syntax/.test(msg)) return "Hay un dato con formato incorrecto (fecha o número).";
   if (/row-level security|JWT|permission denied/i.test(msg)) return "Tu sesión expiró. Recarga la página y vuelve a entrar.";
+  if (/schema cache|does not exist|could not find the (function|table)/i.test(msg)) return "Falta correr la actualización de la base de datos en Supabase (supabase/actualizacion-v4.sql).";
   if (/Failed to fetch|NetworkError/i.test(msg)) return "Sin conexión. Revisa tu internet e inténtalo de nuevo.";
   return msg;
 }
@@ -204,7 +250,7 @@ export function FormModal({
             </label>
           ))}
         </div>
-        {error && <p className="pa-error">{error}</p>}
+        {error && <p className="pa-error" role="alert">{error}</p>}
         <footer>
           {onDelete && (
             <button
@@ -213,7 +259,7 @@ export function FormModal({
               onClick={async () => {
                 if (!confirm("¿Eliminar este registro? No se puede deshacer.")) return;
                 const err = await onDelete();
-                if (err) setError(err);
+                if (err) setError(friendlyError(err, fields));
                 else onClose();
               }}
             >
@@ -266,16 +312,21 @@ export async function remove(table: string, id: string) {
   return r.error?.message;
 }
 
-/** Llama a la API de avisos por correo con la sesión del panel. */
+/** Llama a la API de avisos por correo con la sesión del panel. Devuelve si el correo salió de verdad. */
 export async function notify(body: Record<string, unknown>) {
   const { data } = await supabaseBrowser().auth.getSession();
   const token = data.session?.access_token;
-  if (!token) return;
-  await fetch("/api/panel/notify", {
+  if (!token) return { sent: false, reason: "Tu sesión expiró" };
+  return fetch("/api/panel/notify", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify(body),
-  }).catch(() => undefined);
+  })
+    .then(async (r) => {
+      const j = await r.json().catch(() => ({}));
+      return { sent: Boolean(j.sent), reason: String(j.reason || j.error || "") };
+    })
+    .catch(() => ({ sent: false, reason: "Sin conexión" }));
 }
 
 /** Logo del cliente; si no tiene, sus iniciales en su color. */

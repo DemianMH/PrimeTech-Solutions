@@ -491,3 +491,19 @@ body:has(.design-header) {
 .design-cta .design-eyebrow {
   color: var(--kk);
 }
+
+/* Aire entre el titular y su texto (antes salían pegados). */
+.design-hero h1 + p, .design-split h1 + p, .design-section-head h1 + p, .design-section-head h2 + p, .design-portfolio-hero h1 + p, .product-detail-copy h1 + p, .design-cta h2 + p { margin-top: 1rem; }
+.design-eyebrow + h1, .design-eyebrow + h2 { margin-top: 0.8rem; }
+
+@media (max-width: 980px) {
+  /* El menú va a la derecha y deja libre el espacio del foco que cuelga. */
+  .design-mobile-button { margin-left: auto; margin-right: 1.8rem; }
+}
+/* En celular el catálogo va a dos columnas: a una medía más de 40 pantallas. */
+@media (max-width: 620px) {
+  .design-product-grid, .design-product-grid.featured { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+  .design-product-card { padding: 0.6rem; }
+  .design-product-card h3 { font-size: 0.98rem; overflow-wrap: anywhere; }
+  .design-product-card p { display: none; }
+}

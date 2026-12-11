@@ -17,7 +17,8 @@ import {
 } from "@/lib/prime-design";
 
 export const metadata = {
-  title: "Portafolio de invitaciones | Prime Design",
+  title: { absolute: "Portafolio de invitaciones | Prime Design" },
+  alternates: { canonical: "/prime-design/portafolio" },
   description:
     "Invitaciones web, plantillas personalizables e invitaciones PDF creadas por Prime Design.",
 };

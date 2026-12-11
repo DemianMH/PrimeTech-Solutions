@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, ExternalLink, Plus } from "lucide-react";
-import { Avatar, Badge, Empty, FormModal, PageHead, Stat, remove, save, useQuery } from "@/components/panel/ui";
+import { Avatar, Badge, Empty, FormModal, LoadError, PageHead, Stat, friendlyError, remove, save, useQuery } from "@/components/panel/ui";
 import { expenseFields } from "@/components/panel/forms";
 import { supabaseBrowser } from "@/lib/supabase";
-import { PERIODS, addMonths, fdate, money, today } from "@/lib/tickets";
+import { PERIODS, fdate, money, moneyAll, monthlyValue, sumMoney, today } from "@/lib/tickets";
 
 type E = Record<string, unknown> & {
   id: string; concept: string; provider: string | null; category: string | null; amount: number; currency: string;
@@ -38,25 +38,19 @@ export default function ScheduledExpensesPage() {
   const week = active.filter((e) => days(e.next_date) >= 0 && days(e.next_date) <= 7);
   const month = active.filter((e) => days(e.next_date) > 7 && e.next_date <= monthEnd);
   const later = active.filter((e) => e.next_date > monthEnd && days(e.next_date) > 7);
-  const sum = (l: E[]) => l.reduce((a, e) => a + Number(e.amount), 0);
+  const sum = (l: E[]) => moneyAll(sumMoney(l));
   const dueThisMonth = active.filter((e) => e.next_date <= monthEnd);
-  const fixedMonthly = active.filter((e) => e.period === "mensual").reduce((a, e) => a + Number(e.amount), 0);
-  const fixedYearly = active.filter((e) => e.period === "anual").reduce((a, e) => a + Number(e.amount), 0);
+  const fixedMonthly = moneyAll(sumMoney(active.filter((e) => e.period !== "anual"), (e) => monthlyValue(e.amount, e.period)));
+  const yearly = active.filter((e) => e.period === "anual");
   const others = (list.data || []).filter((e) => e.status !== "activo");
 
   /** Registra el gasto en Contabilidad y mueve la fecha al siguiente periodo. */
   const pay = async (e: E) => {
     if (!confirm(`¿Marcar como pagado «${e.concept}» por ${money(e.amount, e.currency)}?`)) return;
-    const sb = supabaseBrowser();
-    const { error } = await sb.from("transactions").insert({
-      date: today(), kind: "gasto", amount: e.amount, concept: `${e.concept}${e.provider ? ` · ${e.provider}` : ""}`,
-      category: e.category || "Otro gasto", client_id: e.client_id, method: e.method, paid: true, scheduled_expense_id: e.id, scope: e.scope || "negocio",
-    });
-    if (error) return setFlash(error.message);
-    const m = PERIODS[e.period]?.months || 0;
-    const next = m ? addMonths(e.next_date, m) : null;
-    await sb.from("scheduled_expenses").update(next ? { next_date: next } : { status: "terminado" }).eq("id", e.id);
-    setFlash(`Pago registrado en Contabilidad.${next ? ` Próximo pago: ${fdate(next)}.` : ""}`);
+    const { data, error } = await supabaseBrowser().rpc("registrar_vencimiento", { p_kind: "pago", p_id: e.id, p_date: e.next_date });
+    if (error) return setFlash(friendlyError(error.message));
+    const r = data as { ok: boolean; msg: string; next?: string; repetido?: boolean };
+    setFlash(r.repetido ? "Ese pago ya estaba registrado." : r.ok ? `Pago registrado en Contabilidad.${r.next ? ` Próximo pago: ${fdate(r.next)}.` : ""}` : r.msg);
     list.reload();
   };
 
@@ -76,7 +70,7 @@ export default function ScheduledExpensesPage() {
       <section className={`pa-card flush gp-group ${tone}`}>
         <header>
           <h2>{title}</h2>
-          <strong>{money(sum(items))}</strong>
+          <strong>{sum(items)}</strong>
         </header>
         <ul>
           {items.map((e) => (
@@ -131,13 +125,15 @@ export default function ScheduledExpensesPage() {
       {flash && <p className="pa-flash" onClick={() => setFlash("")}>{flash}</p>}
 
       <div className="pa-stats">
-        <Stat label="Por pagar este mes" value={money(sum(dueThisMonth))} hint={`${dueThisMonth.length} pagos`} accent="#fb923c" />
-        <Stat label="Próximos 7 días" value={money(sum(week))} hint={week[0] ? `Siguiente: ${week[0].concept}` : "Nada esta semana"} accent="#facc15" />
-        <Stat label="Atrasados" value={late.length} hint={late.length ? money(sum(late)) : "Al corriente"} accent="#f87171" />
-        <Stat label="Gastos fijos" value={`${money(fixedMonthly)} al mes`} hint={fixedYearly ? `+ ${money(fixedYearly)} al año` : "Sin pagos anuales"} accent="#c084fc" />
+        <Stat label="Por pagar este mes" value={sum(dueThisMonth)} hint={`${dueThisMonth.length} pagos`} accent="#fb923c" />
+        <Stat label="Próximos 7 días" value={sum(week)} hint={week[0] ? `Siguiente: ${week[0].concept}` : "Nada esta semana"} accent="#facc15" />
+        <Stat label="Atrasados" value={late.length} hint={late.length ? sum(late) : "Al corriente"} accent="#f87171" />
+        <Stat label="Gastos fijos" value={`${fixedMonthly} al mes`} hint={yearly.length ? `+ ${sum(yearly)} al año` : "Sin pagos anuales"} accent="#c084fc" />
       </div>
 
-      {list.loading ? (
+      {list.error ? (
+        <LoadError msg={list.error} onRetry={list.reload} />
+      ) : list.loading && !list.data ? (
         <Empty>Cargando…</Empty>
       ) : !active.length ? (
         <section className="pa-card">

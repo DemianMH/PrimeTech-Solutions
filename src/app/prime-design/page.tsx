@@ -4,7 +4,8 @@ import { DesignHeroArt, DesignVectorStrip, ProductCard } from "@/components/site
 import { brandServices, designProducts, marketingServices } from "@/lib/prime-design";
 
 export const metadata = {
-  title: "Prime Design | Diseño, impresiones y marketing visual",
+  title: { absolute: "Prime Design | Diseño, impresión y marketing visual en Guadalajara" },
+  alternates: { canonical: "/prime-design" },
   description:
     "Prime Design: catálogo de impresiones, diseño de marca, marketing para redes y piezas visuales para negocios.",
 };
@@ -42,7 +43,7 @@ export default function PrimeDesignPage() {
         <div className="design-section-head">
           <span className="design-eyebrow">Catálogo rápido</span>
           <h2>Productos que tus clientes ven, tocan y recuerdan.</h2>
-          <p>Lonas, viniles, tarjetas, volantes, promocionales y papeleria comercial con solicitud guiada.</p>
+          <p>Lonas, viniles, tarjetas, volantes, promocionales y papelería comercial con solicitud guiada.</p>
         </div>
         <div className="design-product-grid featured">
           {featured.map((product) => (
@@ -59,8 +60,8 @@ export default function PrimeDesignPage() {
         </article>
         <article>
           <Printer size={28} />
-          <h2>Impresion</h2>
-          <p>Materiales impresos para venta, eventos, exhibicion, punto de venta y presentacion profesional.</p>
+          <h2>Impresión</h2>
+          <p>Materiales impresos para venta, eventos, exhibición, punto de venta y presentación profesional.</p>
         </article>
         <article>
           <Megaphone size={28} />
@@ -74,8 +75,8 @@ export default function PrimeDesignPage() {
           <span className="design-eyebrow">Estrategia visual</span>
           <h2>Una marca se recuerda cuando todo se siente conectado.</h2>
           <p>
-            Repetimos con intencion color, tipografia, tono, piezas impresas y contenido digital
-            para que tus clientes reconozcan tu negocio en redes, anuncios y materiales fisicos.
+            Repetimos con intención color, tipografía, tono, piezas impresas y contenido digital
+            para que tus clientes reconozcan tu negocio en redes, anuncios y materiales físicos.
           </p>
         </div>
         <BadgeCheck size={58} />

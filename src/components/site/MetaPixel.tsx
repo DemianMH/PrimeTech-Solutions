@@ -29,19 +29,22 @@ function trackMetaEvent(eventName: string, params?: Record<string, unknown>) {
 function MetaPixelEvents() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  // El panel y el portal de clientes nunca se miden: su dirección lleva la clave del cliente.
+  const isPrivate = Boolean(pathname?.startsWith("/panel") || pathname?.startsWith("/soporte"));
   const skippedInitialPageView = useRef(false);
 
   useEffect(() => {
+    if (isPrivate) return;
     if (!skippedInitialPageView.current) {
       skippedInitialPageView.current = true;
       return;
     }
 
     trackMetaEvent("PageView");
-  }, [pathname, searchParams]);
+  }, [pathname, searchParams, isPrivate]);
 
   useEffect(() => {
-    if (!pixelId || typeof document === "undefined") {
+    if (!pixelId || isPrivate || typeof document === "undefined") {
       return;
     }
 
@@ -66,9 +69,9 @@ function MetaPixelEvents() {
 
     document.addEventListener("click", handleContactClick, true);
     return () => document.removeEventListener("click", handleContactClick, true);
-  }, []);
+  }, [isPrivate]);
 
-  if (!pixelId) {
+  if (!pixelId || isPrivate) {
     return null;
   }
 

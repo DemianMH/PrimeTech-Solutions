@@ -1,5 +1,6 @@
 -- PrimeTech · Sistema de tickets, clientes, proyectos, contabilidad y suscripciones.
 -- Se puede volver a ejecutar sin perder datos (usa IF NOT EXISTS / OR REPLACE).
+-- IMPORTANTE: después de este archivo corre siempre actualizacion-v4.sql.
 
 create extension if not exists pgcrypto;
 
@@ -224,27 +225,15 @@ begin
   return json_build_object('id', t.id, 'number', t.number, 'client', c.name, 'client_email', c.email);
 end $$;
 
-create or replace function public.portal_reply(p_token text, p_ticket uuid, p_body text) returns boolean
-language plpgsql security definer set search_path = public as $$
-declare tid uuid;
-begin
-  select t.id into tid from public.tickets t join public.clients c on c.id = t.client_id
-   where c.portal_token = p_token and t.id = p_ticket;
-  if tid is null or coalesce(trim(p_body),'') = '' then return false; end if;
-  insert into public.ticket_messages(ticket_id, author, body) values (tid, 'cliente', left(p_body,4000));
-  update public.tickets set status = case when status in ('en_espera','resuelto') then 'en_proceso' else status end where id = tid;
-  return true;
-end $$;
-
 create or replace function public.portal_token_ok(p_token text) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.clients where portal_token = p_token and status <> 'inactivo');
 $$;
 
 revoke all on function public.portal_info(text), public.portal_create_ticket(text,text,text,text,text,text,text,text,json),
-  public.portal_reply(text,uuid,text), public.portal_token_ok(text) from public;
+  public.portal_token_ok(text) from public;
 grant execute on function public.portal_info(text), public.portal_create_ticket(text,text,text,text,text,text,text,text,json),
-  public.portal_reply(text,uuid,text), public.portal_token_ok(text) to anon, authenticated;
+  public.portal_token_ok(text) to anon, authenticated;
 
 -- ---------- Archivos adjuntos (bucket privado) ----------
 insert into storage.buckets (id, name, public, file_size_limit)
@@ -255,13 +244,7 @@ drop policy if exists adjuntos_admin on storage.objects;
 create policy adjuntos_admin on storage.objects for all to authenticated
   using (bucket_id = 'adjuntos' and public.is_admin()) with check (bucket_id = 'adjuntos' and public.is_admin());
 
-drop policy if exists adjuntos_portal_insert on storage.objects;
-create policy adjuntos_portal_insert on storage.objects for insert to anon, authenticated
-  with check (bucket_id = 'adjuntos' and public.portal_token_ok((storage.foldername(name))[1]));
-
-drop policy if exists adjuntos_portal_read on storage.objects;
-create policy adjuntos_portal_read on storage.objects for select to anon
-  using (bucket_id = 'adjuntos' and public.portal_token_ok((storage.foldername(name))[1]));
+-- Las reglas de adjuntos del portal y portal_reply están en actualizacion-v4.sql.
 
 -- ---------- Panel: resumen ----------
 create or replace view public.v_month_summary with (security_invoker = true) as

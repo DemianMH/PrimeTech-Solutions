@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, CheckCircle2, CreditCard, TimerReset } from "lucide-react";
-import { ServiceShowcase } from "@/components/site/Visuals";
-import { paymentPolicy, processSteps, serviceBySlug, services, siteConfig } from "@/lib/site";
+import { ArrowLeft, Check } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
+import { Cierre, Cubos, Hex, Marco, whatsappUrl } from "@/components/site/Marca";
+import { paymentPolicy, processSteps, serviceBySlug, services } from "@/lib/site";
 
 type PageProps = {
   params: { slug: string };
@@ -20,11 +20,9 @@ export function generateMetadata({ params }: PageProps): Metadata {
     return { title: "Servicio no encontrado" };
   }
   return {
-    title: service.title,
+    title: `${service.title} en Guadalajara`,
     description: service.summary,
-    alternates: {
-      canonical: `${siteConfig.domain}/servicios/${service.slug}`,
-    },
+    alternates: { canonical: `/servicios/${service.slug}` },
   };
 }
 
@@ -34,107 +32,100 @@ export default function ServiceDetailPage({ params }: PageProps) {
     notFound();
   }
   const Icon = service.icon;
-  const whatsappHref = `https://wa.me/${siteConfig.phone}?text=${encodeURIComponent(
-    `Hola PrimeTech, quiero cotizar ${service.title}.`
-  )}`;
+  const mensaje = `Hola PrimeTech, quiero cotizar ${service.title}.`;
 
   return (
-    <>
-      <section className="service-hero" style={{ "--accent": service.accent } as CSSProperties}>
-        <div>
-          <Link href="/servicios" className="back-link">
-            <ArrowLeft size={16} /> Todos los servicios
-          </Link>
-          <span className="eyebrow">PrimeTech Solutions</span>
-          <h1>{service.title}</h1>
-          <p>{service.summary}</p>
-          <div className="hero-actions">
-            <a className="primary-action" href={whatsappHref} target="_blank" rel="noreferrer">
-              Cotizar servicio <ArrowRight size={18} />
-            </a>
-            <Link href="/contacto" className="secondary-action">
-              Agendar diagnostico
+    <div className="m">
+      <section className="m-hero">
+        <Cubos />
+        <div className="m-in m-page dos">
+          <div>
+            <Link href="/servicios" className="m-back">
+              <ArrowLeft size={18} /> Todos los servicios
             </Link>
+            <h1>{service.title}</h1>
+            <p>{service.summary}</p>
+            <div className="m-btns">
+              <a className="m-btn" href={whatsappUrl(mensaje)} target="_blank" rel="noreferrer">
+                <FaWhatsapp size={20} /> Cotizar por WhatsApp
+              </a>
+              <Link href="/contacto" className="m-btn linea">
+                Agendar diagnóstico
+              </Link>
+            </div>
+          </div>
+          {service.slug === "sitios-web" ? (
+            <Marco slug="constructora-444" alt="Sitio de Constructora 4:44, hecho por PrimeTech" sizes="(max-width: 980px) 92vw, 520px" priority />
+          ) : (
+            <div className="m-icono" aria-hidden="true">
+              <Hex />
+              <Icon size={110} strokeWidth={1.6} />
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="m-sec">
+        <div className="m-in m-detalle">
+          <div>
+            <h2>Qué incluye</h2>
+            <ul className="m-checks">
+              {service.deliverables.map((item) => (
+                <li key={item}>
+                  <Check size={22} strokeWidth={3} /> {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <aside className="m-nota-caja">
+            <h2>Qué ganas</h2>
+            <ul className="m-checks">
+              {service.outcomes.map((outcome) => (
+                <li key={outcome}>
+                  <Check size={22} strokeWidth={3} /> {outcome}
+                </li>
+              ))}
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section className="m-sec m-suave">
+        <div className="m-in">
+          <h2>Cómo lo hacemos</h2>
+          <ol className="m-pasos">
+            {processSteps.map((step, i) => (
+              <li key={step.title}>
+                <b aria-hidden="true">{i + 1}</b>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="m-sec">
+        <div className="m-in m-faq">
+          <h2>Antes de cotizar</h2>
+          <div>
+            {service.faq.map(([question, answer]) => (
+              <details key={question}>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+            <details>
+              <summary>¿Cómo se paga?</summary>
+              <p>{paymentPolicy.join(" ")}</p>
+            </details>
           </div>
         </div>
-        <div className="service-visual-panel">
-          <ServiceShowcase
-            accent={service.accent}
-            type={service.slug}
-            title={service.shortTitle}
-            icon={<Icon size={54} />}
-          />
-          <div className="scan-card">
-            <Icon size={22} />
-            <strong>{service.hook}</strong>
-          </div>
-        </div>
       </section>
 
-      <section className="section-wrap service-detail-grid">
-        <article className="detail-card big">
-          <h2>Que realizamos</h2>
-          <p>{service.hook}</p>
-          <ul className="check-list">
-            {service.deliverables.map((item) => (
-              <li key={item}>
-                <CheckCircle2 size={18} /> {item}
-              </li>
-            ))}
-          </ul>
-        </article>
-        <article className="detail-card">
-          <h2>Pago y cambios</h2>
-          <ul className="policy-list">
-            {paymentPolicy.map((policy) => (
-              <li key={policy}>
-                <CreditCard size={17} /> {policy}
-              </li>
-            ))}
-          </ul>
-        </article>
-        <article className="detail-card">
-          <h2>Resultados esperados</h2>
-          <ul className="policy-list">
-            {service.outcomes.map((outcome) => (
-              <li key={outcome}>
-                <TimerReset size={17} /> {outcome}
-              </li>
-            ))}
-          </ul>
-        </article>
-      </section>
-
-      <section className="process-section muted">
-        <div className="section-heading compact">
-          <span className="eyebrow">Entrega</span>
-          <h2>Proceso de trabajo para este servicio.</h2>
-        </div>
-        <div className="timeline">
-          {processSteps.map((step, index) => (
-            <article key={step.title} className="timeline-item">
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="faq-section">
-        <div className="section-heading compact">
-          <span className="eyebrow">Preguntas</span>
-          <h2>Respuestas rápidas antes de cotizar.</h2>
-        </div>
-        <div className="faq-grid">
-          {service.faq.map(([question, answer]) => (
-            <article key={question}>
-              <h3>{question}</h3>
-              <p>{answer}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-    </>
+      <Cierre title={service.slug === "sitios-web" ? "Empecemos tu página." : undefined} mensaje={mensaje}>
+        <p>El diagnóstico no cuesta y te contestamos con los siguientes pasos.</p>
+      </Cierre>
+    </div>
   );
 }

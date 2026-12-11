@@ -3,7 +3,8 @@ import { ArrowRight, BadgeCheck, Palette, PenTool, Sparkles } from "lucide-react
 import { brandServices } from "@/lib/prime-design";
 
 export const metadata = {
-  title: "Diseño de marca | Prime Design",
+  title: { absolute: "Diseño de marca | Prime Design" },
+  alternates: { canonical: "/prime-design/branding" },
   description: "Identidad visual, branding y materiales comerciales para negocios.",
 };
 
@@ -25,7 +26,7 @@ export default function BrandingPage() {
         <div className="brand-board">
           <span><Palette size={28} /> Color</span>
           <span><PenTool size={28} /> Logo</span>
-          <span><BadgeCheck size={28} /> Guia</span>
+          <span><BadgeCheck size={28} /> Guía</span>
           <span><Sparkles size={28} /> Piezas</span>
         </div>
       </div>

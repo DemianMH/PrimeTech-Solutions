@@ -138,11 +138,10 @@ const embeddableUrls = new Set([
   "https://tersusclean.com.mx",
   "https://portofinoconway.com",
   "https://berecardenascosmetologia.com.mx/",
-  "https://rifaselguero.com.mx/",
 ]);
 
 /** Sitios que ya no responden (dominio vencido o servidor caído). */
-const offlineSlugs = new Set(["sorteo-mike", "inapecc"]);
+const offlineSlugs = new Set(["sorteo-mike", "rifas-el-guero"]);
 
 const accents = ["#38bdf8", "#a78bfa", "#34d399", "#fb7185", "#fbbf24", "#22d3ee", "#f472b6", "#60a5fa", "#4ade80", "#f97316"];
 

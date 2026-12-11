@@ -17,8 +17,9 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: PageProps): Metadata {
   const product = getDesignProduct(params.slug);
   return {
-    title: `${product.title} | Prime Design`,
+    title: { absolute: `${product.title} | Prime Design` },
     description: product.use,
+    alternates: { canonical: `/prime-design/catalogo/${product.slug}` },
   };
 }
 

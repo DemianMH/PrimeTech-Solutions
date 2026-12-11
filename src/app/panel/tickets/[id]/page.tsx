@@ -45,8 +45,8 @@ export default function TicketDetail({ params }: { params: { id: string } }) {
     if (patch.status) {
       await sb.from("ticket_messages").insert({ ticket_id: ticket.id, author: "sistema", body: `Estado cambiado a «${TICKET_STATUS[patch.status].label}».` });
       if (mailTo && sendMail) {
-        notify({ ticketId: ticket.id, kind: "status" });
-        setFlash(`Se avisó a ${mailTo} del nuevo estado.`);
+        const r = await notify({ ticketId: ticket.id, kind: "status" });
+        setFlash(r.sent ? `Se avisó a ${mailTo} del nuevo estado.` : `El estado cambió, pero el correo no salió (${r.reason}).`);
       }
     }
     t.reload();
@@ -58,13 +58,14 @@ export default function TicketDetail({ params }: { params: { id: string } }) {
     setBusy(true);
     const sb = supabaseBrowser();
     const { error } = await sb.from("ticket_messages").insert({ ticket_id: ticket.id, author: "primetech", body, internal });
+    let mail: { sent: boolean; reason: string } | null = null;
     if (!error && !internal) {
       if (ticket.status === "nuevo") await sb.from("tickets").update({ status: "en_proceso" }).eq("id", ticket.id);
-      if (mailTo && sendMail) notify({ ticketId: ticket.id, kind: "reply", message: body });
+      if (mailTo && sendMail) mail = await notify({ ticketId: ticket.id, kind: "reply", message: body });
     }
     setBusy(false);
     if (error) return setFlash(error.message);
-    setFlash(internal ? "Nota interna guardada." : mailTo && sendMail ? `Respuesta enviada a ${mailTo}.` : "Respuesta guardada.");
+    setFlash(internal ? "Nota interna guardada." : mail ? (mail.sent ? `Respuesta enviada a ${mailTo}.` : `Respuesta guardada, pero el correo no salió (${mail.reason}).`) : "Respuesta guardada.");
     setBody("");
     t.reload();
   };

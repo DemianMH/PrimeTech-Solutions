@@ -27,6 +27,7 @@ export function ProductQuoteForm({ product }: { product: DesignProduct }) {
     if (comments) lines.push(`• Comentarios: ${comments}`);
     if (hasFile) lines.push("", "Tengo archivo de diseño, te lo envío por aquí.");
     const url = `https://wa.me/${designBrand.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
+    window.fbq?.("track", "Lead", { content_name: product.title });
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
@@ -50,7 +51,7 @@ export function ProductQuoteForm({ product }: { product: DesignProduct }) {
       {extraFields.map((field, i) => (
         <label key={field}>
           {field}
-          {field.toLowerCase().includes("diseño") || field.toLowerCase().includes("diseno") ? (
+          {field.toLowerCase().includes("diseño") && !field.toLowerCase().includes("subir") ? (
             <select name={`campo-${i}`}>
               <option>Con diseño desde cero</option>
               <option>Con ajuste a diseño existente</option>

@@ -1,14 +1,10 @@
 import {
-  Bot,
   BrainCircuit,
   Camera,
   Cloud,
   Code2,
   Cpu,
-  HardDrive,
   Network,
-  ShieldCheck,
-  Sparkles,
   Wrench,
   Zap,
 } from "lucide-react";
@@ -18,9 +14,10 @@ export const siteConfig = {
   domain: "https://primetechsolutionsmx.org",
   phone: "523330620287",
   email: "contacto@primetechsolutionsmx.org",
-  location: "Guadalajara, Jalisco, Mexico",
+  location: "Guadalajara, Jalisco, México",
+  youtube: "https://www.youtube.com/channel/UCo1BWqilY_pDqHLSSEYQlEA",
   description:
-    "Soluciones de tecnología, automatización, sitios web, IA, CCTV, nube e infraestructura para negocios que quieren operar mejor y vender más.",
+    "Sitios web, chatbots con IA y automatizaciones para negocios en Guadalajara y todo México. Cotización clara antes de empezar.",
 };
 
 export const navItems = [
@@ -39,7 +36,7 @@ export const paymentPolicy = [
 
 export const processSteps = [
   {
-    title: "Diagnostico",
+    title: "Diagnóstico",
     text: "Revisamos tu negocio, urgencia, objetivos, herramientas actuales y el impacto real que esperas.",
   },
   {
@@ -47,12 +44,12 @@ export const processSteps = [
     text: "Definimos alcance, tiempos, entregables, responsables y costo antes de iniciar.",
   },
   {
-    title: "Construccion",
+    title: "Construcción",
     text: "Trabajamos por avances visibles, validaciones cortas y pruebas para evitar sorpresas al final.",
   },
   {
     title: "Entrega y soporte",
-    text: "Documentamos lo esencial, capacitamos a tu equipo y dejamos los 7 dias habiles de cambios.",
+    text: "Documentamos lo esencial, capacitamos a tu equipo y dejamos los 7 días hábiles de cambios.",
   },
 ];
 
@@ -100,12 +97,12 @@ export const services = [
     ],
     outcomes: [
       "Mayor confianza al enviar propuestas.",
-      "Mas mensajes por WhatsApp y formularios.",
+      "Más mensajes por WhatsApp y formularios.",
       "Mejor base para anuncios, Google y redes sociales.",
     ],
     faq: [
       ["¿Incluye dominio y hosting?", "Podemos configurarlos; el costo del proveedor se cotiza aparte."],
-      ["¿Puedo editar contenido despues?", "Si el alcance lo requiere, dejamos una estructura editable o una guia sencilla."],
+      ["¿Puedo editar contenido después?", "Si el alcance lo requiere, dejamos una estructura editable o una guía sencilla."],
       ["¿Incluye SEO?", "Incluye SEO técnico inicial, sitemap, metadata y estructura limpia."],
     ],
   },
@@ -116,12 +113,12 @@ export const services = [
     icon: BrainCircuit,
     accent: "#8b5cf6",
     summary:
-      "Disenamos asistentes que responden preguntas, califican prospectos, levantan solicitudes y ayudan a tu equipo a vender o atender mejor.",
-    hook: "Atencion constante sin perder el control de tu proceso comercial.",
+      "Diseñamos asistentes que responden preguntas, califican prospectos, levantan solicitudes y ayudan a tu equipo a vender o atender mejor.",
+    hook: "Atención constante sin perder el control de tu proceso comercial.",
     deliverables: [
       "Guion conversacional, base de conocimiento y reglas de escalamiento.",
       "Captura de datos, filtros de prospectos y resumen para tu equipo.",
-      "Integracion con WhatsApp, web, formularios o CRM segun factibilidad.",
+      "Integración con WhatsApp, web, formularios o CRM según factibilidad.",
       "Pruebas de seguridad para evitar respuestas fuera de alcance.",
     ],
     outcomes: [
@@ -131,32 +128,32 @@ export const services = [
     ],
     faq: [
       ["¿La IA reemplaza a mi equipo?", "No. La usamos para filtrar, informar y escalar cuando hace falta una persona."],
-      ["¿Puede vender por WhatsApp?", "Puede orientar y levantar datos; pagos o cierres se definen segun tu flujo."],
+      ["¿Puede vender por WhatsApp?", "Puede orientar y levantar datos; pagos o cierres se definen según tu flujo."],
       ["¿Se entrena con mi información?", "Sí. Trabajamos con documentos, preguntas frecuentes y reglas autorizadas."],
     ],
   },
   {
     slug: "venta-equipos",
-    title: "Venta de equipos tecnologicos",
+    title: "Venta de equipos tecnológicos",
     shortTitle: "Venta de equipos",
     icon: Cpu,
     accent: "#ef4444",
     summary:
-      "Te ayudamos a elegir computadoras, componentes, perifericos, puntos de venta y equipo de red segun uso real, presupuesto y crecimiento.",
+      "Te ayudamos a elegir computadoras, componentes, periféricos, puntos de venta y equipo de red según uso real, presupuesto y crecimiento.",
     hook: "Compra equipo correcto desde el inicio, sin pagar de más por lo que no ocupas.",
     deliverables: [
-      "Diagnostico de necesidad por puesto, area o sucursal.",
-      "Recomendacion de equipo por rendimiento, garantia y disponibilidad.",
+      "Diagnóstico de necesidad por puesto, área o sucursal.",
+      "Recomendación de equipo por rendimiento, garantía y disponibilidad.",
       "Cotización clara y opción de instalación/configuración.",
       "Preparación básica, software esencial y entrega documentada.",
     ],
     outcomes: [
       "Menos fallas por compras improvisadas.",
-      "Mejor rendimiento para tu operacion diaria.",
+      "Mejor rendimiento para tu operación diaria.",
       "Estandarización para soporte más rápido.",
     ],
     faq: [
-      ["¿Venden solo computadoras?", "Tambien podemos cotizar perifericos, red, almacenamiento y equipo para operacion."],
+      ["¿Venden solo computadoras?", "También podemos cotizar periféricos, red, almacenamiento y equipo para operación."],
       ["¿Incluye instalación?", "Puede incluirse según alcance y ubicación."],
       ["¿Puedo pedir varias opciones?", "Sí. Podemos darte alternativas por nivel de presupuesto."],
     ],
@@ -171,10 +168,10 @@ export const services = [
       "Diseñamos soluciones de cámaras para negocios, oficinas, bodegas y hogares con enfoque en cobertura, grabación y acceso seguro.",
     hook: "Visibilidad real de tus espacios, sin instalaciones improvisadas.",
     deliverables: [
-      "Levantamiento de zonas criticas, puntos ciegos y condiciones de luz.",
+      "Levantamiento de zonas críticas, puntos ciegos y condiciones de luz.",
       "Propuesta de cámaras, grabador, almacenamiento y cableado.",
       "Instalación, configuración de acceso y pruebas de grabación.",
-      "Guia de uso para revisar eventos y monitoreo basico.",
+      "Guía de uso para revisar eventos y monitoreo básico.",
     ],
     outcomes: [
       "Mejor control de accesos y áreas importantes.",
@@ -195,17 +192,17 @@ export const services = [
     accent: "#f59e0b",
     summary:
       "Planeamos redes, cableado, Wi-Fi, racks y equipos para que tu negocio tenga conectividad estable y ordenada.",
-    hook: "La red no debe notarse: debe funcionar todos los dias.",
+    hook: "La red no debe notarse: debe funcionar todos los días.",
     deliverables: [
-      "Revision de cobertura, puntos de red, equipos y crecimiento esperado.",
+      "Revisión de cobertura, puntos de red, equipos y crecimiento esperado.",
       "Diseño de red, segmentación básica y recomendaciones de seguridad.",
-      "Cableado, organizacion, etiquetado y pruebas segun proyecto.",
-      "Documentacion de accesos, equipos y mapa basico.",
+      "Cableado, organización, etiquetado y pruebas según proyecto.",
+      "Documentación de accesos, equipos y mapa básico.",
     ],
     outcomes: [
       "Menos caídas y zonas sin señal.",
       "Infraestructura más fácil de mantener.",
-      "Base solida para CCTV, nube, POS y sistemas.",
+      "Base sólida para CCTV, nube, POS y sistemas.",
     ],
     faq: [
       ["¿Atienden oficinas pequeñas?", "Sí. Podemos trabajar desde una oficina pequeña hasta varias áreas o sucursales."],
@@ -223,15 +220,15 @@ export const services = [
       "Configuramos respaldos, almacenamiento, correos, accesos y herramientas en la nube para proteger información y trabajar mejor.",
     hook: "Tu información debe estar disponible, ordenada y protegida.",
     deliverables: [
-      "Revision de archivos, accesos, cuentas y riesgos actuales.",
+      "Revisión de archivos, accesos, cuentas y riesgos actuales.",
       "Estrategia de respaldos, permisos y organización por áreas.",
-      "Configuracion de servicios cloud segun necesidad y presupuesto.",
-      "Pruebas de recuperacion y guia de uso.",
+      "Configuración de servicios cloud según necesidad y presupuesto.",
+      "Pruebas de recuperación y guía de uso.",
     ],
     outcomes: [
       "Menos riesgo de perder información.",
-      "Mejor colaboracion entre equipos.",
-      "Accesos controlados y faciles de auditar.",
+      "Mejor colaboración entre equipos.",
+      "Accesos controlados y fáciles de auditar.",
     ],
     faq: [
       ["¿Sirve para mi negocio pequeño?", "Sí. La nube puede iniciar simple y crecer por etapas."],
@@ -246,10 +243,10 @@ export const services = [
     icon: Wrench,
     accent: "#64748b",
     summary:
-      "Diagnosticamos, reparamos y optimizamos computadoras para reducir interrupciones y extender la vida util del equipo.",
+      "Diagnosticamos, reparamos y optimizamos computadoras para reducir interrupciones y extender la vida útil del equipo.",
     hook: "Soporte claro: diagnóstico, opciones y entrega sin vueltas.",
     deliverables: [
-      "Diagnostico de hardware, software, rendimiento y seguridad basica.",
+      "Diagnóstico de hardware, software, rendimiento y seguridad básica.",
       "Cotización de reparación o recomendación de reemplazo si conviene más.",
       "Mantenimiento, limpieza lógica, instalación o cambio de componentes.",
       "Pruebas finales y recomendaciones de uso.",
@@ -264,24 +261,6 @@ export const services = [
       ["¿Recuperan información?", "Se evalúa cada caso y se informa el riesgo antes de actuar."],
       ["¿Atienden empresas?", "Sí, podemos programar soporte por equipos o áreas."],
     ],
-  },
-];
-
-export const portfolio = [
-  {
-    title: "Operación comercial más rápida",
-    category: "Automatizacion",
-    result: "Seguimiento de prospectos con alertas, registros y flujo de cotización.",
-  },
-  {
-    title: "Sitio de presentacion premium",
-    category: "Sitio web",
-    result: "Estructura clara para servicios, contacto directo y posicionamiento local.",
-  },
-  {
-    title: "Red preparada para crecimiento",
-    category: "Infraestructura",
-    result: "Cableado ordenado, mejor cobertura Wi-Fi y base para cámaras y sistemas.",
   },
 ];
 
@@ -469,19 +448,6 @@ export const automationProjects = [
   },
 ];
 
-export const trustSignals = [
-  { value: "7 dias", label: "habiles de ajustes incluidos" },
-  { value: "50/50", label: "pago por avance en proyectos" },
-  { value: "8 áreas", label: "tecnológicas cubiertas" },
-  { value: "1 equipo", label: "que entiende software e infraestructura" },
-];
-
 export const serviceBySlug = (slug: string) =>
   services.find((service) => service.slug === slug);
 
-export const iconMap = {
-  Bot,
-  HardDrive,
-  ShieldCheck,
-  Sparkles,
-};

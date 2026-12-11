@@ -2,13 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Download } from "lucide-react";
-import { Badge, Empty, FormModal, PageHead, Stat, remove, save, useQuery } from "@/components/panel/ui";
+import { Badge, Empty, FormModal, LoadError, PageHead, Stat, remove, save, useQuery, rowProps } from "@/components/panel/ui";
 import { txFields } from "@/components/panel/forms";
-import { PERIODS, addMonths, fdate, money, today } from "@/lib/tickets";
+import { PERIODS, addMonths, fdate, money, moneyAll, sumMoney, today } from "@/lib/tickets";
 import { supabaseBrowser } from "@/lib/supabase";
 
 type Tx = Record<string, unknown> & {
-  id: string; date: string; kind: "ingreso" | "gasto"; amount: number; scope: string; concept: string; category: string | null; method: string | null;
+  id: string; date: string; kind: "ingreso" | "gasto"; amount: number; currency?: string; scope: string; concept: string; category: string | null; method: string | null;
   paid: boolean; client_id: string | null; project_id: string | null; clients: { name: string } | null; projects: { name: string } | null;
 };
 
@@ -51,6 +51,12 @@ async function deleteTx(row: Record<string, unknown>) {
   }
 }
 
+/** Excel ejecuta como fórmula lo que empieza con = + - @: se antepone un apóstrofo a los textos. */
+const csvSafe = (v: unknown) => {
+  const s = String(v ?? "").replace(/"/g, '""');
+  return typeof v === "string" && /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+};
+
 const compact = (n: number) => (n < 0 ? "−" : "") + "$" + new Intl.NumberFormat("es-MX", Math.abs(n) < 10000 ? { maximumFractionDigits: 0 } : { notation: "compact", maximumFractionDigits: 1 }).format(Math.abs(n));
 
 export default function AccountingPage() {
@@ -66,12 +72,14 @@ export default function AccountingPage() {
   const newScope = scope === "personal" ? "personal" : "negocio";
 
   const monthTx = useMemo(() => scoped.filter((t) => t.date.startsWith(ym)), [scoped, ym]);
+  const isMxn = (t: Tx) => (t.currency || "MXN") === "MXN";
+  // Gráficas y utilidad van en pesos. Los dólares se muestran aparte: no se suman como si fueran pesos.
   const sum = (list: Tx[], kind: string, paid?: boolean) =>
-    list.filter((t) => t.kind === kind && (paid === undefined || t.paid === paid)).reduce((a, t) => a + Number(t.amount), 0);
+    list.filter((t) => isMxn(t) && t.kind === kind && (paid === undefined || t.paid === paid)).reduce((a, t) => a + Number(t.amount), 0);
+  const all = (kind: string, paid: boolean) => moneyAll(sumMoney(monthTx.filter((t) => t.kind === kind && t.paid === paid)));
+  const hasUsd = monthTx.some((t) => !isMxn(t));
   const income = sum(monthTx, "ingreso", true);
   const expense = sum(monthTx, "gasto", true);
-  const toCollect = sum(monthTx, "ingreso", false);
-  const toPay = sum(monthTx, "gasto", false);
 
   const months = Array.from({ length: 6 }, (_, i) => shift(ym, i - 5));
   const series = months.map((m) => {
@@ -82,12 +90,12 @@ export default function AccountingPage() {
 
   const byCat = (kind: string) => {
     const map = new Map<string, number>();
-    monthTx.filter((t) => t.kind === kind && t.paid).forEach((t) => map.set(t.category || "Sin categoría", (map.get(t.category || "Sin categoría") || 0) + Number(t.amount)));
+    monthTx.filter((t) => isMxn(t) && t.kind === kind && t.paid).forEach((t) => map.set(t.category || "Sin categoría", (map.get(t.category || "Sin categoría") || 0) + Number(t.amount)));
     return [...map.entries()].sort((a, b) => b[1] - a[1]);
   };
   const byClient = (() => {
     const map = new Map<string, number>();
-    monthTx.filter((t) => t.kind === "ingreso" && t.paid).forEach((t) => map.set(t.clients?.name || "Sin cliente", (map.get(t.clients?.name || "Sin cliente") || 0) + Number(t.amount)));
+    monthTx.filter((t) => isMxn(t) && t.kind === "ingreso" && t.paid).forEach((t) => map.set(t.clients?.name || "Sin cliente", (map.get(t.clients?.name || "Sin cliente") || 0) + Number(t.amount)));
     return [...map.entries()].sort((a, b) => b[1] - a[1]);
   })();
 
@@ -96,10 +104,10 @@ export default function AccountingPage() {
   const pOpts = (projects.data || []).map((p) => ({ value: p.id, label: p.name }));
 
   const exportCsv = () => {
-    const head = "Fecha,Ámbito,Tipo,Concepto,Categoría,Cliente,Proyecto,Forma de pago,Estado,Monto";
+    const head = "Fecha,Ámbito,Tipo,Concepto,Categoría,Cliente,Proyecto,Forma de pago,Estado,Monto,Moneda";
     const lines = monthTx.map((t) =>
-      [t.date, t.scope || "negocio", t.kind, t.concept, t.category, t.clients?.name, t.projects?.name, t.method, t.paid ? "Pagado" : "Pendiente", (t.kind === "gasto" ? -1 : 1) * Number(t.amount)]
-        .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
+      [t.date, t.scope || "negocio", t.kind, t.concept, t.category, t.clients?.name, t.projects?.name, t.method, t.paid ? "Pagado" : "Pendiente", (t.kind === "gasto" ? -1 : 1) * Number(t.amount), t.currency || "MXN"]
+        .map((v) => `"${csvSafe(v)}"`)
         .join(",")
     );
     const blob = new Blob(["﻿" + [head, ...lines].join("\n")], { type: "text/csv" });
@@ -107,6 +115,7 @@ export default function AccountingPage() {
     a.href = URL.createObjectURL(blob);
     a.download = `contabilidad-${scope}-${ym}.csv`;
     a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
 
   return (
@@ -131,11 +140,12 @@ export default function AccountingPage() {
       <div className="pa-month">
         <div className="pj2-toggle">
           {([["negocio", "Negocio"], ["personal", "Personal"], ["todo", "Todo"]] as const).map(([k, l]) => (
-            <button key={k} className={scope === k ? "active" : ""} onClick={() => setScope(k)}>
+            <button key={k} aria-pressed={scope === k} className={scope === k ? "active" : ""} onClick={() => setScope(k)}>
               {l}
             </button>
           ))}
         </div>
+        <span className="mk-monthnav">
         <button className="pa-icon" onClick={() => setYm(shift(ym, -1))} aria-label="Mes anterior">
           <ChevronLeft size={18} />
         </button>
@@ -143,17 +153,19 @@ export default function AccountingPage() {
         <button className="pa-icon" onClick={() => setYm(shift(ym, 1))} aria-label="Mes siguiente">
           <ChevronRight size={18} />
         </button>
+        </span>
       </div>
+      {txs.error && <LoadError msg={txs.error} onRetry={txs.reload} />}
       <div className="pa-stats">
-        <Stat label="Ingresos cobrados" value={money(income)} accent="#4ade80" />
-        <Stat label="Gastos pagados" value={money(expense)} accent="#fb923c" />
-        <Stat label={scope === "personal" ? "Lo que te queda" : "Utilidad"} value={money(income - expense)} hint={income ? `${Math.round(((income - expense) / income) * 100)}% de margen` : undefined} accent="#38bdf8" />
-        <Stat label="Por cobrar" value={money(toCollect)} hint={toPay ? `${money(toPay)} por pagar` : undefined} accent="#facc15" />
+        <Stat label="Ingresos cobrados" value={all("ingreso", true)} accent="#4ade80" />
+        <Stat label="Gastos pagados" value={all("gasto", true)} accent="#fb923c" />
+        <Stat label={scope === "personal" ? "Lo que te queda" : "Utilidad"} value={money(income - expense)} hint={[income ? `${Math.round(((income - expense) / income) * 100)}% de margen` : "", hasUsd ? "solo pesos, sin contar dólares" : ""].filter(Boolean).join(" · ") || undefined} accent="#38bdf8" />
+        <Stat label="Por cobrar" value={all("ingreso", false)} hint={monthTx.some((t) => t.kind === "gasto" && !t.paid) ? `${all("gasto", false)} por pagar` : undefined} accent="#facc15" />
       </div>
 
       <div className="pa-cols">
         <section className="pa-card">
-          <h2>Últimos 6 meses</h2>
+          <h2>Últimos 6 meses{hasUsd && " (pesos)"}</h2>
           <div className="pa-bars">
             {series.map((s) => (
               <button key={s.m} className={s.m === ym ? "active" : ""} onClick={() => setYm(s.m)} title={`${money(s.inc)} / ${money(s.exp)}`}>
@@ -233,17 +245,17 @@ export default function AccountingPage() {
             </thead>
             <tbody>
               {rows.map((t) => (
-                <tr key={t.id} onClick={() => setEdit({ kind: t.kind, row: t })}>
+                <tr key={t.id} {...rowProps(() => setEdit({ kind: t.kind, row: t }))}>
                   <td className="pa-muted">{fdate(t.date)}</td>
-                  <td>
+                  <td className="main">
                     {t.concept}
                     {scope === "todo" && t.scope === "personal" && <span className="gp-personal">Personal</span>}
                   </td>
                   <td className="pa-muted">{t.category}</td>
                   <td className="pa-muted">{[t.clients?.name, t.projects?.name].filter(Boolean).join(" · ") || "—"}</td>
                   <td>{t.paid ? <Badge label={t.kind === "ingreso" ? "Cobrado" : "Pagado"} color="#4ade80" /> : <Badge label={t.kind === "ingreso" ? "Por cobrar" : "Por pagar"} color="#facc15" />}</td>
-                  <td className={t.kind === "ingreso" ? "pa-pos" : "pa-neg"} style={{ textAlign: "right" }}>
-                    {(t.kind === "gasto" ? "−" : "") + money(t.amount)}
+                  <td className={`push ${t.kind === "ingreso" ? "pa-pos" : "pa-neg"}`} style={{ textAlign: "right" }}>
+                    {(t.kind === "gasto" ? "−" : "") + money(t.amount, t.currency)}
                   </td>
                 </tr>
               ))}

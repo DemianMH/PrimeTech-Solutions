@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { Mail, Send } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { services, siteConfig } from "@/lib/site";
@@ -29,6 +30,7 @@ export function ContactForm() {
       });
       if (!res.ok) throw new Error(String(res.status));
       setStatus("sent");
+      window.fbq?.("track", "Lead", { content_name: "Formulario de contacto" });
       formRef.current?.reset();
     } catch {
       setStatus("error");
@@ -90,12 +92,15 @@ export function ContactForm() {
         Mensaje
         <textarea name="mensaje" required placeholder="Cuéntanos qué necesitas, fechas y ciudad." />
       </label>
-      <button type="submit" className="pj-cta ct-mail" disabled={status === "sending"}>
+      <button type="submit" className="m-btn" disabled={status === "sending"}>
         {status === "sending" ? "Enviando…" : "Enviar mensaje"} <Send size={17} />
       </button>
-      <button type="button" className="pj-cta" onClick={sendWhatsApp}>
+      <button type="button" className="m-btn wa" onClick={sendWhatsApp}>
         Mejor por WhatsApp <FaWhatsapp size={18} />
       </button>
+      <p className="m-fina">
+        Usamos tus datos solo para contestarte. <Link href="/aviso-de-privacidad">Aviso de privacidad</Link>
+      </p>
       <div aria-live="polite">
         {status === "sent" && (
           <p className="ct-sent">

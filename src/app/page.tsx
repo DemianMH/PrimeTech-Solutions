@@ -1,42 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, Check, Gamepad2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Gamepad2 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
-import { HeroShowcase } from "@/components/experience/HeroShowcase";
-import { IntroLoader } from "@/components/experience/IntroLoader";
-import { ChapterRail, type Chapter } from "@/components/experience/ChapterRail";
-import { RevealObserver } from "@/components/experience/RevealObserver";
 import { SeasonDecor } from "@/components/experience/SeasonDecor";
-import { ProjectsCarousel } from "@/components/projects/ProjectsCarousel";
-import { AutomationWorkflow } from "@/components/site/AutomationWorkflow";
-import { automationProjects, processSteps, services, siteConfig } from "@/lib/site";
-import { showcaseProjects } from "@/lib/showcase";
+import { Cierre, Cubos, Demi, Hex, Marco, whatsappUrl } from "@/components/site/Marca";
+import { automationProjects, processSteps, services } from "@/lib/site";
+import { featuredShowcase } from "@/lib/showcase";
 
-const chapters: Chapter[] = [
-  { id: "inicio", label: "Inicio" },
-  { id: "servicios", label: "Servicios" },
-  { id: "proyectos", label: "Proyectos" },
-  { id: "automatizaciones", label: "Automatizaciones" },
-  { id: "proceso", label: "Proceso" },
-  { id: "contacto", label: "Contacto" },
-];
-
-const topServices = [
-  {
-    slug: "sitios-web",
-    title: "Sitios web que venden",
-    text: "Diseño a medida, rápido, con SEO local, WhatsApp y analítica desde el primer día.",
-  },
-  {
-    slug: "chatbots-agentes-ia",
-    title: "Chatbots con IA",
-    text: "Atienden, califican y agendan 24/7 en WhatsApp, Instagram y web, con traspaso a tu equipo.",
-  },
-  {
-    slug: "automatizaciones",
-    title: "Automatizaciones n8n",
-    text: "CRM, hojas, correo y APIs conectados en tu propio servidor. Menos captura, más seguimiento.",
-  },
-];
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const faqs: [string, string][] = [
   [
@@ -57,12 +28,10 @@ const faqs: [string, string][] = [
   ],
 ];
 
+const otros = ["venta-equipos", "reparacion-equipo", "infraestructura", "nube"];
+
 export default function HomePage() {
-  const whatsapp = `https://wa.me/${siteConfig.phone}?text=${encodeURIComponent(
-    "Hola PrimeTech, quiero cotizar un proyecto."
-  )}`;
-  // Los sitios archivados van al final del carrusel.
-  const carousel = [...showcaseProjects].sort((a, b) => Number(Boolean(a.offline)) - Number(Boolean(b.offline)));
+  const whatsapp = whatsappUrl("Hola PrimeTech, quiero cotizar un proyecto.");
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -74,170 +43,179 @@ export default function HomePage() {
   };
 
   return (
-    <div className="xp">
+    <div className="m">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-      <IntroLoader />
-      <SeasonDecor />
-      <RevealObserver />
-      <ChapterRail chapters={chapters} />
-
-      <section id="inicio" className="ch ch-hero">
-        <HeroShowcase />
-        <div className="hero-copy reveal">
-          <span className="xp-kicker">Agencia de tecnología · Guadalajara</span>
-          <h1>
-            <span>Construimos</span>
-            <span>
-              tecnología que <em>vende</em>
-            </span>
-            <span>por ti.</span>
-          </h1>
-          <p>
-            Sitios web, chatbots con IA y automatizaciones para negocios en Guadalajara y todo México. Además CCTV, redes y
-            nube con un solo equipo.
-          </p>
-          <div className="hero-actions">
-            <a href={whatsapp} target="_blank" rel="noreferrer" className="pj-cta">
-              <FaWhatsapp size={17} /> Cotizar por WhatsApp
-            </a>
-            <a href="#proyectos" className="xp-ghost">
-              Ver proyectos
-            </a>
+      <section className="m-hero">
+        <Cubos />
+        <SeasonDecor />
+        <div className="m-in m-home">
+          <div className="m-home-copy">
+            <h1>Tu negocio en internet, bien hecho.</h1>
+            <p>
+              Hacemos sitios web, chatbots con IA y automatizaciones para negocios de Guadalajara y de todo México. Sabes
+              el precio y la fecha antes de empezar.
+            </p>
+            <div className="m-btns">
+              <a href={whatsapp} target="_blank" rel="noreferrer" className="m-btn">
+                <FaWhatsapp size={20} /> Cotizar por WhatsApp
+              </a>
+              <a href="#proyectos" className="m-btn linea">
+                Ver proyectos
+              </a>
+            </div>
           </div>
-          <Link href="/portafolio?vista=juego" className="hero-game-link">
-            <Gamepad2 size={18} />
-            <span>
-              <b>Ver portafolio</b>
-              <small>Recórrelo como videojuego · hay premios escondidos</small>
-            </span>
-            <ArrowUpRight size={16} />
-          </Link>
-        </div>
-        <a href="#servicios" className="scroll-cue" aria-label="Bajar a servicios">
-          <span>Desliza</span>
-          <ArrowDown size={16} />
-        </a>
-      </section>
-
-      <section id="servicios" className="ch ch-services">
-        <header className="xp-head reveal">
-          <span className="xp-kicker">01 · Servicios</span>
-          <h2>Lo que más mueve las ventas de nuestros clientes.</h2>
-        </header>
-        <div className="svc-grid">
-          {topServices.map((item, i) => {
-            const service = services.find((s) => s.slug === item.slug)!;
-            const Icon = service.icon;
-            return (
-              <Link key={item.slug} href={`/servicios/${item.slug}`} className="svc-card reveal" style={{ ["--c" as string]: service.accent, transitionDelay: `${i * 90}ms` }}>
-                <span className="svc-num">0{i + 1}</span>
-                <span className="svc-icon">
-                  <Icon size={28} />
-                </span>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-                <span className="svc-more">
-                  Ver servicio <ArrowUpRight size={16} />
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-        <div className="svc-more-list reveal">
-          {services
-            .filter((s) => !topServices.some((t) => t.slug === s.slug))
-            .map((service) => {
-              const Icon = service.icon;
-              return (
-                <Link key={service.slug} href={`/servicios/${service.slug}`} style={{ ["--c" as string]: service.accent }}>
-                  <Icon size={17} /> {service.shortTitle}
-                </Link>
-              );
-            })}
+          <div className="m-escena">
+            <Hex />
+            <Marco slug="constructora-444" alt="Sitio de Constructora 4:44" className="a" sizes="300px" priority />
+            <Demi pose="saluda" priority />
+            <Marco slug="abisai-handbags" alt="Sitio de Abisai Handbags" className="b" sizes="300px" priority />
+          </div>
         </div>
       </section>
 
-      <section id="proyectos" className="ch ch-ring">
-        <header className="xp-head reveal">
-          <span className="xp-kicker">02 · Proyectos</span>
-          <h2>Trabajo real, publicado y funcionando.</h2>
-        </header>
-        <ProjectsCarousel projects={carousel} />
-      </section>
-
-      <section id="automatizaciones" className="ch ch-auto">
-        <header className="xp-head reveal">
-          <span className="xp-kicker">03 · Automatizaciones</span>
-          <h2>Flujos con n8n, WhatsApp, CRM y APIs funcionando para clientes reales.</h2>
-        </header>
-        <div className="auto-list">
-          {automationProjects.map((project, index) => (
-            <article className="auto-card reveal" key={project.title}>
+      <section className="m-sec" id="servicios">
+        <div className="m-in">
+          <h2>Tres formas de conseguir más clientes</h2>
+          <div className="m-serv">
+            <Link href="/servicios/sitios-web" className="grande">
               <div>
-                <span>{project.category}</span>
-                <h3>{project.title}</h3>
-                <p>{project.result}</p>
-                <small>
-                  {project.client} · {project.stack}
-                </small>
+                <h3>Sitios web que venden</h3>
+                <p>Hechos a la medida de tu negocio, rápidos en el celular, listos para Google y con WhatsApp a un toque.</p>
+                <span className="m-link">
+                  Ver sitios web <ArrowRight size={18} />
+                </span>
               </div>
-              <AutomationWorkflow client={project.client} steps={project.steps} theme={index} />
-            </article>
-          ))}
+              <Marco slug="flotilla-nacional" alt="Sitio de Flotilla Nacional" sizes="(max-width: 980px) 90vw, 600px" />
+            </Link>
+            <Link href="/servicios/chatbots-agentes-ia">
+              <h3>Chatbots con IA</h3>
+              <p>Contestan a cualquier hora en WhatsApp, Instagram y tu página, y te pasan al cliente cuando ya quiere comprar.</p>
+              <div className="m-chat" aria-label="Ejemplo de conversación">
+                <span className="yo">¿Tienen servicio el sábado?</span>
+                <span>Sí, de 9 a 2. ¿Te aparto un lugar?</span>
+              </div>
+            </Link>
+            <Link href="/servicios/automatizaciones">
+              <h3>Automatizaciones</h3>
+              <p>Lo que hoy copias a mano pasa solo de un lugar a otro, y nadie se queda sin seguimiento.</p>
+              <ul className="m-cadena" style={{ marginTop: "0.8rem" }}>
+                {["Formulario", "Tu CRM", "WhatsApp"].map((s, i, l) => (
+                  <li key={s}>
+                    <span>{s}</span>
+                    {i < l.length - 1 && <ArrowRight size={18} aria-hidden="true" />}
+                  </li>
+                ))}
+              </ul>
+            </Link>
+          </div>
+          <p className="m-tambien">
+            También hacemos:
+            {services
+              .filter((s) => otros.includes(s.slug))
+              .map((s) => (
+                <Link key={s.slug} href={`/servicios/${s.slug}`} className="m-link">
+                  {s.shortTitle}
+                </Link>
+              ))}
+          </p>
         </div>
       </section>
 
-      <section id="proceso" className="ch ch-process">
-        <header className="xp-head reveal">
-          <span className="xp-kicker">04 · Proceso</span>
-          <h2>Del diagnóstico a la entrega, sin sorpresas.</h2>
-        </header>
-        <ol className="steps">
-          {processSteps.map((step, i) => (
-            <li key={step.title} className="reveal" style={{ transitionDelay: `${i * 90}ms` }}>
-              <b>{String(i + 1).padStart(2, "0")}</b>
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="faq reveal">
-          {faqs.map(([question, answer]) => (
-            <details key={question}>
-              <summary>{question}</summary>
-              <p>{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section id="contacto" className="ch ch-contact">
-        <div className="contact-inner reveal">
-          <span className="xp-kicker">05 · Hablemos</span>
-          <h2>
-            El siguiente proyecto <em>puede ser el tuyo.</em>
-          </h2>
-          <ul>
-            <li>
-              <Check size={17} /> Diagnóstico sin costo
-            </li>
-            <li>
-              <Check size={17} /> 50% anticipo, 50% al entregar
-            </li>
-            <li>
-              <Check size={17} /> 7 días hábiles de ajustes
-            </li>
-          </ul>
-          <div className="hero-actions">
-            <a href={whatsapp} target="_blank" rel="noreferrer" className="pj-cta">
-              <FaWhatsapp size={17} /> Escribir por WhatsApp
-            </a>
-            <Link href="/contacto" className="xp-ghost">
-              Formulario de contacto
+      <section className="m-sec m-oscuro" id="proyectos">
+        <div className="m-in">
+          <h2>Trabajo real, de clientes reales</h2>
+          <div className="m-proy">
+            {featuredShowcase.map((p, i) => (
+              <article key={p.slug}>
+                <a href={p.url} target="_blank" rel="noreferrer">
+                  <Marco slug={p.slug} alt={`Captura del sitio ${p.title}`} sizes={i < 2 ? "(max-width: 620px) 92vw, 580px" : "(max-width: 620px) 92vw, 380px"} />
+                  <h3>
+                    {p.title} <ArrowUpRight size={18} aria-label="(abre el sitio)" />
+                  </h3>
+                </a>
+                <p>{p.category}</p>
+              </article>
+            ))}
+          </div>
+          <div className="m-juego">
+            <div>
+              <h3>Nuestro portafolio también es un videojuego</h3>
+              <p>Camina por la calle, entra a cada proyecto y encuentra los premios escondidos.</p>
+            </div>
+            <Link href="/portafolio?vista=juego" className="m-btn tinta">
+              <Gamepad2 size={20} /> Jugar
             </Link>
           </div>
         </div>
       </section>
+
+      <section className="m-sec" id="automatizaciones">
+        <div className="m-in">
+          <h2>Procesos que ya trabajan solos</h2>
+          <div className="m-auto">
+            {automationProjects.map((p) => (
+              <article key={p.title}>
+                <div>
+                  <h3>{p.title}</h3>
+                  <p>{p.result}</p>
+                  <small>{p.client}</small>
+                </div>
+                <ol className="m-cadena" aria-label={`Pasos para ${p.client}`}>
+                  {p.steps.map((s, i) => (
+                    <li key={s}>
+                      <span>{s}</span>
+                      {i < p.steps.length - 1 && <ArrowRight size={18} aria-hidden="true" />}
+                    </li>
+                  ))}
+                </ol>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="m-sec m-suave" id="proceso">
+        <div className="m-in">
+          <h2>Cómo trabajamos contigo</h2>
+          <ol className="m-pasos">
+            {processSteps.map((step, i) => (
+              <li key={step.title}>
+                <b aria-hidden="true">{i + 1}</b>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="m-sec" id="preguntas">
+        <div className="m-in m-faq">
+          <h2>Lo que más nos preguntan</h2>
+          <div>
+            {faqs.map(([question, answer]) => (
+              <details key={question}>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <Cierre>
+        <ul>
+          <li>
+            <Check size={20} /> Diagnóstico sin costo
+          </li>
+          <li>
+            <Check size={20} /> Mitad al iniciar, mitad al entregar
+          </li>
+          <li>
+            <Check size={20} /> 7 días hábiles de ajustes
+          </li>
+        </ul>
+      </Cierre>
     </div>
   );
 }

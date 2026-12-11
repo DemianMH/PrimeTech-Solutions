@@ -18,7 +18,7 @@ export function DesignHeroArt() {
       <span className="cmyk-blob y" />
       {pieces.map((piece) => (
         <figure key={piece.src} className={`cmyk-piece ${piece.cls}`}>
-          <Image src={piece.src} alt="" width={420} height={340} sizes="(max-width: 980px) 45vw, 22vw" />
+          <Image src={piece.src} alt="" width={420} height={340} sizes="(max-width: 980px) 45vw, 22vw" priority />
           <figcaption>{piece.label}</figcaption>
         </figure>
       ))}

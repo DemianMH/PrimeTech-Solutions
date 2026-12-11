@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/portafolio",
     "/nosotros",
     "/contacto",
+    "/aviso-de-privacidad",
     "/prime-design",
     "/prime-design/catalogo",
     "/prime-design/branding",
@@ -18,8 +19,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const serviceRoutes = services.map((service) => `/servicios/${service.slug}`);
   const designRoutes = designProducts.map((product) => `/prime-design/catalogo/${product.slug}`);
 
-  const now = new Date();
-
   return [...routes, ...serviceRoutes, ...designRoutes].map((route) => {
     const isHome = route === "";
     const isServiceDetail = route.startsWith("/servicios/");
@@ -28,7 +27,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     return {
       url: `${siteConfig.domain}${route}`,
-      lastModified: now,
       changeFrequency: isHome || isMainWorld ? "weekly" : isDesignProduct ? "monthly" : "monthly",
       priority: isHome ? 1 : isMainWorld ? 0.92 : isServiceDetail ? 0.88 : isDesignProduct ? 0.74 : 0.7,
     };

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { Badge, Empty, FormModal, PageHead, useQuery } from "@/components/panel/ui";
+import { Badge, Empty, FormModal, PageHead, useQuery, rowProps } from "@/components/panel/ui";
 import { supabaseBrowser } from "@/lib/supabase";
 import { PRIORITY, SUPPORT_CATEGORIES, TICKET_STATUS, fdate } from "@/lib/tickets";
 
@@ -102,9 +102,9 @@ export default function TicketsPage() {
             </thead>
             <tbody>
               {rows.map((t) => (
-                <tr key={t.id} onClick={() => (window.location.href = `/panel/tickets/${t.id}`)}>
+                <tr key={t.id} {...rowProps(() => (window.location.href = `/panel/tickets/${t.id}`))}>
                   <td className="pa-num">#{t.number}</td>
-                  <td>
+                  <td className="main">
                     <Link href={`/panel/tickets/${t.id}`}>{t.subject}</Link>
                   </td>
                   <td>

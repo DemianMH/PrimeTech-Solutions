@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, ChevronDown, FileText, Paperclip, Send, X } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
-import { supabaseBrowser } from "@/lib/supabase";
+import { supabasePortal } from "@/lib/supabase";
 import { PRIORITY, TICKET_STATUS, fdate } from "@/lib/tickets";
 
 type Ticket = {
@@ -23,15 +23,29 @@ export default function PortalPage({ params }: { params: { token: string } }) {
   const [info, setInfo] = useState<Info | null | undefined>(undefined);
   const [tab, setTab] = useState<"nuevo" | "pendientes" | "resueltos">("nuevo");
   const [done, setDone] = useState<number | null>(null);
+  const [offline, setOffline] = useState(false);
 
   const load = useCallback(async () => {
-    const { data } = await supabaseBrowser().rpc("portal_info", { p_token: token });
-    setInfo((data as Info) || null);
+    const { data, error } = await supabasePortal(token).rpc("portal_info", { p_token: token });
+    setOffline(Boolean(error)); // sin internet no es lo mismo que un enlace vencido
+    if (!error) setInfo((data as Info) || null);
   }, [token]);
   useEffect(() => {
     load();
   }, [load]);
 
+  if (info === undefined && offline)
+    return (
+      <div className="sp-wrap">
+        <div className="sp-card sp-center">
+          <h1>No pudimos cargar tu portal</h1>
+          <p>Parece un problema de conexión. Revisa tu internet e inténtalo de nuevo.</p>
+          <button className="sp-btn" onClick={load}>
+            Intentar de nuevo
+          </button>
+        </div>
+      </div>
+    );
   if (info === undefined) return <div className="sp-wrap"><p className="sp-loading">Cargando tu portal…</p></div>;
   if (info === null)
     return (
@@ -159,7 +173,7 @@ function NewTicket({ token, categories, onCreated }: { token: string; categories
     setBusy(true);
     setError("");
     try {
-      const sb = supabaseBrowser();
+      const sb = supabasePortal(token);
       const uploaded = [];
       for (const f of files) {
         const safe = f.name.normalize("NFD").replace(/[^\w.\-]+/g, "_").slice(-80);
@@ -273,13 +287,21 @@ function TicketCard({ t, token, onReply }: { t: Ticket; token: string; onReply: 
   const [open, setOpen] = useState(false);
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const st = TICKET_STATUS[t.status];
   const steps = ["nuevo", "en_proceso", "resuelto"];
   const reached = t.status === "cerrado" ? 3 : t.status === "en_espera" ? 2 : steps.indexOf(t.status) + 1;
 
   const open_file = async (path: string) => {
-    const { data } = await supabaseBrowser().storage.from("adjuntos").createSignedUrl(path, 300);
-    if (data) window.open(data.signedUrl, "_blank");
+    const w = window.open("", "_blank"); // se abre de inmediato para que el navegador no la bloquee
+    const { data } = await supabasePortal(token).storage.from("adjuntos").createSignedUrl(path, 300);
+    if (data) {
+      if (w) w.location.href = data.signedUrl;
+      else window.location.assign(data.signedUrl);
+      return;
+    }
+    w?.close();
+    setError("No se pudo abrir el archivo. Inténtalo de nuevo.");
   };
 
   return (
@@ -326,6 +348,11 @@ function TicketCard({ t, token, onReply }: { t: Ticket; token: string; onReply: 
               </li>
             ))}
           </ol>
+          {error && (
+            <p className="sp-error" role="alert">
+              {error}
+            </p>
+          )}
           {t.status !== "cerrado" && (
             <form
               className="sp-reply"
@@ -333,12 +360,18 @@ function TicketCard({ t, token, onReply }: { t: Ticket; token: string; onReply: 
                 e.preventDefault();
                 if (!body.trim()) return;
                 setBusy(true);
-                await fetch("/api/soporte/reply", {
+                setError("");
+                const res = await fetch("/api/soporte/reply", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ token, ticketId: t.id, number: t.number, body }),
-                });
+                  body: JSON.stringify({ token, ticketId: t.id, body }),
+                }).catch(() => null);
                 setBusy(false);
+                // Si falla, el texto se queda escrito para no perderlo.
+                if (!res?.ok) {
+                  const j = await res?.json().catch(() => null);
+                  return setError(j?.error || "No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.");
+                }
                 setBody("");
                 onReply();
               }}

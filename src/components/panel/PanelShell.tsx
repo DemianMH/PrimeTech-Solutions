@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { BarChart3, Briefcase, CalendarClock, LayoutDashboard, LifeBuoy, LogOut, Menu, Repeat, Users, X } from "lucide-react";
+import { BarChart3, Briefcase, CalendarClock, LayoutDashboard, LifeBuoy, LogOut, Megaphone, Menu, Repeat, Users, X } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase";
 
 const NAV = [
@@ -15,6 +15,7 @@ const NAV = [
   { href: "/panel/proyectos", label: "Proyectos", icon: Briefcase },
   { href: "/panel/suscripciones", label: "Suscripciones", icon: Repeat },
   { href: "/panel/contabilidad", label: "Contabilidad", icon: BarChart3 },
+  { href: "/panel/marketing", label: "Marketing", icon: Megaphone },
   { href: "/panel/pagos", label: "Pagos por hacer", icon: CalendarClock },
 ];
 
@@ -128,7 +129,7 @@ function Login() {
       <form className="pa-auth-card" onSubmit={submit}>
         <Image src="/logo-color.png" width={52} height={52} alt="PrimeTech" />
         <h1>{mode === "login" ? "Panel PrimeTech" : mode === "crear" ? "Crear tu acceso" : "Recuperar contraseña"}</h1>
-        <p>{mode === "crear" ? "Usa tu Gmail autorizado y elige una contraseña." : "Tickets, clientes, proyectos y contabilidad."}</p>
+        <p>{mode === "crear" ? "Usa tu Gmail autorizado y elige una contraseña." : "Tickets, clientes, proyectos, contabilidad y marketing."}</p>
         <label>
           Correo
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tucorreo@gmail.com" autoComplete="email" />

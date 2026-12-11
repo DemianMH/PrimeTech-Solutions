@@ -38,7 +38,7 @@ export const clientFields: Field[] = [
 export const projectFields = (clients: Opt): Field[] => [
   { name: "name", label: "Proyecto", required: true, full: true },
   { name: "client_id", label: "Cliente", type: "select", options: clients },
-  { name: "type", label: "Tipo", placeholder: "Sitio web, chatbot, ERP, CCTV…" },
+  { name: "type", label: "Tipo", placeholder: "Sitio web, chatbot, ERP…" },
   { name: "stage", label: "Etapa", type: "select", required: true, options: Object.entries(STAGES).map(([v, s]) => ({ value: v, label: s.label })) },
   { name: "amount", label: "Monto acordado (sin IVA)", type: "number" },
   { name: "start_date", label: "Inicio", type: "date" },
@@ -64,7 +64,8 @@ export const subscriptionFields = (clients: Opt): Field[] => [
 export const txFields = (kind: "ingreso" | "gasto", clients: Opt, projects: Opt): Field[] => [
   { name: "date", label: "Fecha", type: "date", required: true },
   { name: "amount", label: "Monto", type: "number", required: true },
-  { name: "concept", label: "Concepto", required: true, full: true },
+  { name: "currency", label: "Moneda", type: "select", required: true, options: [{ value: "MXN", label: "MXN" }, { value: "USD", label: "USD" }] },
+  { name: "concept", label: "Concepto", required: true },
   { name: "scope", label: "¿De qué es?", type: "select", required: true, options: SCOPES },
   { name: "category", label: "Categoría", type: "select", required: true, options: catOpts(kind) },
   { name: "method", label: "Forma de pago", type: "select", options: ["Transferencia", "Efectivo", "Tarjeta", "Depósito", "Otro"].map((v) => ({ value: v, label: v })) },

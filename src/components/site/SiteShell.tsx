@@ -4,9 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, Palette, X } from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
-import { useState, type Dispatch, type SetStateAction } from "react";
-import { siteConfig } from "@/lib/site";
+import { FaWhatsapp, FaYoutube } from "react-icons/fa";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { navItems, services, siteConfig } from "@/lib/site";
+import { whatsappUrl } from "@/components/site/Marca";
 import { designBrand, designNav } from "@/lib/prime-design";
 import { FloatingNav } from "@/components/experience/FloatingNav";
 
@@ -23,11 +24,55 @@ export function SiteHeader() {
     return <DesignHeader open={open} setOpen={setOpen} pathname={pathname || ""} />;
   }
 
+  // El portafolio es una experiencia a pantalla completa: conserva su navegación flotante.
+  const full = pathname?.startsWith("/portafolio");
   return (
     <>
-      <PullCord href="/prime-design" label="Jalar a Prime Design" variant="tech" />
-      <FloatingNav />
+      <PullCord href="/prime-design" label="Ir a Prime Design, diseño e impresión" variant="tech" />
+      {full ? <FloatingNav /> : <TechHeader open={open} setOpen={setOpen} pathname={pathname || "/"} />}
     </>
+  );
+}
+
+type HeaderProps = { open: boolean; setOpen: Dispatch<SetStateAction<boolean>>; pathname: string };
+
+function TechHeader({ open, setOpen, pathname }: HeaderProps) {
+  useEffect(() => setOpen(false), [pathname, setOpen]);
+  const current = (href: string) => (pathname === href || pathname.startsWith(href + "/") ? "page" : undefined);
+  return (
+    <header className="m-header">
+      <div className="m-in">
+        <Link href="/" className="m-logo" aria-label="PrimeTech Solutions, inicio">
+          <Image src="/logo-white.png" width={34} height={34} alt="" priority />
+          PrimeTech
+        </Link>
+        <nav className="m-nav" aria-label="Principal">
+          {navItems.map((item) => (
+            <Link key={item.href} href={item.href} aria-current={current(item.href)}>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <a className="m-btn" href={whatsappUrl("Hola PrimeTech, quiero cotizar un proyecto.")} target="_blank" rel="noreferrer">
+          Cotizar
+        </a>
+        <button className="m-burger" type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="menu-movil" aria-label={open ? "Cerrar menú" : "Abrir menú"}>
+          {open ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </div>
+      {open && (
+        <nav className="m-drop" id="menu-movil" aria-label="Menú">
+          {navItems.map((item) => (
+            <Link key={item.href} href={item.href} aria-current={current(item.href)} onClick={() => setOpen(false)}>
+              {item.label}
+            </Link>
+          ))}
+          <Link href="/prime-design" onClick={() => setOpen(false)}>
+            Diseño e impresión
+          </Link>
+        </nav>
+      )}
+    </header>
   );
 }
 
@@ -55,7 +100,7 @@ function DesignHeader({
             <small>Design</small>
           </span>
         </Link>
-        <nav className="design-nav" aria-label="Navegacion Prime Design">
+        <nav className="design-nav" aria-label="Navegación Prime Design">
           {designNav.map((item) => (
             <Link key={item.href} href={item.href} className={pathname === item.href ? "active" : ""}>
               {item.label}
@@ -65,7 +110,7 @@ function DesignHeader({
         <a className="design-quote" href={whatsappHref} target="_blank" rel="noreferrer">
           <FaWhatsapp size={19} /> Cotizar
         </a>
-        <button className="mobile-menu-button design-mobile-button" type="button" onClick={() => setOpen((value) => !value)} aria-label="Abrir menu">
+        <button className="mobile-menu-button design-mobile-button" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label={open ? "Cerrar menú" : "Abrir menú"}>
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
         {open && (
@@ -102,44 +147,73 @@ export function SiteFooter() {
           {designNav.map((item) => (
             <Link key={item.href} href={item.href}>{item.label}</Link>
           ))}
+          <Link href="/aviso-de-privacidad">Aviso de privacidad</Link>
         </div>
       </footer>
     );
   }
 
+  const main = ["sitios-web", "chatbots-agentes-ia", "automatizaciones", "venta-equipos", "reparacion-equipo"];
   return (
-    <footer className="site-footer">
-      <div>
-        <span className="footer-brand">
-          <Image src="/logo-color.png" width={42} height={42} alt="PrimeTech Solutions" />
-          <span>
-            <strong>PrimeTech</strong>
-            <small>Solutions</small>
+    <footer className="m-footer">
+      <div className="m-in">
+        <div>
+          <span className="m-logo">
+            <Image src="/logo-white.png" width={34} height={34} alt="" />
+            PrimeTech Solutions
           </span>
-        </span>
-        <p>Software, IA, infraestructura y soporte para negocios que necesitan tecnología clara.</p>
+          <p>Sitios web, chatbots con IA y automatizaciones para negocios. Hechos en Guadalajara.</p>
+        </div>
+        <nav aria-label="Servicios">
+          <h2>Servicios</h2>
+          {main.map((slug) => (
+            <Link key={slug} href={`/servicios/${slug}`}>
+              {services.find((s) => s.slug === slug)!.shortTitle}
+            </Link>
+          ))}
+        </nav>
+        <nav aria-label="PrimeTech">
+          <h2>PrimeTech</h2>
+          <Link href="/portafolio">Portafolio</Link>
+          <Link href="/nosotros">Nosotros</Link>
+          <Link href="/prime-design">Prime Design</Link>
+        </nav>
+        <nav aria-label="Contacto">
+          <h2>Contacto</h2>
+          <a href={whatsappUrl("Hola PrimeTech, quiero información.")} target="_blank" rel="noreferrer">
+            <FaWhatsapp size={18} /> WhatsApp
+          </a>
+          <a href={`mailto:${siteConfig.email}`}>Correo</a>
+          <a href={siteConfig.youtube} target="_blank" rel="noreferrer">
+            <FaYoutube size={18} /> YouTube
+          </a>
+        </nav>
       </div>
-      <div className="footer-links">
-        <Link href="/servicios">Servicios</Link>
-        <Link href="/portafolio">Portafolio</Link>
-        <Link href="/nosotros">Nosotros</Link>
-        <Link href="/contacto">Contacto</Link>
+      <div className="m-in">
+        <span>© {new Date().getFullYear()} {siteConfig.name}</span>
+        <Link href="/aviso-de-privacidad">Aviso de privacidad</Link>
       </div>
-      <a className="footer-whatsapp" href={`https://wa.me/${siteConfig.phone}`} target="_blank" rel="noreferrer">
-        <FaWhatsapp size={18} /> WhatsApp
-      </a>
     </footer>
   );
 }
 
 export function WhatsAppFloat() {
   const pathname = usePathname();
-  if (isAppRoute(pathname)) return null;
+  const [down, setDown] = useState(false);
+  // Aparece al bajar: arriba ya está el botón de cotizar y no debe taparlo.
+  useEffect(() => {
+    const onScroll = () => setDown(window.scrollY > 500);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
+  if (isAppRoute(pathname) || pathname === "/contacto") return null;
   const isDesign = pathname?.startsWith("/prime-design");
   const message = isDesign ? "Hola Prime Design, quiero una cotización." : "Hola PrimeTech, quiero información.";
   return (
     <a
-      className="whatsapp-float"
+      className={`whatsapp-float ${down ? "" : "oculto"}`}
+      tabIndex={down ? undefined : -1}
       href={`https://wa.me/${siteConfig.phone}?text=${encodeURIComponent(message)}`}
       target="_blank"
       rel="noreferrer"

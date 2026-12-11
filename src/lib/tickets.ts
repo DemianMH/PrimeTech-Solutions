@@ -63,6 +63,20 @@ export const SUPPORT_CATEGORIES = [
 export const money = (n: number | string | null | undefined, currency = "MXN") =>
   new Intl.NumberFormat("es-MX", { style: "currency", currency, maximumFractionDigits: 2 }).format(Number(n || 0));
 
+/** Suma montos separando pesos y dólares: nunca se mezclan monedas. */
+export function sumMoney<T extends { amount: number | string; currency?: string | null }>(list: T[], value: (t: T) => number = (t) => Number(t.amount)) {
+  const out: Record<string, number> = {};
+  list.forEach((t) => (out[t.currency || "MXN"] = (out[t.currency || "MXN"] || 0) + value(t)));
+  return out;
+}
+
+/** «$1,200.00» o «$1,200.00 + USD 50.00» si hay dólares. */
+export function moneyAll(t: Record<string, number>) {
+  const usd = Object.entries(t).filter(([c, v]) => c !== "MXN" && v);
+  if (!usd.length) return money(t.MXN || 0);
+  return [...(t.MXN ? [money(t.MXN)] : []), ...usd.map(([c, v]) => money(v, c))].join(" + ");
+}
+
 export const fdate = (d: string | null | undefined, withTime = false) => {
   if (!d) return "—";
   const date = d.length === 10 ? new Date(d + "T12:00:00") : new Date(d);
@@ -71,11 +85,17 @@ export const fdate = (d: string | null | undefined, withTime = false) => {
     : { day: "numeric", month: "short", year: "numeric" });
 };
 
-/** Suma meses a una fecha AAAA-MM-DD. */
+/** Suma meses a una fecha AAAA-MM-DD. Si el mes destino es más corto, usa su último día (31 ene → 28 feb). */
 export function addMonths(d: string, months: number) {
-  const date = new Date(d + "T12:00:00");
-  date.setMonth(date.getMonth() + months);
-  return date.toISOString().slice(0, 10);
+  const [y, m, day] = d.split("-").map(Number);
+  const last = new Date(Date.UTC(y, m + months, 0)).getUTCDate(); // último día del mes destino
+  return new Date(Date.UTC(y, m - 1 + months, Math.min(day, last))).toISOString().slice(0, 10);
+}
+
+/** Suma días a una fecha AAAA-MM-DD. */
+export function addDays(d: string, days: number) {
+  const [y, m, day] = d.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, day + days)).toISOString().slice(0, 10);
 }
 
 /** Lo que una suscripción representa al mes. */

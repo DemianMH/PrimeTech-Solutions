@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, ExternalLink, Github, LayoutGrid, List, Plus } from "lucide-react";
-import { Avatar, Badge, Empty, FormModal, Modal, PageHead, Stat, remove, save, useQuery } from "@/components/panel/ui";
+import { Avatar, Badge, Empty, FormModal, Modal, PageHead, Stat, remove, save, useQuery, rowProps } from "@/components/panel/ui";
 import { projectFields, txFields } from "@/components/panel/forms";
 import { supabaseBrowser } from "@/lib/supabase";
 import { STAGES, fdate, money, today } from "@/lib/tickets";
@@ -12,14 +12,14 @@ type P = Record<string, unknown> & {
   site_url: string | null; repo_url: string | null; description: string | null; client_id: string | null;
   clients: { name: string; color: string; logo_url: string | null } | null;
   project_notes: { id: string; body: string; created_at: string }[];
-  transactions: { id: string; date: string; kind: string; amount: number; paid: boolean; concept: string }[];
+  transactions: { id: string; date: string; kind: string; amount: number; currency?: string; paid: boolean; concept: string }[];
 };
 
 /** Tu forma de trabajar, en orden. */
 const FLOW = ["prospecto", "diagnostico", "propuesta", "construccion", "entrega", "soporte"];
 const ACTIVE = ["prospecto", "diagnostico", "propuesta", "construccion", "entrega"];
 
-const paidOf = (p: P) => p.transactions.filter((t) => t.kind === "ingreso" && t.paid).reduce((a, t) => a + Number(t.amount), 0);
+const paidOf = (p: P) => p.transactions.filter((t) => t.kind === "ingreso" && t.paid && (t.currency || "MXN") === "MXN").reduce((a, t) => a + Number(t.amount), 0);
 
 function daysLeft(d: string | null) {
   if (!d) return null;
@@ -69,7 +69,7 @@ export default function ProjectsPage() {
   const projects = useQuery<P[]>((sb) =>
     sb
       .from("projects")
-      .select("*,clients(name,color,logo_url),project_notes(id,body,created_at),transactions(id,date,kind,amount,paid,concept)")
+      .select("*,clients(name,color,logo_url),project_notes(id,body,created_at),transactions(id,date,kind,amount,currency,paid,concept)")
       .order("due_date", { nullsFirst: false }) as never
   );
   const clients = useQuery<{ id: string; name: string }[]>((sb) => sb.from("clients").select("id,name").order("name") as never);
@@ -80,7 +80,7 @@ export default function ProjectsPage() {
   const [note, setNote] = useState("");
   const [showClosed, setShowClosed] = useState(false);
 
-  const all = projects.data || [];
+  const all = useMemo(() => projects.data || [], [projects.data]);
   const open = all.find((p) => p.id === openId) || null;
   const opts = (clients.data || []).map((c) => ({ value: c.id, label: c.name }));
   const stages = showClosed ? [...FLOW, "pausado", "cancelado"] : FLOW;
@@ -203,8 +203,8 @@ export default function ProjectsPage() {
             </thead>
             <tbody>
               {visible.map((p) => (
-                <tr key={p.id} onClick={() => setOpenId(p.id)}>
-                  <td>
+                <tr key={p.id} {...rowProps(() => setOpenId(p.id))}>
+                  <td className="main">
                     <span className="pj2-cell">
                       <Avatar name={p.clients?.name || "?"} color={p.clients?.color} logo={p.clients?.logo_url} />
                       <span>
@@ -224,8 +224,8 @@ export default function ProjectsPage() {
                     <DueLabel p={p} />
                     <small className="pa-muted" style={{ display: "block" }}>{fdate(p.due_date)}</small>
                   </td>
-                  <td style={{ textAlign: "right" }}>{money(p.amount)}</td>
-                  <td style={{ textAlign: "right" }} className="pa-pos">
+                  <td data-l="Monto" style={{ textAlign: "right" }}>{money(p.amount)}</td>
+                  <td data-l="Cobrado" style={{ textAlign: "right" }} className="pa-pos">
                     {money(paidOf(p))}
                   </td>
                 </tr>
@@ -270,7 +270,7 @@ export default function ProjectsPage() {
                   <li key={t.id}>
                     <span>{fdate(t.date)}</span>
                     <span>{t.concept}</span>
-                    <strong className={t.kind === "ingreso" ? "pa-pos" : "pa-neg"}>{(t.kind === "gasto" ? "−" : "") + money(t.amount)}</strong>
+                    <strong className={t.kind === "ingreso" ? "pa-pos" : "pa-neg"}>{(t.kind === "gasto" ? "−" : "") + money(t.amount, t.currency)}</strong>
                     {!t.paid && <Badge label="Pendiente" color="#facc15" />}
                   </li>
                 ))}

@@ -1,14 +1,25 @@
 import Link from "next/link";
+import { Cubos, Demi, Hex } from "@/components/site/Marca";
 
 export default function NotFound() {
   return (
-    <section className="not-found">
-      <span className="eyebrow">404</span>
-      <h1>Esta ruta ya no forma parte de la primera fase.</h1>
-      <p>El sitio fue limpiado para enfocarse en PrimeTech Solutions y sus servicios principales.</p>
-      <Link href="/" className="primary-action">
-        Volver al inicio
-      </Link>
-    </section>
+    <div className="m">
+      <section className="m-hero">
+        <Cubos />
+        <div className="m-in m-page dos">
+          <div>
+            <h1>Esta página no existe.</h1>
+            <p>Puede que el enlace esté mal escrito o que la hayamos movido.</p>
+            <Link href="/" className="m-btn">
+              Ir al inicio
+            </Link>
+          </div>
+          <div className="m-busto">
+            <Hex />
+            <Demi pose="explica" />
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }

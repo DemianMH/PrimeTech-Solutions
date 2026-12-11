@@ -123,21 +123,29 @@ export type DesignProduct = {
 const categoryRules = [
   { match: ["lona", "rollup", "display", "coroplast", "trovicel", "backlight", "tela-bandera", "estireno"], category: "Gran formato" },
   { match: ["vinil", "laminado", "adherible", "iman"], category: "Viniles y adhesivos" },
-  { match: ["tarjetas", "volantes", "tripticos", "folders", "hojas", "notas", "recetas", "recetarios"], category: "Papeleria comercial" },
+  { match: ["tarjetas", "volantes", "tripticos", "folders", "hojas", "notas", "recetas", "recetarios"], category: "Papelería comercial" },
   { match: ["playera", "taza", "mousepad", "pin", "dtf"], category: "Promocionales" },
   { match: ["barniz", "doblez", "ojillos", "redondeo"], category: "Acabados" },
   { match: ["couche", "opalina", "albanene", "canvas"], category: "Materiales" },
 ];
 
-const titleCase = (slug: string) =>
-  slug
+/** Palabras que en el nombre del archivo van sin acento, pegadas o abreviadas. */
+const words: Record<string, string> = {
+  "3m": "3M", "10mil": "10 mil", "5mil": "5 mil", "1tinta": "a 1 tinta", "2tintas": "a 2 tintas", arana: "araña", cal15: "calibre 15",
+  couche: "couché", dtf: "DTF", estatico: "estático", estireno: "estireno", fv: "frente y vuelta", holografico: "holográfico", iman: "imán",
+  lamina: "lámina", magica: "mágica", medicos: "médicos", nino: "niño", pelicula: "película", pin: "pin", pvc: "PVC", remision: "remisión",
+  rollup: "roll up", translucida: "translúcida", tripticos: "trípticos",
+};
+
+/** "volantes-media-fv" → "Volantes media frente y vuelta" */
+const titleFromFile = (file: string) => {
+  const text = file
     .replace(/\.(jpg|jpeg|png|webp)$/i, "")
-    .replace(/-/g, " ")
-    .replace(/\bfv\b/gi, "frente y vuelta")
-    .replace(/\bgr\b/gi, "gr")
-    .replace(/\bcm\b/gi, "cm")
-    .replace(/\b3m\b/gi, "3M")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+    .split("-")
+    .map((w) => words[w] || w.replace(/^(\d+)x(\d+)$/, "$1 × $2 cm").replace(/^(\d+)(gr|cm|mm)$/, (_, n, u) => `${n} ${u === "gr" ? "g" : u}`))
+    .join(" ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
 
 export const slugFromFile = (file: string) => file.replace(/\.(jpg|jpeg|png|webp)$/i, "");
 
@@ -149,7 +157,7 @@ export function getDesignProduct(slug: string): DesignProduct {
   const file = catalogFiles.find((item) => slugFromFile(item) === slug) || catalogFiles[0];
   const lower = file.toLowerCase();
   const category =
-    categoryRules.find((rule) => rule.match.some((word) => lower.includes(word)))?.category || "Impresion";
+    categoryRules.find((rule) => rule.match.some((word) => lower.includes(word)))?.category || "Impresión";
   const isLona = lower.includes("lona");
   const isVinyl = lower.includes("vinil") || lower.includes("adherible");
   const isApparel = lower.includes("playera") || lower.includes("dtf");
@@ -173,12 +181,12 @@ export function getDesignProduct(slug: string): DesignProduct {
     formFields.splice(2, 0, "Tamaño final", "Impresión: frente o frente y vuelta", "Tipo de papel o acabado");
   }
   if (isPromo) {
-    formFields.splice(2, 0, "Talla, color o variante", "Ubicacion del estampado", "Numero de tintas o arte");
+    formFields.splice(2, 0, "Talla, color o variante", "Ubicación del estampado", "Número de tintas o arte");
   }
 
   return {
     slug,
-    title: titleCase(file),
+    title: titleFromFile(file),
     category,
     image: `/diseño-grafico/${file}`,
     use: getProductUse(lower, category),
@@ -193,18 +201,18 @@ function getProductUse(file: string, category: string) {
   if (file.includes("lona")) return "Ideal para fachadas, eventos, promociones, anuncios temporales y puntos de venta.";
   if (file.includes("vinil")) return "Sirve para rotulación, etiquetas, aparadores, vehículos, decoración y señalización.";
   if (file.includes("tarjetas")) return "Ayuda a presentar tu marca con una primera impresión profesional y consistente.";
-  if (file.includes("volantes") || file.includes("tripticos")) return "Perfecto para promociones, menus, campanas locales y activaciones comerciales.";
-  if (file.includes("playera") || file.includes("taza") || file.includes("pin")) return "Producto util para equipos, eventos, regalos corporativos y merchandising.";
-  if (file.includes("hojas") || file.includes("folders")) return "Fortalece documentos, propuestas, entregas y comunicacion institucional.";
+  if (file.includes("volantes") || file.includes("tripticos")) return "Perfecto para promociones, menús, campañas locales y activaciones comerciales.";
+  if (file.includes("playera") || file.includes("taza") || file.includes("pin")) return "Producto útil para equipos, eventos, regalos corporativos y merchandising.";
+  if (file.includes("hojas") || file.includes("folders")) return "Fortalece documentos, propuestas, entregas y comunicación institucional.";
   if (category === "Acabados") return "Agrega protección, mejor tacto y un acabado más profesional a tus impresos.";
   return "Pensado para que tu marca se vea clara, cuidada y lista para vender mejor.";
 }
 
 function getProductSpecs(file: string, category: string) {
   const base = ["Cotización por medida, cantidad y acabado", "Opción con diseño o con archivo listo", "Revisión antes de producir"];
-  if (file.includes("lona")) return ["Medida personalizada", "Opciones de ojillos, bastilla o refuerzo", "Material segun uso interior o exterior", ...base];
+  if (file.includes("lona")) return ["Medida personalizada", "Opciones de ojillos, bastilla o refuerzo", "Material según uso interior o exterior", ...base];
   if (file.includes("vinil")) return ["Suaje, impresión o corte según producto", "Acabado mate, brillante, transparente o especial", "Aplicación según superficie", ...base];
-  if (category === "Papeleria comercial") return ["Frente o frente y vuelta", "Papel y gramaje segun presupuesto", "Acabados como laminado, doblez o redondeo", ...base];
+  if (category === "Papelería comercial") return ["Frente o frente y vuelta", "Papel y gramaje según presupuesto", "Acabados como laminado, doblez o redondeo", ...base];
   if (category === "Promocionales") return ["Color, talla o variante", "Área de impresión", "Cantidad por modelo", ...base];
   return base;
 }
@@ -212,11 +220,11 @@ function getProductSpecs(file: string, category: string) {
 export const brandServices = [
   {
     title: "Identidad visual",
-    text: "Logo, paleta, tipografias, usos correctos y piezas base para que tu negocio se vea consistente.",
+    text: "Logo, paleta, tipografías, usos correctos y piezas base para que tu negocio se vea consistente.",
   },
   {
     title: "Diseño de marca",
-    text: "Sistema visual para redes, impresos, presentaciones, menu, etiquetas, uniformes y comunicacion comercial.",
+    text: "Sistema visual para redes, impresos, presentaciones, menús, etiquetas, uniformes y comunicación comercial.",
   },
   {
     title: "Material comercial",
@@ -235,7 +243,7 @@ export const marketingServices = [
   },
   {
     title: "Contenido que vende",
-    text: "Mensajes simples, beneficios visibles, prueba social, antes/despues y ofertas faciles de entender.",
+    text: "Mensajes simples, beneficios visibles, prueba social, antes y después y ofertas fáciles de entender.",
   },
 ];
 
