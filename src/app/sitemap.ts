@@ -1,34 +1,25 @@
 import type { MetadataRoute } from "next";
 import { services, siteConfig } from "@/lib/site";
 import { designProducts } from "@/lib/prime-design";
+import { obra } from "@/lib/showcase";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = [
+  const rutas = [
     "",
     "/servicios",
     "/portafolio",
-    "/nosotros",
-    "/contacto",
-    "/aviso-de-privacidad",
     "/prime-design",
+    "/contacto",
+    "/nosotros",
     "/prime-design/catalogo",
     "/prime-design/branding",
     "/prime-design/marketing",
     "/prime-design/portafolio",
+    "/portafolio/juego",
+    "/aviso-de-privacidad",
+    ...services.map((s) => `/servicios/${s.slug}`),
+    ...obra.map((p) => `/portafolio/${p.slug}`),
+    ...designProducts.map((p) => `/prime-design/catalogo/${p.slug}`),
   ];
-  const serviceRoutes = services.map((service) => `/servicios/${service.slug}`);
-  const designRoutes = designProducts.map((product) => `/prime-design/catalogo/${product.slug}`);
-
-  return [...routes, ...serviceRoutes, ...designRoutes].map((route) => {
-    const isHome = route === "";
-    const isServiceDetail = route.startsWith("/servicios/");
-    const isDesignProduct = route.startsWith("/prime-design/catalogo/");
-    const isMainWorld = route === "/prime-design" || route === "/servicios" || route === "/portafolio";
-
-    return {
-      url: `${siteConfig.domain}${route}`,
-      changeFrequency: isHome || isMainWorld ? "weekly" : isDesignProduct ? "monthly" : "monthly",
-      priority: isHome ? 1 : isMainWorld ? 0.92 : isServiceDetail ? 0.88 : isDesignProduct ? 0.74 : 0.7,
-    };
-  });
+  return rutas.map((r) => ({ url: `${siteConfig.domain}${r}` }));
 }

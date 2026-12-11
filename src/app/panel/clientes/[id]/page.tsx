@@ -135,10 +135,10 @@ export default function ClientDetail({ params }: { params: Promise<{ id: string 
       </section>
 
       <div className="pa-stats">
-        <Stat label="Tickets abiertos" value={open.length} hint={`${client.tickets.length} en total`} accent="#38bdf8" />
-        <Stat label="Lo que paga" value={pays[0] || "—"} hint={[...pays.slice(1), nextCharge ? `próximo cobro ${fdate(nextCharge)}` : ""].filter(Boolean).join(" · ") || "Sin suscripción activa"} accent="#c084fc" />
-        <Stat label={`Cobrado en ${year}`} value={billedYear} hint={unpaid.length ? `${moneyAll(sumMoney(unpaid))} por cobrar` : "Sin adeudos"} accent="#4ade80" />
-        <Stat label="Proyectos" value={client.projects.length} accent="#facc15" />
+        <Stat label="Tickets abiertos" value={open.length} hint={`${client.tickets.length} en total`} accent="#0284c7" />
+        <Stat label="Lo que paga" value={pays[0] || "—"} hint={[...pays.slice(1), nextCharge ? `próximo cobro ${fdate(nextCharge)}` : ""].filter(Boolean).join(" · ") || "Sin suscripción activa"} accent="#8b45e0" />
+        <Stat label={`Cobrado en ${year}`} value={billedYear} hint={unpaid.length ? `${moneyAll(sumMoney(unpaid))} por cobrar` : "Sin adeudos"} accent="#12a150" />
+        <Stat label="Proyectos" value={client.projects.length} accent="#d99a00" />
       </div>
 
       <section className="pa-card">
@@ -255,7 +255,7 @@ export default function ClientDetail({ params }: { params: Promise<{ id: string 
                         </small>
                       </span>
                       <strong>{money(s.amount, s.currency)}</strong>
-                      <Badge label={s.status} color={s.status === "activa" ? "#4ade80" : "#94a3b8"} />
+                      <Badge label={s.status} color={s.status === "activa" ? "#12a150" : "#7b869e"} />
                     </button>
                   </li>
                 ))}
@@ -273,7 +273,7 @@ export default function ClientDetail({ params }: { params: Promise<{ id: string 
                   <tr key={t.id}>
                     <td className="pa-muted">{fdate(t.date)}</td>
                     <td className="main">{t.concept}</td>
-                    <td>{!t.paid && <Badge label={t.kind === "ingreso" ? "Por cobrar" : "Por pagar"} color="#facc15" />}</td>
+                    <td>{!t.paid && <Badge label={t.kind === "ingreso" ? "Por cobrar" : "Por pagar"} color="#d99a00" />}</td>
                     <td className={`push ${t.kind === "ingreso" ? "pa-pos" : "pa-neg"}`}>{(t.kind === "gasto" ? "−" : "") + money(t.amount, t.currency)}</td>
                   </tr>
                 ))}

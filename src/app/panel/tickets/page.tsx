@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { Columns3, List, Search } from "lucide-react";
 import { Badge, Empty, FormModal, PageHead, useQuery, rowProps } from "@/components/panel/ui";
 import { supabaseBrowser } from "@/lib/supabase";
 import { PRIORITY, SUPPORT_CATEGORIES, TICKET_STATUS, fdate } from "@/lib/tickets";
@@ -26,6 +26,7 @@ export default function TicketsPage() {
   const [q, setQ] = useState("");
   const [client, setClient] = useState("");
   const [creating, setCreating] = useState(false);
+  const [vista, setVista] = useState<"lista" | "tablero">("lista");
   const tickets = useQuery<T[]>((sb) =>
     sb.from("tickets").select("id,number,subject,category,status,priority,created_at,updated_at,client_id,clients(name,color)").order("created_at", { ascending: false }) as never
   );
@@ -67,11 +68,27 @@ export default function TicketsPage() {
           ))}
         </div>
         <div className="pa-filters">
+          <div className="pj2-toggle" role="group" aria-label="Forma de ver">
+            <button type="button" aria-pressed={vista === "lista"} className={vista === "lista" ? "active" : ""} onClick={() => setVista("lista")}>
+              <List size={16} /> Lista
+            </button>
+            <button
+              type="button"
+              aria-pressed={vista === "tablero"}
+              className={vista === "tablero" ? "active" : ""}
+              onClick={() => {
+                setVista("tablero");
+                setTab("todos");
+              }}
+            >
+              <Columns3 size={16} /> Tablero
+            </button>
+          </div>
           <label className="pa-search">
             <Search size={16} />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por número, asunto o cliente" />
           </label>
-          <select value={client} onChange={(e) => setClient(e.target.value)}>
+          <select aria-label="Cliente" value={client} onChange={(e) => setClient(e.target.value)}>
             <option value="">Todos los clientes</option>
             {clients.data?.map((c) => (
               <option key={c.id} value={c.id}>
@@ -82,49 +99,80 @@ export default function TicketsPage() {
         </div>
       </div>
 
-      <section className="pa-card flush">
-        {tickets.loading ? (
-          <Empty>Cargando…</Empty>
-        ) : !rows.length ? (
-          <Empty>No hay tickets en esta vista.</Empty>
-        ) : (
-          <table className="pa-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Asunto</th>
-                <th>Cliente</th>
-                <th>Categoría</th>
-                <th>Prioridad</th>
-                <th>Estado</th>
-                <th>Actualizado</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((t) => (
-                <tr key={t.id} {...rowProps(() => (window.location.href = `/panel/tickets/${t.id}`))}>
-                  <td className="pa-num">#{t.number}</td>
-                  <td className="main">
-                    <Link href={`/panel/tickets/${t.id}`}>{t.subject}</Link>
-                  </td>
-                  <td>
-                    <span className="pa-dot" style={{ background: t.clients?.color || "#22d3ee" }} />
-                    {t.clients?.name}
-                  </td>
-                  <td className="pa-muted">{t.category}</td>
-                  <td>
-                    <Badge {...PRIORITY[t.priority]} />
-                  </td>
-                  <td>
-                    <Badge {...TICKET_STATUS[t.status]} />
-                  </td>
-                  <td className="pa-muted">{fdate(t.updated_at, true)}</td>
+      {vista === "tablero" && (
+        <div className="pj2-board" style={{ ["--cols" as string]: 4 }}>
+          {["nuevo", "en_proceso", "en_espera", "resuelto"].map((st) => {
+            const l = rows.filter((t) => t.status === st);
+            return (
+              <section key={st} className="pj2-col" style={{ ["--c" as string]: TICKET_STATUS[st].color }}>
+                <header>
+                  <span>
+                    <i /> {TICKET_STATUS[st].label}
+                  </span>
+                  <b>{l.length}</b>
+                </header>
+                {!l.length && <p className="pj2-none">Nada aquí</p>}
+                {l.slice(0, 20).map((t) => (
+                  <Link key={t.id} href={`/panel/tickets/${t.id}`} className="pj2-card">
+                    <strong className="pj2-title">{t.subject}</strong>
+                    <span className="pa-muted">
+                      #{t.number} · {t.clients?.name}
+                    </span>
+                    <span>
+                      <Badge {...PRIORITY[t.priority]} />
+                    </span>
+                  </Link>
+                ))}
+              </section>
+            );
+          })}
+        </div>
+      )}
+      {vista === "lista" && (
+        <section className="pa-card flush">
+          {tickets.loading ? (
+            <Empty>Cargando…</Empty>
+          ) : !rows.length ? (
+            <Empty>No hay tickets en esta vista.</Empty>
+          ) : (
+            <table className="pa-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Asunto</th>
+                  <th>Cliente</th>
+                  <th>Categoría</th>
+                  <th>Prioridad</th>
+                  <th>Estado</th>
+                  <th>Actualizado</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+              </thead>
+              <tbody>
+                {rows.map((t) => (
+                  <tr key={t.id} {...rowProps(() => (window.location.href = `/panel/tickets/${t.id}`))}>
+                    <td className="pa-num">#{t.number}</td>
+                    <td className="main">
+                      <Link href={`/panel/tickets/${t.id}`}>{t.subject}</Link>
+                    </td>
+                    <td>
+                      <span className="pa-dot" style={{ background: t.clients?.color || "#0b5fea" }} />
+                      {t.clients?.name}
+                    </td>
+                    <td className="pa-muted">{t.category}</td>
+                    <td>
+                      <Badge {...PRIORITY[t.priority]} />
+                    </td>
+                    <td>
+                      <Badge {...TICKET_STATUS[t.status]} />
+                    </td>
+                    <td className="pa-muted">{fdate(t.updated_at, true)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      )}
 
       {creating && (
         <FormModal

@@ -9,6 +9,8 @@ import {
   Zap,
 } from "lucide-react";
 
+export const whatsappUrl = (text: string) => `https://wa.me/${siteConfig.phone}?text=${encodeURIComponent(text)}`;
+
 export const siteConfig = {
   name: "PrimeTech Solutions",
   domain: "https://primetechsolutionsmx.org",
@@ -24,6 +26,7 @@ export const navItems = [
   { label: "Servicios", href: "/servicios" },
   { label: "Portafolio", href: "/portafolio" },
   { label: "Nosotros", href: "/nosotros" },
+  { label: "Prime Design", href: "/prime-design" },
   { label: "Contacto", href: "/contacto" },
 ];
 
@@ -266,20 +269,6 @@ export const services = [
 
 export const portfolioProjects = [
   {
-    title: "Sorteo Mike & Co",
-    category: "Plataforma de sorteos",
-    images: {
-      desktop: "/portafolio/sorteo-mike-desktop.png",
-      tablet: "/portafolio/sorteo-mike-tablet.png",
-      mobile: "/portafolio/sorteo-mike-mobile.png",
-    },
-    url: "https://sorteomikeco.com",
-    description:
-      "Plataforma de sorteos con enfoque comercial: presentación del premio, paquetes visibles, experiencia móvil y ruta directa para comprar o pedir información.",
-    impact: "Convierte interés en intención de compra con una navegación más clara, confiable y preparada para campañas.",
-    tags: ["Sorteos", "Ecommerce", "Pagos", "Conversión"],
-  },
-  {
     title: "CZC Projects",
     category: "Sitio corporativo",
     images: {
@@ -319,7 +308,7 @@ export const portfolioProjects = [
     description:
       "Sitio bilingüe para ministerio y comunidad, con identidad visual, información de contacto y presencia digital para eventos y comunicación.",
     impact: "Da presencia digital seria, accesible y útil para comunicar mensajes, eventos y canales de contacto.",
-    tags: ["Institucional", "Bilingue", "Comunidad", "Web"],
+    tags: ["Institucional", "Bilingüe", "Comunidad", "Web"],
   },
   {
     title: "Portofino Conway",
@@ -333,10 +322,10 @@ export const portfolioProjects = [
     description:
       "Sitio para restaurante italiano con navegación a menú, contacto, horarios, ubicación y accesos directos para ordenar por plataformas externas.",
     impact: "Reduce pasos para consultar menú, ubicación y pedidos, especialmente desde celular.",
-    tags: ["Restaurante", "Menu", "Pedidos", "Local"],
+    tags: ["Restaurante", "Menú", "Pedidos", "Local"],
   },
   {
-    title: "Bere Cardenas Cosmetologia",
+    title: "Bere Cárdenas",
     category: "Cursos y LMS",
     images: {
       desktop: "/portafolio/bere-cardenas-desktop.png",
@@ -347,10 +336,10 @@ export const portfolioProjects = [
     description:
       "Plataforma educativa para cosmetología profesional con cursos, presentación de autoridad, acceso de alumnos y enfoque en formación estética.",
     impact: "Construye confianza para vender cursos, explicar trayectoria y centralizar la experiencia de alumnos.",
-    tags: ["LMS", "Cursos", "Cosmetologia", "Alumnos"],
+    tags: ["LMS", "Cursos", "Cosmetología", "Alumnos"],
   },
   {
-    title: "INAPECC Consultoria",
+    title: "INAPECC",
     category: "Consultoria educativa",
     images: {
       desktop: "/portafolio/inapecc-desktop.png",
@@ -361,21 +350,7 @@ export const portfolioProjects = [
     description:
       "Landing profesional para consultoría pedagógica, gestión RVOE, proyectos curriculares, Acuerdo 286 y desarrollo institucional.",
     impact: "Convierte servicios educativos complejos en una lectura clara para escuelas, docentes y directivos.",
-    tags: ["Consultoria", "Educacion", "RVOE", "Landing"],
-  },
-  {
-    title: "Rifas El Guero",
-    category: "Plataforma de rifas",
-    images: {
-      desktop: "/portafolio/rifas-el-guero-desktop.png",
-      tablet: "/portafolio/rifas-el-guero-tablet.png",
-      mobile: "/portafolio/rifas-el-guero-mobile.png",
-    },
-    url: "https://rifaselguero.com.mx/",
-    description:
-      "Sitio para rifas con verificador de boletos, sección de ganadores, pagos y contacto directo por WhatsApp.",
-    impact: "Aumenta confianza para participantes y mejora la operación digital del sorteo.",
-    tags: ["Rifas", "Verificador", "WhatsApp", "Landing"],
+    tags: ["Consultoría", "Educación", "RVOE", "Landing"],
   },
   {
     title: "SADACA Industrial",
@@ -433,18 +408,6 @@ export const automationProjects = [
     result:
       "Respuestas más consistentes entre canales y una ruta definida para orientar al cliente antes de la intervención del equipo.",
     steps: ["Facebook / Instagram", "WhatsApp", "Router de intención", "5 chatbots", "Equipo humano"],
-  },
-  {
-    client: "Clínica D'Carvalho",
-    url: "https://clinicadcarvalho.com.mx/",
-    title: "Chatbot de orientación y seguimiento",
-    stack: "ManyChat + flujos conversacionales",
-    category: "Automatización de atención",
-    description:
-      "Configuración de un chatbot en ManyChat para organizar preguntas iniciales, guiar la conversación y facilitar el seguimiento de personas interesadas en el consultorio.",
-    result:
-      "Atención inicial disponible de forma continua y mejor clasificación de conversaciones antes de pasar a atención personal.",
-    steps: ["Mensaje", "ManyChat", "Menú de opciones", "Datos de contacto", "Seguimiento"],
   },
 ];
 

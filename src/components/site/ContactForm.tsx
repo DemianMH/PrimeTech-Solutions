@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Mail, Send } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
-import { services, siteConfig } from "@/lib/site";
+import { services, siteConfig, whatsappUrl } from "@/lib/site";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -48,7 +48,7 @@ export function ContactForm() {
       `• Servicio: ${data.get("servicio") ?? ""}`,
       `• Mensaje: ${data.get("mensaje") ?? ""}`,
     ].join("\n");
-    window.open(`https://wa.me/${siteConfig.phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    window.open(whatsappUrl(text), "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -92,13 +92,13 @@ export function ContactForm() {
         Mensaje
         <textarea name="mensaje" required placeholder="Cuéntanos qué necesitas, fechas y ciudad." />
       </label>
-      <button type="submit" className="m-btn" disabled={status === "sending"}>
+      <button type="submit" className="boton azul" disabled={status === "sending"}>
         {status === "sending" ? "Enviando…" : "Enviar mensaje"} <Send size={17} />
       </button>
-      <button type="button" className="m-btn wa" onClick={sendWhatsApp}>
+      <button type="button" className="boton blanco" onClick={sendWhatsApp}>
         Mejor por WhatsApp <FaWhatsapp size={18} />
       </button>
-      <p className="m-fina">
+      <p className="fina">
         Usamos tus datos solo para contestarte. <Link href="/aviso-de-privacidad">Aviso de privacidad</Link>
       </p>
       <div aria-live="polite">

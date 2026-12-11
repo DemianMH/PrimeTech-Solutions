@@ -125,10 +125,10 @@ export default function ScheduledExpensesPage() {
       {flash && <p className="pa-flash" onClick={() => setFlash("")}>{flash}</p>}
 
       <div className="pa-stats">
-        <Stat label="Por pagar este mes" value={sum(dueThisMonth)} hint={`${dueThisMonth.length} pagos`} accent="#fb923c" />
-        <Stat label="Próximos 7 días" value={sum(week)} hint={week[0] ? `Siguiente: ${week[0].concept}` : "Nada esta semana"} accent="#facc15" />
-        <Stat label="Atrasados" value={late.length} hint={late.length ? sum(late) : "Al corriente"} accent="#f87171" />
-        <Stat label="Gastos fijos" value={`${fixedMonthly} al mes`} hint={yearly.length ? `+ ${sum(yearly)} al año` : "Sin pagos anuales"} accent="#c084fc" />
+        <Stat label="Por pagar este mes" help="Pagos programados con fecha de este mes." value={sum(dueThisMonth)} hint={`${dueThisMonth.length} pagos`} accent="#e8710a" />
+        <Stat label="Próximos 7 días" help="Para que apartes el dinero desde hoy." value={sum(week)} hint={week[0] ? `Siguiente: ${week[0].concept}` : "Nada esta semana"} accent="#d99a00" />
+        <Stat label="Atrasados" value={late.length} hint={late.length ? sum(late) : "Al corriente"} accent="#dc2f3c" />
+        <Stat label="Gastos fijos" help="Lo que pagas cada mes aunque no vendas." value={`${fixedMonthly} al mes`} hint={yearly.length ? `+ ${sum(yearly)} al año` : "Sin pagos anuales"} accent="#8b45e0" />
       </div>
 
       {list.error ? (
@@ -164,7 +164,7 @@ export default function ScheduledExpensesPage() {
                         <small>{[e.provider, e.clients?.name].filter(Boolean).join(" · ")}</small>
                       </span>
                       <strong>{money(e.amount, e.currency)}</strong>
-                      <Badge label={e.status} color={e.status === "pausado" ? "#facc15" : "#94a3b8"} />
+                      <Badge label={e.status} color={e.status === "pausado" ? "#d99a00" : "#7b869e"} />
                     </button>
                   </li>
                 ))}

@@ -8,8 +8,6 @@ export type ShowcaseProject = {
   /** El sitio permite mostrarse dentro de un iframe (sin X-Frame-Options / frame-ancestors). */
   embeddable: boolean;
   featured?: boolean;
-  /** El sitio ya no está en línea: solo se muestra la imagen, sin enlaces. */
-  offline?: boolean;
   accent: string;
   shots: { desktop: string; mobile: string };
   description: string;
@@ -19,15 +17,15 @@ export type ShowcaseProject = {
 };
 
 const live = (slug: string) => ({
-  desktop: `/portafolio/live/${slug}-desktop.jpg`,
-  mobile: `/portafolio/live/${slug}-mobile.jpg`,
+  desktop: `/obra/${slug}-largo.webp`,
+  mobile: `/obra/${slug}-cel-largo.webp`,
 });
 
 /** Proyectos más recientes: se muestran primero y destacados. */
 const featuredProjects: ShowcaseProject[] = [
   {
     slug: "thu-crm",
-    title: "THU CRM de Reclutamiento",
+    title: "THU CRM",
     category: "CRM de reclutamiento con IA",
     url: "https://crm.thu.com.mx/",
     embeddable: false,
@@ -69,7 +67,7 @@ const featuredProjects: ShowcaseProject[] = [
   },
   {
     slug: "flotilla-nacional",
-    title: "Flotilla Nacional (CFN)",
+    title: "Flotilla Nacional",
     category: "Plataforma de gestión de flotillas",
     url: "https://flotillanacional.com/",
     embeddable: false,
@@ -140,9 +138,6 @@ const embeddableUrls = new Set([
   "https://berecardenascosmetologia.com.mx/",
 ]);
 
-/** Sitios que ya no responden (dominio vencido o servidor caído). */
-const offlineSlugs = new Set(["sorteo-mike", "rifas-el-guero"]);
-
 const accents = ["#38bdf8", "#a78bfa", "#34d399", "#fb7185", "#fbbf24", "#22d3ee", "#f472b6", "#60a5fa", "#4ade80", "#f97316"];
 
 const slugFromImage = (path: string) => path.split("/").pop()!.replace(/-desktop\.png$/, "");
@@ -155,7 +150,6 @@ const legacyProjects: ShowcaseProject[] = portfolioProjects.map((project, index)
     category: project.category,
     url: project.url,
     embeddable: embeddableUrls.has(project.url),
-    offline: offlineSlugs.has(slug),
     accent: accents[index % accents.length],
     shots: live(slug),
     description: project.description,
@@ -166,4 +160,25 @@ const legacyProjects: ShowcaseProject[] = portfolioProjects.map((project, index)
 });
 
 export const showcaseProjects: ShowcaseProject[] = [...featuredProjects, ...legacyProjects];
-export const featuredShowcase = featuredProjects;
+
+/** Cómo se presenta cada sitio: una frase y su propio color de fondo (siempre claro, con texto oscuro). */
+const vitrina: Record<string, [frase: string, tono: string]> = {
+  "constructora-444": ["Departamentos que se recorren antes de construirse.", "#ffb27a"],
+  "abisai-handbags": ["El catálogo de bolsas que se vende al mayoreo.", "#f4c6cf"],
+  "flotilla-nacional": ["Camionetas de todo el país en una sola pantalla.", "#d3f25c"],
+  "thu-empleos": ["Buscas trabajo como si platicaras.", "#c3cdff"],
+  "thu-crm": ["De la primera respuesta a la contratación.", "#b9d6ff"],
+  inapecc: ["Trámites de universidades, explicados paso a paso.", "#f2d077"],
+  "portofino-conway": ["Del antojo al pedido, sin vueltas.", "#f6a48b"],
+  "3a-rent": ["Maquinaria lista para rentar hoy.", "#ffbe5c"],
+  "sadaca-industrial": ["Máquinas enormes, explicadas fácil.", "#b4d9c0"],
+  "tersus-clean": ["Salas, colchones y autos: se cotiza por WhatsApp.", "#bcd3ff"],
+  "czc-projects": ["Redes, paneles solares e instalaciones.", "#a6dcf2"],
+  "bere-cardenas": ["Cursos de cosmetología con acceso para alumnos.", "#e9cfa9"],
+  "revive-the-fire": ["Un ministerio que habla en dos idiomas.", "#ffd58a"],
+};
+
+/** Orden del portafolio. Solo entran sitios que siguen en línea. */
+export const obra = Object.entries(vitrina).map(([slug, [frase, tono]]) => ({ ...showcaseProjects.find((p) => p.slug === slug)!, frase, tono }));
+export type Obra = (typeof obra)[number];
+export const obraPorSlug = (slug: string) => obra.find((p) => p.slug === slug);

@@ -67,7 +67,7 @@ export default function PortalPage({ params }: { params: Promise<{ token: string
     <div className="sp-wrap" style={{ ["--c" as string]: info.color || "#0891b2" }}>
       <header className="sp-top">
         <div className="sp-brand">
-          <Image src="/logo-color.png" width={36} height={36} alt="PrimeTech" />
+          <Image src="/marca/primetech-simbolo.svg" width={36} height={36} alt="" />
           <span>
             Soporte <b>PrimeTech</b>
           </span>

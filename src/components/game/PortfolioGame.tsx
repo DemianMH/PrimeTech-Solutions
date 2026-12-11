@@ -557,20 +557,16 @@ export function PortfolioGame({ projects }: { projects: ShowcaseProject[] }) {
             {panel.type === "project" && (
               <div className="exhibit">
                 <div className="exhibit-shot">
-                  <SiteBrowser url={panel.project.url} desktop={panel.project.shots.desktop} mobile={panel.project.shots.mobile} title={panel.project.title} height="min(52vh, 460px)" offline={panel.project.offline} />
+                  <SiteBrowser url={panel.project.url} desktop={panel.project.shots.desktop} mobile={panel.project.shots.mobile} title={panel.project.title} height="min(52vh, 460px)" />
                 </div>
                 <div className="exhibit-info">
                   <span className="game-pick-kicker">{panel.project.category}</span>
                   <h3>{panel.project.title}</h3>
                   <p>{panel.project.description}</p>
                   <p className="exhibit-impact">{panel.project.impact}</p>
-                  {panel.project.offline ? (
-                    <span className="exhibit-archived">Proyecto archivado · el sitio ya no está en línea</span>
-                  ) : (
-                    <a href={panel.project.url} target="_blank" rel="noreferrer" className="pj-cta">
-                      Ir al sitio <ArrowUpRight size={17} />
-                    </a>
-                  )}
+                                    <a href={panel.project.url} target="_blank" rel="noreferrer" className="pj-cta">
+                    Ir al sitio <ArrowUpRight size={17} />
+                  </a>
                 </div>
               </div>
             )}

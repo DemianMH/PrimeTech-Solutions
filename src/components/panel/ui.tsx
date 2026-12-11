@@ -8,17 +8,29 @@ import { supabaseBrowser } from "@/lib/supabase";
 
 export function Badge({ label, color }: { label: string; color: string }) {
   return (
-    <span className="pa-badge" style={{ color, background: `${color}1f`, borderColor: `${color}55` }}>
-      {label}
+    <span className="pa-badge" style={{ ["--c" as string]: color }}>
+      <i /> <span>{label}</span>
     </span>
   );
 }
 
-export function Stat({ label, value, hint, accent }: { label: string; value: ReactNode; hint?: ReactNode; accent?: string }) {
+/** Cifra con su nombre. `help` explica en palabras sencillas de dónde sale. */
+export function Stat({ label, value, hint, accent, help }: { label: string; value: ReactNode; hint?: ReactNode; accent?: string; help?: string }) {
+  // «$1,200.00 + USD 50.00»: los dólares van en su propio renglón.
+  const [pesos, dolares] = typeof value === "string" ? value.split(" + ") : [value];
   return (
-    <div className="pa-stat" style={accent ? { borderTopColor: accent } : undefined}>
-      <span>{label}</span>
-      <strong>{value}</strong>
+    <div className="pa-stat" style={accent ? { ["--c" as string]: accent } : undefined}>
+      <span>
+        <i /> {label}
+        {help && (
+          <details className="pa-ayuda" onBlur={(e) => (e.currentTarget.open = false)}>
+            <summary aria-label={`Qué significa ${label}`}>?</summary>
+            <p>{help}</p>
+          </details>
+        )}
+      </span>
+      <strong>{pesos}</strong>
+      {dolares && <em>+ {dolares}</em>}
       {hint && <small>{hint}</small>}
     </div>
   );
@@ -332,7 +344,7 @@ export async function notify(body: Record<string, unknown>) {
 /** Logo del cliente; si no tiene, sus iniciales en su color. */
 export function Avatar({ name, color, logo, big }: { name: string; color?: string | null; logo?: string | null; big?: boolean }) {
   return (
-    <span className={`pa-avatar ${big ? "big" : ""} ${logo ? "logo" : ""}`} style={{ ["--c" as string]: color || "#22d3ee" }}>
+    <span className={`pa-avatar ${big ? "big" : ""} ${logo ? "logo" : ""}`} style={{ ["--c" as string]: color || "#0b5fea" }}>
       {logo ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={logo} alt={name} />

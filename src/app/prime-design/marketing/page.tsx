@@ -1,44 +1,50 @@
-import Link from "next/link";
-import { ArrowRight, CalendarDays, Megaphone, MousePointerClick, TrendingUp } from "lucide-react";
-import { marketingServices } from "@/lib/prime-design";
+import type { Metadata } from "next";
+import Image from "next/image";
+import { CierrePD } from "@/components/site/CierrePD";
+import { BotonWhats, Lema, tinta } from "@/components/site/Piezas";
 
-export const metadata = {
-  title: { absolute: "Marketing para redes | Prime Design" },
+export const metadata: Metadata = {
+  title: { absolute: "Diseño para redes sociales en Guadalajara | Prime Design" },
   alternates: { canonical: "/prime-design/marketing" },
-  description: "Contenido, campañas locales, diseño para redes sociales y materiales promocionales.",
+  description: "Publicaciones, historias, promociones y campañas locales diseñadas con la imagen de tu negocio.",
 };
+
+const incluye = ["Publicaciones e historias con tu imagen", "Promociones y anuncios locales", "Calendario de lo que sale y cuándo", "El mismo diseño listo para imprimir"];
 
 export default function MarketingPage() {
   return (
-    <section className="design-inner">
-      <div className="design-split marketing">
-        <div>
-          <span className="design-eyebrow">Marketing digital</span>
-          <h1>Contenido visual para que tu negocio publique con intención.</h1>
-          <p>
-            Creamos piezas para redes y campañas locales con mensajes claros: beneficio visible,
-            llamada a la acción, prueba social y diseño consistente con tu marca.
-          </p>
-          <Link href="/prime-design/portafolio" className="design-primary">
-            Ver espacio de portafolio <ArrowRight size={18} />
-          </Link>
+    <>
+      <section className="franja" style={tinta({ "--f": "var(--cian)", "--t": "#14121f" })}>
+        <div className="dentro" style={{ paddingBlock: "9.5rem 4rem", display: "grid", gap: "2rem", justifyItems: "start" }}>
+          <h1>
+            <Lema>Publica algo que sí detenga el dedo.</Lema>
+          </h1>
+          <BotonWhats mensaje="Hola Prime Design, quiero diseño para mis redes." />
         </div>
-        <div className="marketing-stack">
-          <span><CalendarDays size={24} /> Calendario</span>
-          <span><Megaphone size={24} /> Campaña</span>
-          <span><MousePointerClick size={24} /> Acción</span>
-          <span><TrendingUp size={24} /> Medición</span>
-        </div>
-      </div>
-
-      <div className="design-services-list">
-        {marketingServices.map((service) => (
-          <article key={service.title}>
-            <h2>{service.title}</h2>
-            <p>{service.text}</p>
-          </article>
+      </section>
+      <section className="tablero" aria-hidden="true">
+        {[
+          ["volantes", "#ffd60a"],
+          ["pines", "#2a1a8a"],
+          ["lona", "#ffc4da"],
+          ["display", "#ff2e7e"],
+        ].map(([p, c]) => (
+          <div key={p} style={tinta({ "--c": c })}>
+            <Image src={`/pd/${p}.webp`} alt="" width={900} height={900} sizes="(max-width: 760px) 50vw, 25vw" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+          </div>
         ))}
-      </div>
-    </section>
+      </section>
+      <section className="bloque">
+        <div className="dentro dos">
+          <h2>Qué hacemos</h2>
+          <ul className="lista">
+            {incluye.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <CierrePD titulo="¿Qué publicamos primero?" mensaje="Hola Prime Design, quiero diseño para mis redes." />
+    </>
   );
 }

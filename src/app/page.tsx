@@ -1,221 +1,159 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, Gamepad2 } from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
-import { SeasonDecor } from "@/components/experience/SeasonDecor";
-import { Cierre, Cubos, Demi, Hex, Marco, whatsappUrl } from "@/components/site/Marca";
-import { automationProjects, processSteps, services } from "@/lib/site";
-import { featuredShowcase } from "@/lib/showcase";
+import { ArrowUpRight } from "lucide-react";
+import { FichasProyectos, Lienzo } from "@/components/escena/Recorrido";
+import { BotonWhats, Lema, Preguntas, tinta } from "@/components/site/Piezas";
+import { services } from "@/lib/site";
+import { obraPorSlug } from "@/lib/showcase";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-const faqs: [string, string][] = [
+const faqs = [
   [
     "¿Cuánto cuesta una página web para mi negocio en Guadalajara?",
     "Depende del alcance: una landing cuesta menos que un sitio con catálogo, portal o panel administrable. Te damos una cotización cerrada después de un diagnóstico corto y sin costo.",
   ],
-  [
-    "¿Cuánto tarda en estar lista?",
-    "Una landing puede estar en una a dos semanas; sitios con catálogo, portales o integraciones se entregan por etapas con avances visibles.",
-  ],
+  ["¿Cuánto tarda en estar lista?", "Una landing puede estar en una a dos semanas; sitios con catálogo, portales o integraciones se entregan por etapas con avances visibles."],
   [
     "¿Pueden conectar un chatbot de WhatsApp con IA a mi negocio?",
     "Sí. Implementamos bots con IA conectados a WhatsApp, Instagram y Facebook, entrenados con tu información y con traspaso a una persona cuando hace falta.",
   ],
-  [
-    "¿Cómo son los pagos?",
-    "En proyectos mayores a $2,500 MXN trabajamos 50% de anticipo y 50% al terminar, con 7 días hábiles de ajustes incluidos.",
-  ],
+  ["¿Cómo son los pagos?", "En proyectos mayores a $2,500 MXN trabajamos 50% de anticipo y 50% al terminar, con 7 días hábiles de ajustes incluidos."],
 ];
 
-const otros = ["venta-equipos", "reparacion-equipo", "infraestructura", "nube"];
+const sitios = ["constructora-444", "abisai-handbags", "flotilla-nacional", "thu-empleos", "portofino-conway", "inapecc", "3a-rent"].map((slug) => {
+  const p = obraPorSlug(slug)!;
+  return { slug, tono: p.tono, titulo: p.title, giro: p.frase, url: p.url };
+});
+const otros: [string, string][] = [
+  ["venta-equipos", "#ffc928"],
+  ["reparacion-equipo", "#a9c6ff"],
+  ["infraestructura", "#ffc928"],
+  ["nube", "#a9c6ff"],
+];
+
+/** Cada `data-escena` es una parada: las piezas del logo se desarman y arman la siguiente figura. */
+const parada = (escena: string, fondo: string, texto = "#0a1330") => ({ "data-escena": escena, "data-fondo": fondo, style: tinta({ "--f": fondo, "--n": sitios.length, color: texto }) });
 
 export default function HomePage() {
-  const whatsapp = whatsappUrl("Hola PrimeTech, quiero cotizar un proyecto.");
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: faqs.map(([question, answer]) => ({
-      "@type": "Question",
-      name: question,
-      acceptedAnswer: { "@type": "Answer", text: answer },
-    })),
+    mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
   };
-
   return (
-    <div className="m">
+    <div className="sitio portada">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-      <section className="m-hero">
-        <Cubos />
-        <SeasonDecor />
-        <div className="m-in m-home">
-          <div className="m-home-copy">
-            <h1>Tu negocio en internet, bien hecho.</h1>
-            <p>
-              Hacemos sitios web, chatbots con IA y automatizaciones para negocios de Guadalajara y de todo México. Sabes
-              el precio y la fecha antes de empezar.
-            </p>
-            <div className="m-btns">
-              <a href={whatsapp} target="_blank" rel="noreferrer" className="m-btn">
-                <FaWhatsapp size={20} /> Cotizar por WhatsApp
-              </a>
-              <a href="#proyectos" className="m-btn linea">
-                Ver proyectos
-              </a>
+      <Lienzo sitios={sitios} />
+
+      <section className="esc inicio" {...parada("logo", "#dce8ff")}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="poster" src="/marca/primetech-simbolo.svg" alt="" width={600} height={600} />
+        <div className="dentro">
+          <div className="copia">
+            <h1>
+              <Lema>Páginas web hechas pieza por pieza.</Lema>
+            </h1>
+            <p>Sitios, chatbots y automatizaciones para negocios de Guadalajara y todo México.</p>
+            <div className="botones">
+              <BotonWhats mensaje="Hola PrimeTech, quiero cotizar un proyecto." />
             </div>
-          </div>
-          <div className="m-escena">
-            <Hex />
-            <Marco slug="constructora-444" alt="Sitio de Constructora 4:44" className="a" sizes="300px" priority />
-            <Demi pose="saluda" priority />
-            <Marco slug="abisai-handbags" alt="Sitio de Abisai Handbags" className="b" sizes="300px" priority />
           </div>
         </div>
       </section>
 
-      <section className="m-sec" id="servicios">
-        <div className="m-in">
-          <h2>Tres formas de conseguir más clientes</h2>
-          <div className="m-serv">
-            <Link href="/servicios/sitios-web" className="grande">
-              <div>
-                <h3>Sitios web que venden</h3>
-                <p>Hechos a la medida de tu negocio, rápidos en el celular, listos para Google y con WhatsApp a un toque.</p>
-                <span className="m-link">
-                  Ver sitios web <ArrowRight size={18} />
-                </span>
-              </div>
-              <Marco slug="flotilla-nacional" alt="Sitio de Flotilla Nacional" sizes="(max-width: 980px) 90vw, 600px" />
-            </Link>
-            <Link href="/servicios/chatbots-agentes-ia">
-              <h3>Chatbots con IA</h3>
-              <p>Contestan a cualquier hora en WhatsApp, Instagram y tu página, y te pasan al cliente cuando ya quiere comprar.</p>
-              <div className="m-chat" aria-label="Ejemplo de conversación">
-                <span className="yo">¿Tienen servicio el sábado?</span>
-                <span>Sí, de 9 a 2. ¿Te aparto un lugar?</span>
-              </div>
-            </Link>
-            <Link href="/servicios/automatizaciones">
-              <h3>Automatizaciones</h3>
-              <p>Lo que hoy copias a mano pasa solo de un lugar a otro, y nadie se queda sin seguimiento.</p>
-              <ul className="m-cadena" style={{ marginTop: "0.8rem" }}>
-                {["Formulario", "Tu CRM", "WhatsApp"].map((s, i, l) => (
-                  <li key={s}>
-                    <span>{s}</span>
-                    {i < l.length - 1 && <ArrowRight size={18} aria-hidden="true" />}
-                  </li>
-                ))}
-              </ul>
+      <section className="paseo" id="proyectos" {...parada("nube", "#eef3fd")}>
+        <div className="dentro">
+          <h2 className="titulo">Sitios que ya hicimos</h2>
+          <FichasProyectos sitios={sitios} />
+        </div>
+      </section>
+
+      <section className="esc larga" id="servicios" {...parada("ventana", "#ffc928")}>
+        <div className="dentro">
+          <div className="copia">
+            <h2>Sitios web</h2>
+            <p>A la medida de tu negocio y cómodos desde el celular.</p>
+            <Link href="/servicios/sitios-web" className="boton tinta">
+              Qué incluye
             </Link>
           </div>
-          <p className="m-tambien">
-            También hacemos:
-            {services
-              .filter((s) => otros.includes(s.slug))
-              .map((s) => (
-                <Link key={s.slug} href={`/servicios/${s.slug}`} className="m-link">
-                  {s.shortTitle}
-                </Link>
+        </div>
+      </section>
+
+      <section className="esc der larga" {...parada("chat", "#0b5fea", "#ffffff")}>
+        <div className="dentro">
+          <div className="copia">
+            <h2>Chatbots con IA</h2>
+            <p>Contestan a cualquier hora y te pasan al cliente cuando hace falta.</p>
+            <Link href="/servicios/chatbots-agentes-ia" className="boton">
+              Cómo funcionan
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="esc larga" {...parada("ciclo", "#dce8ff")}>
+        <div className="dentro">
+          <div className="copia">
+            <h2>Todo en automático</h2>
+            <p>Lo que hoy copias a mano pasa solo de un lugar a otro.</p>
+            <Link href="/servicios/automatizaciones" className="boton azul">
+              Ver automatizaciones
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="esc der larga" {...parada("pd", "#ffffff")}>
+        <div className="dentro">
+          <div className="copia">
+            <h2>También lo imprimimos</h2>
+            <p>Lonas, tarjetas, playeras e invitaciones con Prime Design.</p>
+            <Link href="/prime-design" className="boton" style={tinta({ "--cara": "#ff2e7e", "--canto": "#a8094a", "--txt": "#14060c" })}>
+              Entrar a Prime Design
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <div style={{ position: "relative", background: "#fff" }}>
+        <section className="bloque">
+          <div className="dentro">
+            <ul className="gigantes">
+              {otros.map(([slug, h]) => (
+                <li key={slug}>
+                  <Link href={`/servicios/${slug}`} style={tinta({ "--h": h })}>
+                    <h3>{services.find((s) => s.slug === slug)!.shortTitle}</h3>
+                    <ArrowUpRight aria-hidden="true" />
+                  </Link>
+                </li>
               ))}
-          </p>
-        </div>
-      </section>
-
-      <section className="m-sec m-oscuro" id="proyectos">
-        <div className="m-in">
-          <h2>Trabajo real, de clientes reales</h2>
-          <div className="m-proy">
-            {featuredShowcase.map((p, i) => (
-              <article key={p.slug}>
-                <a href={p.url} target="_blank" rel="noreferrer">
-                  <Marco slug={p.slug} alt={`Captura del sitio ${p.title}`} sizes={i < 2 ? "(max-width: 620px) 92vw, 580px" : "(max-width: 620px) 92vw, 380px"} />
-                  <h3>
-                    {p.title} <ArrowUpRight size={18} aria-label="(abre el sitio)" />
-                  </h3>
-                </a>
-                <p>{p.category}</p>
-              </article>
-            ))}
+            </ul>
           </div>
-          <div className="m-juego">
-            <div>
-              <h3>Nuestro portafolio también es un videojuego</h3>
-              <p>Camina por la calle, entra a cada proyecto y encuentra los premios escondidos.</p>
+        </section>
+        <section className="bloque" style={{ paddingTop: 0 }} id="preguntas">
+          <div className="dentro dos">
+            <h2>Lo que nos preguntan</h2>
+            <Preguntas lista={faqs} />
+          </div>
+        </section>
+      </div>
+
+      <section className="esc" id="contacto" {...parada("blanco", "#0b5fea", "#ffffff")}>
+        <div className="dentro">
+          <div className="copia">
+            <h2>¿Armamos la tuya?</h2>
+            <p>El diagnóstico no cuesta.</p>
+            <div className="botones">
+              <BotonWhats mensaje="Hola PrimeTech, quiero cotizar un proyecto." />
+              <Link href="/contacto" className="boton blanco">
+                Mandar un mensaje
+              </Link>
             </div>
-            <Link href="/portafolio?vista=juego" className="m-btn tinta">
-              <Gamepad2 size={20} /> Jugar
-            </Link>
           </div>
         </div>
       </section>
-
-      <section className="m-sec" id="automatizaciones">
-        <div className="m-in">
-          <h2>Procesos que ya trabajan solos</h2>
-          <div className="m-auto">
-            {automationProjects.map((p) => (
-              <article key={p.title}>
-                <div>
-                  <h3>{p.title}</h3>
-                  <p>{p.result}</p>
-                  <small>{p.client}</small>
-                </div>
-                <ol className="m-cadena" aria-label={`Pasos para ${p.client}`}>
-                  {p.steps.map((s, i) => (
-                    <li key={s}>
-                      <span>{s}</span>
-                      {i < p.steps.length - 1 && <ArrowRight size={18} aria-hidden="true" />}
-                    </li>
-                  ))}
-                </ol>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="m-sec m-suave" id="proceso">
-        <div className="m-in">
-          <h2>Cómo trabajamos contigo</h2>
-          <ol className="m-pasos">
-            {processSteps.map((step, i) => (
-              <li key={step.title}>
-                <b aria-hidden="true">{i + 1}</b>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="m-sec" id="preguntas">
-        <div className="m-in m-faq">
-          <h2>Lo que más nos preguntan</h2>
-          <div>
-            {faqs.map(([question, answer]) => (
-              <details key={question}>
-                <summary>{question}</summary>
-                <p>{answer}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <Cierre>
-        <ul>
-          <li>
-            <Check size={20} /> Diagnóstico sin costo
-          </li>
-          <li>
-            <Check size={20} /> Mitad al iniciar, mitad al entregar
-          </li>
-          <li>
-            <Check size={20} /> 7 días hábiles de ajustes
-          </li>
-        </ul>
-      </Cierre>
     </div>
   );
 }

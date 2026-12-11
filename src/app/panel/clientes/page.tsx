@@ -15,9 +15,9 @@ type C = {
 };
 
 const ST: Record<string, { label: string; color: string }> = {
-  activo: { label: "Activo", color: "#4ade80" },
-  pausado: { label: "Pausado", color: "#facc15" },
-  inactivo: { label: "Inactivo", color: "#94a3b8" },
+  activo: { label: "Activo", color: "#12a150" },
+  pausado: { label: "Pausado", color: "#d99a00" },
+  inactivo: { label: "Inactivo", color: "#7b869e" },
 };
 
 export default function ClientsPage() {
@@ -51,7 +51,7 @@ export default function ClientsPage() {
             const pays = subsSummary(c.subscriptions);
             const active = c.projects.filter((p) => !["soporte", "cancelado", "pausado"].includes(p.stage)).length;
             return (
-              <Link key={c.id} href={`/panel/clientes/${c.id}`} className="pa-client" style={{ ["--c" as string]: c.color || "#22d3ee" }}>
+              <Link key={c.id} href={`/panel/clientes/${c.id}`} className="pa-client" style={{ ["--c" as string]: c.color || "#0b5fea" }}>
                 <header>
                   <Avatar name={c.name} color={c.color} logo={c.logo_url} />
                   <div>
@@ -62,10 +62,10 @@ export default function ClientsPage() {
                 </header>
                 <ul>
                   <li>
-                    <b>{open}</b> tickets abiertos
+                    <b>{open}</b> {open === 1 ? "ticket abierto" : "tickets abiertos"}
                   </li>
                   <li>
-                    <b>{active}</b> proyectos
+                    <b>{active}</b> {active === 1 ? "proyecto" : "proyectos"}
                   </li>
                   {pays.length ? (
                     pays.map((p) => (
@@ -97,7 +97,7 @@ export default function ClientsPage() {
         <FormModal
           title="Nuevo cliente"
           fields={clientFields}
-          initial={{ status: "activo", color: "#22d3ee", support_enabled: false }}
+          initial={{ status: "activo", color: "#0b5fea", support_enabled: false }}
           onClose={() => setCreating(false)}
           onSave={async (v) => {
             const { data, error } = await supabaseBrowser().from("clients").insert(v).select("id").single();

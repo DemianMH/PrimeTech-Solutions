@@ -26,9 +26,9 @@ type Data = { videos: Video[]; latest: Reading[]; months: Month[]; followers: Fo
 const TABS = [["resumen", "Resumen"], ["videos", "Videos"], ["estrategia", "Estrategia"], ["plan", "Plan de la semana"]] as const;
 const DAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const STATUS: Record<string, { label: string; color: string }> = {
-  idea: { label: "Por hacer", color: "#94a3b8" },
-  en_proceso: { label: "En proceso", color: "#facc15" },
-  publicado: { label: "Listo", color: "#4ade80" },
+  idea: { label: "Por hacer", color: "#7b869e" },
+  en_proceso: { label: "En proceso", color: "#d99a00" },
+  publicado: { label: "Listo", color: "#12a150" },
   descartado: { label: "Descartado", color: "#64748b" },
 };
 const NOTES = {
@@ -251,7 +251,7 @@ export default function MarketingPage() {
             />
             <Columns
               title="Videos publicados por mes"
-              series={[{ id: "n", label: "Videos", color: "#8b7cf6" }]}
+              series={[{ id: "n", label: "Videos", color: "#6d4fe0" }]}
               format={num}
               active={ym}
               onPick={setYm}
@@ -548,7 +548,7 @@ function PlanTab({ plan, onEdit, onStatus }: { plan: Plan[]; onEdit: (p: Plan) =
             <h2>
               {DAYS[new Date(d + "T12:00:00").getDay()]} {fdate(d).replace(/ \d{4}$/, "")}
             </h2>
-            {d === today() ? <Badge label="Hoy" color="#22d3ee" /> : d < today() ? <Badge label="Pendiente de antes" color="#facc15" /> : null}
+            {d === today() ? <Badge label="Hoy" color="#0b5fea" /> : d < today() ? <Badge label="Pendiente de antes" color="#d99a00" /> : null}
           </header>
           <ul>
             {list.filter((p) => p.day === d).map((p) => (

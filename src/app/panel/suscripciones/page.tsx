@@ -60,10 +60,10 @@ export default function SubscriptionsPage() {
       <PageHead title="Suscripciones" sub="Servicios recurrentes de tus clientes y sus fechas de cobro." actions={<button className="pa-btn" onClick={() => setEdit({ currency: "MXN", period: "mensual", status: "activa", start_date: today(), next_charge: today(), remind_days: 3 })}>Nueva suscripción</button>} />
       {flash && <p className="pa-flash" onClick={() => setFlash("")}>{flash}</p>}
       <div className="pa-stats">
-        <Stat label="Mensualidades" value={`${moneyAll(perMonth)} al mes`} hint="Incluye bimestrales, trimestrales y semestrales prorrateadas" accent="#c084fc" />
-        <Stat label="Renovaciones anuales" value={`${moneyAll(perYear)} al año`} hint="Dominios y licencias anuales" accent="#38bdf8" />
-        <Stat label="Por cobrar este mes" value={moneyAll(dueThisMonth)} accent="#4ade80" />
-        <Stat label="Atrasadas" value={late.length} hint={late.length ? "Revisa los cobros en rojo" : "Al corriente"} accent="#f87171" />
+        <Stat label="Mensualidades" help="Lo que entra cada mes aunque no vendas nada nuevo. Un pago cada 3 meses se reparte entre 3." value={`${moneyAll(perMonth)} al mes`} hint="Incluye bimestrales, trimestrales y semestrales prorrateadas" accent="#8b45e0" />
+        <Stat label="Renovaciones anuales" help="Lo que cobras una vez al año." value={`${moneyAll(perYear)} al año`} hint="Dominios y licencias anuales" accent="#0284c7" />
+        <Stat label="Por cobrar este mes" value={moneyAll(dueThisMonth)} accent="#12a150" />
+        <Stat label="Atrasadas" help="Cobros con fecha ya vencida. Escríbele al cliente o registra el pago." value={late.length} hint={late.length ? "Revisa los cobros en rojo" : "Al corriente"} accent="#dc2f3c" />
       </div>
       <section className="pa-card flush">
         {subs.error ? (
@@ -82,7 +82,7 @@ export default function SubscriptionsPage() {
                 <th>Monto</th>
                 <th>Próximo cobro</th>
                 <th>Estado</th>
-                <th />
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -103,7 +103,7 @@ export default function SubscriptionsPage() {
                   <td className="push">{money(s.amount, s.currency)}</td>
                   <td data-l="Próximo cobro:" className={s.status === "activa" && s.next_charge && s.next_charge < today() ? "pa-late" : ""}>{fdate(s.next_charge)}</td>
                   <td>
-                    <Badge label={s.status} color={s.status === "activa" ? "#4ade80" : s.status === "pausada" ? "#facc15" : "#94a3b8"} />
+                    <Badge label={s.status} color={s.status === "activa" ? "#12a150" : s.status === "pausada" ? "#d99a00" : "#7b869e"} />
                   </td>
                   <td>
                     {s.status === "activa" && (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowRight, FileUp } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 import { designBrand, type DesignProduct } from "@/lib/prime-design";
 
 /**
@@ -32,14 +32,7 @@ export function ProductQuoteForm({ product }: { product: DesignProduct }) {
   };
 
   return (
-    <form className="design-form" onSubmit={submit}>
-      <div className="form-title">
-        <FileUp size={22} />
-        <div>
-          <h2>Datos para cotizar</h2>
-          <p>Llena lo que tengas y te abrimos WhatsApp con el mensaje listo para enviar.</p>
-        </div>
-      </div>
+    <form className="ct-form" onSubmit={submit}>
       <label>
         Nombre y WhatsApp
         <input name="contacto" required placeholder="Tu nombre y teléfono" autoComplete="name" />
@@ -71,8 +64,8 @@ export function ProductQuoteForm({ product }: { product: DesignProduct }) {
         Comentarios
         <textarea name="comentarios" placeholder="Medidas, colores, referencias, instalación, urgencia o dudas." />
       </label>
-      <button className="design-submit" type="submit">
-        Enviar por WhatsApp <ArrowRight size={18} />
+      <button className="boton" type="submit">
+        <FaWhatsapp size={21} aria-hidden="true" /> Enviar por WhatsApp
       </button>
     </form>
   );

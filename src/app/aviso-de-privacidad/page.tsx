@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Cubos } from "@/components/site/Marca";
 import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -11,18 +10,11 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   const mail = <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>;
   return (
-    <div className="m">
-      <section className="m-hero">
-        <Cubos />
-        <div className="m-in m-page">
+    <div className="sitio">
+      <div className="dentro">
+        <div className="texto">
           <h1>Aviso de privacidad</h1>
-          <p>Qué datos nos das, para qué los usamos y cómo pedir que los borremos.</p>
-        </div>
-      </section>
-      <section className="m-sec">
-        <div className="m-in">
-          <div className="m-legal">
-            <h2 style={{ marginTop: 0 }}>Quién es responsable de tus datos</h2>
+            <h2>Quién es responsable de tus datos</h2>
             <p>
               {siteConfig.name}, en {siteConfig.location}. Para cualquier tema de datos personales escríbenos a {mail}.
             </p>
@@ -58,9 +50,8 @@ export default function PrivacyPage() {
             </p>
             <h2>Cambios a este aviso</h2>
             <p>Si algo cambia, lo publicamos en esta misma página. Última actualización: 10 de diciembre de 2026.</p>
-          </div>
         </div>
-      </section>
+      </div>
     </div>
   );
 }

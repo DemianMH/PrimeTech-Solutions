@@ -15,6 +15,10 @@ const priv = [
 
 const nextConfig = {
   poweredByHeader: false,
+  agentRules: false,
+  async redirects() {
+    return [{ source: "/portafolio", has: [{ type: "query", key: "vista", value: "juego" }], destination: "/portafolio/juego", permanent: true }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: security },

@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check } from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
-import { Cierre, Cubos, Hex, Marco, whatsappUrl } from "@/components/site/Marca";
-import { paymentPolicy, processSteps, serviceBySlug, services } from "@/lib/site";
+import { Figura } from "@/components/escena/Figura";
+import { BotonWhats, Cierre, Lema, Preguntas, Telefono, tinta, Ventana } from "@/components/site/Piezas";
+import { automationProjects, paymentPolicy, processSteps, serviceBySlug, services, siteConfig } from "@/lib/site";
+import { figuraServicio } from "@/lib/figuras";
+import { obraPorSlug } from "@/lib/showcase";
+import { Procesos } from "@/components/site/Procesos";
 
-type PageProps = {
-  params: Promise<{ slug: string }>;
-};
+type PageProps = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
   return services.map((service) => ({ slug: service.slug }));
@@ -16,87 +16,86 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const service = serviceBySlug((await params).slug);
-  if (!service) {
-    return { title: "Servicio no encontrado" };
-  }
-  return {
-    title: `${service.title} en Guadalajara`,
-    description: service.summary,
-    alternates: { canonical: `/servicios/${service.slug}` },
-  };
+  if (!service) return { title: "Servicio no encontrado" };
+  return { title: `${service.title} en Guadalajara`, description: service.summary, alternates: { canonical: `/servicios/${service.slug}` } };
 }
 
 export default async function ServiceDetailPage({ params }: PageProps) {
   const service = serviceBySlug((await params).slug);
-  if (!service) {
-    notFound();
-  }
-  const Icon = service.icon;
+  if (!service) notFound();
+  const { forma, fondo, texto } = figuraServicio[service.slug];
   const mensaje = `Hola PrimeTech, quiero cotizar ${service.title}.`;
-
+  const faq = [...service.faq, ["¿Cómo se paga?", paymentPolicy.join(" ")]];
+  const muestra = service.slug === "sitios-web" ? ["abisai-handbags", "flotilla-nacional"].map((s) => obraPorSlug(s)!) : [];
+  const url = `${siteConfig.domain}/servicios/${service.slug}`;
+  const jsonLd = [
+    { "@context": "https://schema.org", "@type": "Service", name: service.title, description: service.summary, url, areaServed: ["Guadalajara", "Zapopan", "México"], provider: { "@type": "LocalBusiness", name: siteConfig.name, url: siteConfig.domain, telephone: `+${siteConfig.phone}` } },
+    { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Servicios", item: `${siteConfig.domain}/servicios` }, { "@type": "ListItem", position: 2, name: service.title, item: url }] },
+  ];
   return (
-    <div className="m">
-      <section className="m-hero">
-        <Cubos />
-        <div className="m-in m-page dos">
-          <div>
-            <Link href="/servicios" className="m-back">
-              <ArrowLeft size={18} /> Todos los servicios
-            </Link>
-            <h1>{service.title}</h1>
-            <p>{service.summary}</p>
-            <div className="m-btns">
-              <a className="m-btn" href={whatsappUrl(mensaje)} target="_blank" rel="noreferrer">
-                <FaWhatsapp size={20} /> Cotizar por WhatsApp
-              </a>
-              <Link href="/contacto" className="m-btn linea">
-                Agendar diagnóstico
-              </Link>
-            </div>
+    <div className="sitio">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <section className="cabeza" style={tinta({ "--f": fondo, "--t": texto })}>
+        <Figura forma={forma} />
+        <div className="dentro">
+          <div className="copia">
+            <h1>
+              <Lema>{service.shortTitle}</Lema>
+            </h1>
+            <p>{service.hook}</p>
+            <BotonWhats mensaje={mensaje} tono={fondo === "#ffc928" ? "tinta" : ""} />
           </div>
-          {service.slug === "sitios-web" ? (
-            <Marco slug="constructora-444" alt="Sitio de Constructora 4:44, hecho por PrimeTech" sizes="(max-width: 980px) 92vw, 520px" priority />
-          ) : (
-            <div className="m-icono" aria-hidden="true">
-              <Hex />
-              <Icon size={110} strokeWidth={1.6} />
-            </div>
-          )}
         </div>
       </section>
 
-      <section className="m-sec">
-        <div className="m-in m-detalle">
-          <div>
-            <h2>Qué incluye</h2>
-            <ul className="m-checks">
-              {service.deliverables.map((item) => (
-                <li key={item}>
-                  <Check size={22} strokeWidth={3} /> {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <aside className="m-nota-caja">
-            <h2>Qué ganas</h2>
-            <ul className="m-checks">
-              {service.outcomes.map((outcome) => (
-                <li key={outcome}>
-                  <Check size={22} strokeWidth={3} /> {outcome}
-                </li>
-              ))}
-            </ul>
-          </aside>
+      {muestra.length > 0 && (
+        <section className="obras" aria-label="Sitios que ya hicimos">
+          {muestra.map((p) => (
+            <article className="obra" key={p.slug} style={tinta({ "--c": p.tono })}>
+              <Link href={`/portafolio/${p.slug}`} aria-label={`Ver el proyecto ${p.title}`} />
+              <header>
+                <h2>{p.title}</h2>
+              </header>
+              <div className="vista">
+                <Ventana slug={p.slug} alt={`Sitio web de ${p.title}`} sizes="(max-width: 760px) 90vw, 45vw" />
+                <Telefono slug={p.slug} />
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
+
+      <section className="bloque">
+        <div className="dentro dos">
+          <h2>Qué incluye</h2>
+          <ul className="lista">
+            {service.deliverables.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="m-sec m-suave">
-        <div className="m-in">
+      <section className="franja bloque" style={tinta({ "--f": "var(--azul-2)", "--t": "#fff" })}>
+        <div className="dentro dos">
+          <h2>Qué ganas</h2>
+          <ul className="lista">
+            {service.outcomes.map((o) => (
+              <li key={o}>{o}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {(service.slug === "automatizaciones" || service.slug === "chatbots-agentes-ia") && <Procesos lista={automationProjects} />}
+
+      <section className="bloque">
+        <div className="dentro">
           <h2>Cómo lo hacemos</h2>
-          <ol className="m-pasos">
+          <ol className="pasos">
             {processSteps.map((step, i) => (
-              <li key={step.title}>
-                <b aria-hidden="true">{i + 1}</b>
+              <li key={step.title} style={tinta({ "--i": i, "--c": ["#8cc4ff", "#1f7bff", "#0a3cb4", "#ffc928"][i] })}>
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
               </li>
@@ -105,27 +104,13 @@ export default async function ServiceDetailPage({ params }: PageProps) {
         </div>
       </section>
 
-      <section className="m-sec">
-        <div className="m-in m-faq">
+      <section className="bloque" style={{ paddingTop: 0 }}>
+        <div className="dentro dos">
           <h2>Antes de cotizar</h2>
-          <div>
-            {service.faq.map(([question, answer]) => (
-              <details key={question}>
-                <summary>{question}</summary>
-                <p>{answer}</p>
-              </details>
-            ))}
-            <details>
-              <summary>¿Cómo se paga?</summary>
-              <p>{paymentPolicy.join(" ")}</p>
-            </details>
-          </div>
+          <Preguntas lista={faq} />
         </div>
       </section>
-
-      <Cierre title={service.slug === "sitios-web" ? "Empecemos tu página." : undefined} mensaje={mensaje}>
-        <p>El diagnóstico no cuesta y te contestamos con los siguientes pasos.</p>
-      </Cierre>
+      <Cierre titulo={service.slug === "sitios-web" ? "¿Armamos la tuya?" : "¿Lo vemos juntos?"} mensaje={mensaje} />
     </div>
   );
 }

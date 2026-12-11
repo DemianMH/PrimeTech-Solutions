@@ -1,22 +1,32 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { BarChart3, Briefcase, CalendarClock, LayoutDashboard, LifeBuoy, LogOut, Megaphone, Menu, Repeat, Users, X } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase";
+import { Buscador } from "./Buscador";
 
 const NAV = [
-  { href: "/panel", label: "Inicio", icon: LayoutDashboard },
-  { href: "/panel/tickets", label: "Tickets", icon: LifeBuoy },
-  { href: "/panel/clientes", label: "Clientes", icon: Users },
-  { href: "/panel/proyectos", label: "Proyectos", icon: Briefcase },
-  { href: "/panel/suscripciones", label: "Suscripciones", icon: Repeat },
-  { href: "/panel/contabilidad", label: "Contabilidad", icon: BarChart3 },
-  { href: "/panel/marketing", label: "Marketing", icon: Megaphone },
-  { href: "/panel/pagos", label: "Pagos por hacer", icon: CalendarClock },
+  {
+    titulo: "Día a día",
+    items: [
+      { href: "/panel", label: "Inicio", icon: LayoutDashboard },
+      { href: "/panel/tickets", label: "Tickets", icon: LifeBuoy },
+      { href: "/panel/proyectos", label: "Proyectos", icon: Briefcase },
+      { href: "/panel/clientes", label: "Clientes", icon: Users },
+    ],
+  },
+  {
+    titulo: "Dinero",
+    items: [
+      { href: "/panel/contabilidad", label: "Contabilidad", icon: BarChart3 },
+      { href: "/panel/suscripciones", label: "Suscripciones", icon: Repeat },
+      { href: "/panel/pagos", label: "Pagos por hacer", icon: CalendarClock },
+    ],
+  },
+  { titulo: "Crecer", items: [{ href: "/panel/marketing", label: "Marketing", icon: Megaphone }] },
 ];
 
 export function PanelShell({ children }: { children: ReactNode }) {
@@ -66,21 +76,24 @@ export function PanelShell({ children }: { children: ReactNode }) {
     <div className={`pa-app ${menu ? "menu-open" : ""}`}>
       <aside className="pa-side">
         <Link href="/panel" className="pa-brand">
-          <Image src="/logo-color.png" width={34} height={34} alt="" />
-          <span>
-            Prime<b>Tech</b>
-            <small>Panel</small>
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marca/primetech-logo.svg" width={158} height={48} alt="Panel PrimeTech" />
         </Link>
-        <nav>
-          {NAV.map(({ href, label, icon: Icon }) => {
-            const active = href === "/panel" ? pathname === href : pathname?.startsWith(href);
-            return (
-              <Link key={href} href={href} className={active ? "active" : ""}>
-                <Icon size={18} /> {label}
-              </Link>
-            );
-          })}
+        <Buscador />
+        <nav aria-label="Panel">
+          {NAV.map((g) => (
+            <div key={g.titulo}>
+              <h2>{g.titulo}</h2>
+              {g.items.map(({ href, label, icon: Icon }) => {
+                const active = href === "/panel" ? pathname === href : pathname?.startsWith(href);
+                return (
+                  <Link key={href} href={href} className={active ? "active" : ""} aria-current={active ? "page" : undefined}>
+                    <Icon size={19} aria-hidden="true" /> {label}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
         <div className="pa-side-foot">
           <span title={session.user.email}>{session.user.email}</span>
@@ -127,7 +140,8 @@ function Login() {
   return (
     <div className="pa-auth">
       <form className="pa-auth-card" onSubmit={submit}>
-        <Image src="/logo-color.png" width={52} height={52} alt="PrimeTech" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/marca/primetech-logo.svg" width={190} height={58} alt="PrimeTech Solutions" />
         <h1>{mode === "login" ? "Panel PrimeTech" : mode === "crear" ? "Crear tu acceso" : "Recuperar contraseña"}</h1>
         <p>{mode === "crear" ? "Usa tu Gmail autorizado y elige una contraseña." : "Tickets, clientes, proyectos, contabilidad y marketing."}</p>
         <label>

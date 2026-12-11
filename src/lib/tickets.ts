@@ -1,29 +1,29 @@
 // Catálogos compartidos del sistema de tickets, proyectos, contabilidad y suscripciones.
 
 export const TICKET_STATUS: Record<string, { label: string; color: string }> = {
-  nuevo: { label: "Nuevo", color: "#38bdf8" },
-  en_proceso: { label: "En proceso", color: "#facc15" },
-  en_espera: { label: "Esperando al cliente", color: "#c084fc" },
-  resuelto: { label: "Resuelto", color: "#4ade80" },
-  cerrado: { label: "Cerrado", color: "#94a3b8" },
+  nuevo: { label: "Nuevo", color: "#0284c7" },
+  en_proceso: { label: "En proceso", color: "#d99a00" },
+  en_espera: { label: "Esperando al cliente", color: "#8b45e0" },
+  resuelto: { label: "Resuelto", color: "#12a150" },
+  cerrado: { label: "Cerrado", color: "#7b869e" },
 };
 
 export const PRIORITY: Record<string, { label: string; color: string }> = {
-  baja: { label: "Baja", color: "#94a3b8" },
-  normal: { label: "Normal", color: "#38bdf8" },
-  alta: { label: "Alta", color: "#fb923c" },
-  urgente: { label: "Urgente", color: "#f87171" },
+  baja: { label: "Baja", color: "#7b869e" },
+  normal: { label: "Normal", color: "#0284c7" },
+  alta: { label: "Alta", color: "#e8710a" },
+  urgente: { label: "Urgente", color: "#dc2f3c" },
 };
 
 export const STAGES: Record<string, { label: string; color: string }> = {
-  prospecto: { label: "Prospecto", color: "#94a3b8" },
-  diagnostico: { label: "Diagnóstico", color: "#38bdf8" },
-  propuesta: { label: "Propuesta", color: "#c084fc" },
-  construccion: { label: "Construcción", color: "#facc15" },
-  entrega: { label: "Entrega", color: "#fb923c" },
-  soporte: { label: "Soporte", color: "#4ade80" },
+  prospecto: { label: "Prospecto", color: "#7b869e" },
+  diagnostico: { label: "Diagnóstico", color: "#0284c7" },
+  propuesta: { label: "Propuesta", color: "#8b45e0" },
+  construccion: { label: "Construcción", color: "#d99a00" },
+  entrega: { label: "Entrega", color: "#e8710a" },
+  soporte: { label: "Soporte", color: "#12a150" },
   pausado: { label: "Pausado", color: "#64748b" },
-  cancelado: { label: "Cancelado", color: "#f87171" },
+  cancelado: { label: "Cancelado", color: "#dc2f3c" },
 };
 
 export const PERIODS: Record<string, { label: string; months: number }> = {

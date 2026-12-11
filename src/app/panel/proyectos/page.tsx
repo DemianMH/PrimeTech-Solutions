@@ -106,7 +106,7 @@ export default function ProjectsPage() {
   };
 
   const card = (p: P) => (
-    <article key={p.id} className="pj2-card" style={{ ["--c" as string]: p.clients?.color || "#22d3ee" }} onClick={() => setOpenId(p.id)}>
+    <article key={p.id} className="pj2-card" style={{ ["--c" as string]: p.clients?.color || "#0b5fea" }} onClick={() => setOpenId(p.id)}>
       <header>
         <Avatar name={p.clients?.name || "?"} color={p.clients?.color} logo={p.clients?.logo_url} />
         <span>{p.clients?.name || "Sin cliente"}</span>
@@ -154,10 +154,10 @@ export default function ProjectsPage() {
       />
 
       <div className="pa-stats">
-        <Stat label="Proyectos en curso" value={stats.count} accent="#facc15" />
-        <Stat label="Valor en curso" value={money(stats.value)} hint="Sin IVA" accent="#38bdf8" />
-        <Stat label="Cobrado" value={money(stats.paid)} hint={`Falta cobrar ${money(stats.value - stats.paid)}`} accent="#4ade80" />
-        <Stat label="Próxima entrega" value={stats.next ? fdate(stats.next.due_date) : "—"} hint={stats.next?.name} accent="#fb923c" />
+        <Stat label="Proyectos en curso" help="Los que no están en soporte, pausados ni cancelados." value={stats.count} accent="#d99a00" />
+        <Stat label="Valor en curso" help="La suma de lo que acordaste cobrar por esos proyectos." value={money(stats.value)} hint="Sin IVA" accent="#0284c7" />
+        <Stat label="Cobrado" help="Lo que ya te pagaron de los proyectos en curso." value={money(stats.paid)} hint={`Falta cobrar ${money(stats.value - stats.paid)}`} accent="#12a150" />
+        <Stat label="Próxima entrega" help="La fecha de entrega más cercana." value={stats.next ? fdate(stats.next.due_date) : "—"} hint={stats.next?.name} accent="#e8710a" />
       </div>
 
       <label className="pa-switch pj2-closed">
@@ -271,7 +271,7 @@ export default function ProjectsPage() {
                     <span>{fdate(t.date)}</span>
                     <span>{t.concept}</span>
                     <strong className={t.kind === "ingreso" ? "pa-pos" : "pa-neg"}>{(t.kind === "gasto" ? "−" : "") + money(t.amount, t.currency)}</strong>
-                    {!t.paid && <Badge label="Pendiente" color="#facc15" />}
+                    {!t.paid && <Badge label="Pendiente" color="#d99a00" />}
                   </li>
                 ))}
               </ul>

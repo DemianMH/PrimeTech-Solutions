@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Mail, MapPin } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { ContactForm } from "@/components/site/ContactForm";
-import { Cubos, whatsappUrl } from "@/components/site/Marca";
-import { paymentPolicy, siteConfig } from "@/lib/site";
+import { Lema, tinta } from "@/components/site/Piezas";
+import { paymentPolicy, siteConfig, whatsappUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contacto",
@@ -13,27 +13,27 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="m">
-      <section className="m-hero">
-        <Cubos />
-        <div className="m-in m-contacto">
-          <div>
-            <h1>Cuéntanos qué necesitas.</h1>
-            <p>Dinos qué quieres resolver y para cuándo. Te contestamos con los siguientes pasos para cotizar.</p>
-            <ul className="m-vias">
+    <div className="sitio">
+      <section className="franja" style={tinta({ "--f": "var(--amarillo)" })}>
+        <div className="dentro contacto">
+          <div className="copia">
+            <h1 style={{ fontSize: "clamp(2.9rem, 6.6vw, 7.6rem)" }}>
+              <Lema>Cuéntanos tu idea.</Lema>
+            </h1>
+            <ul className="vias">
               <li>
                 <a href={whatsappUrl("Hola PrimeTech, quiero un diagnóstico para mi negocio.")} target="_blank" rel="noreferrer">
-                  <FaWhatsapp size={22} /> 33 3062 0287
+                  <FaWhatsapp size={24} aria-hidden="true" /> 33 3062 0287
                 </a>
               </li>
               <li>
                 <a href={`mailto:${siteConfig.email}?subject=${encodeURIComponent("Quiero cotizar un proyecto")}`}>
-                  <Mail size={22} /> {siteConfig.email}
+                  <Mail size={24} aria-hidden="true" /> {siteConfig.email}
                 </a>
               </li>
               <li>
                 <span>
-                  <MapPin size={22} /> {siteConfig.location}
+                  <MapPin size={24} aria-hidden="true" /> {siteConfig.location}
                 </span>
               </li>
             </ul>
@@ -41,12 +41,12 @@ export default function ContactPage() {
           <ContactForm />
         </div>
       </section>
-      <section className="m-sec">
-        <div className="m-in m-faq">
+      <section className="bloque">
+        <div className="dentro dos">
           <h2>Cómo se paga</h2>
-          <ul className="m-checks" style={{ listStyle: "disc", paddingLeft: "1.2rem" }}>
+          <ul className="lista">
             {paymentPolicy.map((item) => (
-              <li key={item} style={{ display: "list-item" }}>{item}</li>
+              <li key={item}>{item}</li>
             ))}
           </ul>
         </div>

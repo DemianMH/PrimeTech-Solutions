@@ -11,7 +11,6 @@ type Props = {
   title: string;
   /** Altura del área de la página (CSS). */
   height?: string;
-  offline?: boolean;
 };
 
 /**
@@ -19,7 +18,7 @@ type Props = {
  * dentro de otra página (X-Frame-Options), así que se recorre una captura completa:
  * se desplaza sola, se puede deslizar con el dedo o la rueda y alternar escritorio/celular.
  */
-export function SiteBrowser({ url, desktop, mobile, title, height = "min(58vh, 520px)", offline }: Props) {
+export function SiteBrowser({ url, desktop, mobile, title, height = "min(58vh, 520px)" }: Props) {
   const [view, setView] = useState<"desktop" | "mobile">("desktop");
   const [auto, setAuto] = useState(true);
   const [progress, setProgress] = useState(0);
@@ -110,13 +109,9 @@ export function SiteBrowser({ url, desktop, mobile, title, height = "min(58vh, 5
       </div>
       <div className="sb-foot">
         <span>{auto ? "Recorriendo el sitio… toca para detener" : "Desliza dentro de la pantalla para recorrerlo"}</span>
-        {offline ? (
-          <span className="sb-off">Sitio archivado</span>
-        ) : (
-          <a href={url} target="_blank" rel="noreferrer">
-            Abrir sitio real <ArrowUpRight size={14} />
-          </a>
-        )}
+                <a href={url} target="_blank" rel="noreferrer">
+          Abrir sitio real <ArrowUpRight size={14} />
+        </a>
       </div>
     </div>
   );

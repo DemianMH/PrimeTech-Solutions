@@ -7,8 +7,8 @@ export const designBrand = {
 export const designNav = [
   { label: "Catálogo", href: "/prime-design/catalogo" },
   { label: "Marca", href: "/prime-design/branding" },
-  { label: "Marketing", href: "/prime-design/marketing" },
-  { label: "Portafolio", href: "/prime-design/portafolio" },
+  { label: "Redes", href: "/prime-design/marketing" },
+  { label: "Invitaciones", href: "/prime-design/portafolio" },
 ];
 
 export const catalogFiles = [
@@ -110,6 +110,39 @@ export const catalogFiles = [
   "volantes-media-fv.png",
 ];
 
+export type Familia = { pieza: string; titulo: string; tono: string; texto?: string; busca: RegExp };
+const P = "#ff2e7e";
+const C = "#00b4e6";
+const Y = "#ffd60a";
+const V = "#2a1a8a";
+/** Cada familia comparte pieza 3D y color; `busca` dice qué productos le tocan (gana la primera). */
+export const familias: Familia[] = [
+  { pieza: "tarjetas", titulo: "Tarjetas", tono: Y, busca: /^tarjetas/ },
+  { pieza: "lona", titulo: "Lonas", tono: C, busca: /^lona|^ojillos/ },
+  { pieza: "playera", titulo: "Playeras", tono: P, busca: /^playera|^dtf/ },
+  { pieza: "taza", titulo: "Tazas", tono: Y, busca: /^taza/ },
+  { pieza: "stickers", titulo: "Stickers y suaje", tono: V, texto: "#ffffff", busca: /suaje|^adherible|^iman/ },
+  { pieza: "volantes", titulo: "Volantes", tono: "#a6e6f7", busca: /volantes/ },
+  { pieza: "corte", titulo: "Corte de vinil", tono: Y, busca: /^corte|esmerilado|estatico|microperforado/ },
+  { pieza: "vinil", titulo: "Viniles", tono: "#ffc4da", busca: /^vinil|^laminado/ },
+  { pieza: "rollup", titulo: "Roll up", tono: P, busca: /^rollup/ },
+  { pieza: "display", titulo: "Displays", tono: C, busca: /^display/ },
+  { pieza: "bandera", titulo: "Banderas", tono: Y, busca: /bandera/ },
+  { pieza: "triptico", titulo: "Trípticos", tono: "#a6e6f7", busca: /^tripticos/ },
+  { pieza: "folder", titulo: "Folders", tono: P, busca: /^folders|^carpetas/ },
+  { pieza: "hojas", titulo: "Hojas membretadas", tono: C, busca: /^hojas/ },
+  { pieza: "notas", titulo: "Notas y recetas", tono: Y, busca: /^notas|^recet/ },
+  { pieza: "gafete", titulo: "Gafetes", tono: "#ffc4da", busca: /^gafete/ },
+  { pieza: "pines", titulo: "Pines", tono: V, texto: "#ffffff", busca: /^pin/ },
+  { pieza: "mousepad", titulo: "Mousepads", tono: Y, busca: /^mousepad/ },
+  { pieza: "lamina", titulo: "Láminas rígidas", tono: "#a6e6f7", busca: /coroplast|trovicel|estireno/ },
+  { pieza: "canvas", titulo: "Canvas", tono: "#ffffff", busca: /^canvas/ },
+  { pieza: "luz", titulo: "Cajas de luz", tono: Y, busca: /backlight/ },
+  { pieza: "papel", titulo: "Papeles", tono: C, busca: /^couche|^opalina|^albanene/ },
+  { pieza: "acabado", titulo: "Acabados", tono: P, busca: /^barniz|^doblez|^redondeo/ },
+];
+export const familiaDe = (slug: string) => familias.find((f) => f.busca.test(slug))!;
+
 export type DesignProduct = {
   slug: string;
   title: string;
@@ -149,10 +182,6 @@ const titleFromFile = (file: string) => {
 
 export const slugFromFile = (file: string) => file.replace(/\.(jpg|jpeg|png|webp)$/i, "");
 
-export const designCategories = Array.from(
-  new Set(catalogFiles.map((file) => getDesignProduct(slugFromFile(file)).category))
-);
-
 export function getDesignProduct(slug: string): DesignProduct {
   const file = catalogFiles.find((item) => slugFromFile(item) === slug) || catalogFiles[0];
   const lower = file.toLowerCase();
@@ -188,7 +217,7 @@ export function getDesignProduct(slug: string): DesignProduct {
     slug,
     title: titleFromFile(file),
     category,
-    image: `/diseño-grafico/${file}`,
+    image: `/pd/${familiaDe(slug).pieza}.webp`,
     use: getProductUse(lower, category),
     specs: getProductSpecs(lower, category),
     formFields,
@@ -217,144 +246,13 @@ function getProductSpecs(file: string, category: string) {
   return base;
 }
 
-export const brandServices = [
-  {
-    title: "Identidad visual",
-    text: "Logo, paleta, tipografías, usos correctos y piezas base para que tu negocio se vea consistente.",
-  },
-  {
-    title: "Diseño de marca",
-    text: "Sistema visual para redes, impresos, presentaciones, menús, etiquetas, uniformes y comunicación comercial.",
-  },
-  {
-    title: "Material comercial",
-    text: "Volantes, tarjetas, catálogos, lonas, displays, carpetas, stickers y piezas listas para imprimir.",
-  },
+/** Invitaciones web reales: todas abren. */
+export const invitaciones = [
+  { slug: "luz-y-fabian", titulo: "Luz y Fabián", tipo: "Boda", url: "https://luzyfabian.netlify.app/", tono: "#8d2f3c", texto: "#ffffff" },
+  { slug: "cumple-cesar-adrian", titulo: "César Adrián", tipo: "Cumpleaños vaquero", url: "https://cumplecesaradrian.netlify.app/", tono: "#ffd60a", texto: "#14121f" },
+  { slug: "cumple-cristian", titulo: "Cristian", tipo: "Fiesta sorpresa", url: "https://cumplecristian.netlify.app/", tono: "#2a1a8a", texto: "#ffffff" },
+  { slug: "plantilla-cerulean", titulo: "Ana y Nikita", tipo: "Plantilla de boda", url: "https://cerulean-chaja-b31358.netlify.app/", tono: "#ffc4da", texto: "#14121f" },
+  { slug: "plantilla-helpful", titulo: "Pavel y Alina", tipo: "Plantilla de boda", url: "https://helpful-sfogliatella-b5b011.netlify.app/", tono: "#a6e6f7", texto: "#14121f" },
 ];
 
-export const marketingServices = [
-  {
-    title: "Redes sociales",
-    text: "Parrilla de contenido, diseños por formato, copies, promociones y piezas para mantener presencia constante.",
-  },
-  {
-    title: "Campanas locales",
-    text: "Creativos para promociones, aperturas, eventos, temporadas, anuncios y activaciones con llamada clara.",
-  },
-  {
-    title: "Contenido que vende",
-    text: "Mensajes simples, beneficios visibles, prueba social, antes y después y ofertas fáciles de entender.",
-  },
-];
-
-export const invitationWebProjects = [
-  {
-    title: "Luz & Fabián",
-    category: "Boda",
-    url: "https://luzyfabian.netlify.app/",
-    description:
-      "Invitación web personalizada con apertura de sobre, identidad floral, información del evento y experiencia enfocada en celular.",
-    images: {
-      desktop: "/prime-design-portfolio/luz-y-fabian-desktop.png",
-      tablet: "/prime-design-portfolio/luz-y-fabian-tablet.png",
-      mobile: "/prime-design-portfolio/luz-y-fabian-mobile.png",
-    },
-  },
-  {
-    title: "Cumpleaños de César Adrián",
-    category: "Cumpleaños infantil",
-    url: "https://cumplecesaradrian.netlify.app/",
-    description:
-      "Invitación digital infantil con portada temática, datos de la celebración y recorrido visual adaptable a cualquier pantalla.",
-    images: {
-      desktop: "/prime-design-portfolio/cumple-cesar-adrian-desktop.png",
-      tablet: "/prime-design-portfolio/cumple-cesar-adrian-tablet.png",
-      mobile: "/prime-design-portfolio/cumple-cesar-adrian-mobile.png",
-    },
-  },
-  {
-    title: "Cumpleaños de Cristian",
-    category: "Cumpleaños",
-    url: "https://cumplecristian.netlify.app/",
-    description:
-      "Invitación web para una celebración de 41 años, con una presentación directa, elegante y pensada para compartirse por mensaje.",
-    images: {
-      desktop: "/prime-design-portfolio/cumple-cristian-desktop.png",
-      tablet: "/prime-design-portfolio/cumple-cristian-tablet.png",
-      mobile: "/prime-design-portfolio/cumple-cristian-mobile.png",
-    },
-  },
-];
-
-export const invitationTemplateProjects = [
-  {
-    title: "Plantilla Ana",
-    category: "Plantilla web",
-    url: "https://cerulean-chaja-b31358.netlify.app/",
-    description:
-      "Concepto personalizable para celebración con composición editorial, efectos suaves y secciones preparadas para adaptar datos, colores e imágenes.",
-    images: {
-      desktop: "/prime-design-portfolio/plantilla-cerulean-desktop.png",
-      tablet: "/prime-design-portfolio/plantilla-cerulean-tablet.png",
-      mobile: "/prime-design-portfolio/plantilla-cerulean-mobile.png",
-    },
-  },
-  {
-    title: "Plantilla Pavel & Alina",
-    category: "Plantilla de boda",
-    url: "https://helpful-sfogliatella-b5b011.netlify.app/",
-    description:
-      "Plantilla web de boda con estética romántica, jerarquía clara y estructura lista para personalizar cada detalle del evento.",
-    images: {
-      desktop: "/prime-design-portfolio/plantilla-helpful-desktop.png",
-      tablet: "/prime-design-portfolio/plantilla-helpful-tablet.png",
-      mobile: "/prime-design-portfolio/plantilla-helpful-mobile.png",
-    },
-  },
-];
-
-export const invitationPublishedProjects = [
-  {
-    title: "Invitación web estilo clásico",
-    category: "Invitación web",
-    url: "https://www.instagram.com/reel/DBujJBDxheK/",
-    image: "/prime-design-portfolio/invitacion-web-clasica-limpia.png",
-    description:
-      "Proyecto web de estilo clásico documentado en video, con una presentación elegante para compartir información de la celebración.",
-  },
-];
-
-export const invitationPdfProjects = [
-  {
-    title: "Boda ranchera",
-    category: "Invitación PDF",
-    url: "https://www.instagram.com/reel/DC2HN9PKFdW/",
-    image: "/prime-design-portfolio/boda-ranchera-pdf-limpia.png",
-    description:
-      "Invitación digital en PDF con una dirección visual ranchera creada para una boda temática.",
-  },
-  {
-    title: "Celebración mágica",
-    category: "Invitación PDF",
-    url: "https://www.instagram.com/reel/DCkGPSQSwlP/",
-    image: "/prime-design-portfolio/celebracion-magica-pdf-limpia.png",
-    description:
-      "Pieza digital personalizada para compartir una celebración con una composición visual cálida y memorable.",
-  },
-  {
-    title: "Invitación de princesas",
-    category: "Invitación PDF infantil",
-    url: "https://www.instagram.com/reel/C_I2-iMRdfE/",
-    image: "/prime-design-portfolio/princesas-pdf-limpia.png",
-    description:
-      "Diseño digital infantil en PDF con temática de princesas, adaptado a los datos y estilo de la celebración.",
-  },
-  {
-    title: "XV años",
-    category: "Invitación PDF",
-    url: "https://www.instagram.com/reel/C_f46_QRqc9/",
-    image: "/prime-design-portfolio/xv-anos-pdf-limpia.png",
-    description:
-      "Invitación digital para XV años con presentación editorial y formato práctico para compartir desde el celular.",
-  },
-];
+export const productosDe = (f: Familia) => designProducts.filter((p) => familiaDe(p.slug) === f);

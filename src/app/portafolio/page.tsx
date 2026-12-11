@@ -1,116 +1,92 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { automationProjects } from "@/lib/site";
-import { showcaseProjects } from "@/lib/showcase";
-import { RevealObserver } from "@/components/experience/RevealObserver";
-import { SeasonDecor } from "@/components/experience/SeasonDecor";
-import { AbisaiChapter, C444Chapter, CfnChapter, ThuChapter } from "@/components/projects/ProjectChapters";
-import { ErpSection } from "@/components/projects/ErpSection";
-import { ProjectReel } from "@/components/projects/ProjectReel";
-import { AutomationWorkflow } from "@/components/site/AutomationWorkflow";
-import { PortfolioViews } from "@/components/game/PortfolioViews";
+import { Plus } from "lucide-react";
+import { Muro, type PlacaMuro } from "@/components/escena/Muro";
+import { Procesos } from "@/components/site/Procesos";
+import { Cierre, Telefono, tinta, Ventana } from "@/components/site/Piezas";
+import { erpAreas } from "@/lib/erp";
+import { obra } from "@/lib/showcase";
+import { automationProjects, siteConfig } from "@/lib/site";
 
-export const metadata = {
-  title: "Portafolio de sitios web y automatizaciones",
-  description:
-    "Recorre como juego o en vista normal los sitios web, plataformas y automatizaciones que PrimeTech Solutions ha creado para negocios en Guadalajara y todo México.",
+export const metadata: Metadata = {
+  title: "Portafolio de páginas web en Guadalajara",
+  description: "Sitios web, plataformas y automatizaciones que PrimeTech Solutions ha hecho para negocios de Guadalajara y todo México. Todos siguen en línea.",
   alternates: { canonical: "/portafolio" },
 };
 
+const invitaciones: PlacaMuro[] = [
+  ["luz-y-fabian", "Invitación de Luz y Fabián", "#e9b9bb"],
+  ["cumple-cristian", "Invitación de Cristian", "#631b2b"],
+  ["cumple-cesar-adrian", "Invitación de César Adrián", "#9e6b3c"],
+  ["plantilla-cerulean", "Plantilla de boda", "#efe6dc"],
+  ["plantilla-helpful", "Plantilla de boda romántica", "#d9d9d4"],
+].map(([slug, titulo, tono]) => ({ slug, titulo, tono, href: "/prime-design/portafolio" }));
+const muro: PlacaMuro[] = [...obra.map((p) => ({ slug: p.slug, titulo: p.title, tono: p.tono, href: `/portafolio/${p.slug}` })), ...invitaciones];
+/** Uno de cada tres ocupa todo el ancho. */
+const ancha = (i: number) => i % 3 === 0;
+
 export default function PortfolioPage() {
-  // Los sitios archivados van al final del recorrido.
-  const others = showcaseProjects
-    .filter((project) => !project.featured)
-    .sort((a, b) => Number(Boolean(a.offline)) - Number(Boolean(b.offline)));
-
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Portafolio de PrimeTech Solutions",
+    itemListElement: obra.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.title, url: `${siteConfig.domain}/portafolio/${p.slug}` })),
+  };
   return (
-    <div className="xp xp-portfolio">
-      <SeasonDecor />
-      <RevealObserver />
-      <PortfolioViews projects={showcaseProjects}>
-        <section id="portafolio" className="ch ch-intro">
-          <div className="contact-inner reveal">
-            <span className="xp-kicker">Portafolio PrimeTech</span>
-            <h1>
-              {showcaseProjects.length} proyectos. <em>Cada uno con su propia historia.</em>
-            </h1>
-            <p>
-              Baja para recorrerlos uno por uno: planos navegables, seguimientos en vivo, catálogos y las páginas
-              completas de cada sitio.
-            </p>
-            <a href="#thu" className="pj-cta">
-              Empezar recorrido <ArrowRight size={17} />
-            </a>
-          </div>
-        </section>
+    <div className="sitio">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <section className="muro">
+        <Muro sitios={muro} />
+      </section>
 
-        <section id="thu" className="ch">
-          <ThuChapter />
-        </section>
-        <section id="flotilla-nacional" className="ch">
-          <CfnChapter />
-        </section>
-        <section id="constructora-444" className="ch">
-          <C444Chapter />
-        </section>
-        <section id="abisai" className="ch">
-          <AbisaiChapter />
-        </section>
+      <section className="obras" aria-label="Proyectos">
+        {obra.map((p, i) => (
+          <article className={`obra ${ancha(i) ? "ancha" : ""}`} key={p.slug} style={tinta({ "--c": p.tono })}>
+            <header>
+              <h2>{p.title}</h2>
+              <p>{p.frase}</p>
+            </header>
+            <div className="vista">
+              <Ventana slug={p.slug} alt={`Sitio web de ${p.title}`} sizes={ancha(i) ? "90vw" : "(max-width: 760px) 90vw, 45vw"} />
+              <Telefono slug={p.slug} />
+            </div>
+            <Link href={`/portafolio/${p.slug}`} aria-label={`Ver el proyecto ${p.title}`} />
+          </article>
+        ))}
+      </section>
 
-        <section id="proyectos" className="ch ch-reel">
-          <header className="xp-head reveal">
-            <span className="xp-kicker">Más proyectos</span>
-            <h2>Un proyecto a la vez. Recórrelo como si estuvieras dentro.</h2>
-          </header>
-          <ProjectReel projects={others} />
-        </section>
+      <Procesos lista={automationProjects} />
 
-        <section id="erp" className="ch ch-erp">
-          <header className="xp-head reveal">
-            <span className="xp-kicker">Sistemas ERP a la medida</span>
-            <h2>Más de 30 módulos para Odoo que se adaptan a cualquier empresa.</h2>
-            <p className="muted" style={{ color: "#a9b6d0", margin: 0 }}>
-              Desarrollamos módulos sobre Odoo 18 para contabilidad, ventas, inventario, logística y dirección. Cada uno se
-              configura según el giro y el tamaño de la empresa.
-            </p>
-          </header>
-          <div className="erp-badges reveal">
-            <span><b>Odoo 18</b> · Community y Enterprise</span>
-            <span>Multiempresa</span>
-            <span>Facturación electrónica CFDI</span>
-            <span>Portales para clientes</span>
-            <span>Permisos por puesto</span>
-          </div>
-          <ErpSection />
-        </section>
-
-        <section id="automatizaciones" className="ch ch-auto">
-          <header className="xp-head reveal">
-            <span className="xp-kicker">Automatizaciones</span>
-            <h2>Flujos con n8n, WhatsApp, CRM y APIs funcionando para clientes reales.</h2>
-          </header>
-          <div className="auto-list">
-            {automationProjects.map((project, index) => (
-              <article className="auto-card reveal" key={project.title}>
-                <div>
-                  <span>{project.category}</span>
-                  <h3>{project.title}</h3>
-                  <p>{project.result}</p>
-                  <small>
-                    {project.client} · {project.stack}
-                  </small>
-                </div>
-                <AutomationWorkflow client={project.client} steps={project.steps} theme={index} />
-              </article>
+      <section className="franja bloque" id="erp" style={tinta({ "--f": "var(--azul-2)", "--t": "#fff" })}>
+        <div className="dentro">
+          <h2>Más de 30 módulos para Odoo</h2>
+          <div className="modulos">
+            {erpAreas.map((a) => (
+              <details key={a.title}>
+                <summary>
+                  <Plus size={30} strokeWidth={3} color="#0b5fea" aria-hidden="true" />
+                  {a.title}
+                </summary>
+                <ul>
+                  {a.modules.map((m) => (
+                    <li key={m}>{m.replace(/^Módulo de /, "")}</li>
+                  ))}
+                </ul>
+              </details>
             ))}
           </div>
-          <div className="xp-center reveal">
-            <Link href="/contacto" className="pj-cta">
-              Empezar mi proyecto <ArrowRight size={17} />
-            </Link>
-          </div>
-        </section>
-      </PortfolioViews>
+        </div>
+      </section>
+
+      <section className="franja bloque" style={tinta({ "--f": "var(--amarillo)" })}>
+        <div className="dentro" style={{ display: "flex", flexWrap: "wrap", alignItems: "end", justifyContent: "space-between", gap: "2rem" }}>
+          <h2 style={{ maxWidth: "11ch" }}>Este portafolio también se juega</h2>
+          <Link href="/portafolio/juego" className="boton tinta">
+            Jugar
+          </Link>
+        </div>
+      </section>
+      <Cierre titulo="¿Sigue el tuyo?" />
     </div>
   );
 }

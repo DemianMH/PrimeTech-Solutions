@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { Badge, Empty, FormModal, LoadError, PageHead, Stat, remove, save, useQuery, rowProps } from "@/components/panel/ui";
+import { Dobles } from "@/components/panel/Dobles";
 import { txFields } from "@/components/panel/forms";
 import { PERIODS, addMonths, fdate, money, moneyAll, sumMoney, today } from "@/lib/tickets";
 import { supabaseBrowser } from "@/lib/supabase";
@@ -57,8 +58,6 @@ const csvSafe = (v: unknown) => {
   return typeof v === "string" && /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
 };
 
-const compact = (n: number) => (n < 0 ? "−" : "") + "$" + new Intl.NumberFormat("es-MX", Math.abs(n) < 10000 ? { maximumFractionDigits: 0 } : { notation: "compact", maximumFractionDigits: 1 }).format(Math.abs(n));
-
 export default function AccountingPage() {
   const [ym, setYm] = useState(today().slice(0, 7));
   const from = shift(ym, -5) + "-01";
@@ -86,7 +85,6 @@ export default function AccountingPage() {
     const l = scoped.filter((t) => t.date.startsWith(m));
     return { m, inc: sum(l, "ingreso", true), exp: sum(l, "gasto", true) };
   });
-  const max = Math.max(1, ...series.flatMap((s) => [s.inc, s.exp]));
 
   const byCat = (kind: string) => {
     const map = new Map<string, number>();
@@ -157,30 +155,16 @@ export default function AccountingPage() {
       </div>
       {txs.error && <LoadError msg={txs.error} onRetry={txs.reload} />}
       <div className="pa-stats">
-        <Stat label="Ingresos cobrados" value={all("ingreso", true)} accent="#4ade80" />
-        <Stat label="Gastos pagados" value={all("gasto", true)} accent="#fb923c" />
-        <Stat label={scope === "personal" ? "Lo que te queda" : "Utilidad"} value={money(income - expense)} hint={[income ? `${Math.round(((income - expense) / income) * 100)}% de margen` : "", hasUsd ? "solo pesos, sin contar dólares" : ""].filter(Boolean).join(" · ") || undefined} accent="#38bdf8" />
-        <Stat label="Por cobrar" value={all("ingreso", false)} hint={monthTx.some((t) => t.kind === "gasto" && !t.paid) ? `${all("gasto", false)} por pagar` : undefined} accent="#facc15" />
+        <Stat label="Ingresos cobrados" help="Dinero que ya te pagaron este mes. Lo que te deben no cuenta aquí." value={all("ingreso", true)} accent="#12a150" />
+        <Stat label="Gastos pagados" help="Lo que ya pagaste este mes." value={all("gasto", true)} accent="#e8710a" />
+        <Stat label={scope === "personal" ? "Lo que te queda" : "Utilidad"} value={money(income - expense)} hint={[income ? `${Math.round(((income - expense) / income) * 100)}% de margen` : "", hasUsd ? "solo pesos, sin contar dólares" : ""].filter(Boolean).join(" · ") || undefined} accent="#0284c7" />
+        <Stat label="Por cobrar" help="Trabajo registrado este mes que todavía no te pagan." value={all("ingreso", false)} hint={monthTx.some((t) => t.kind === "gasto" && !t.paid) ? `${all("gasto", false)} por pagar` : undefined} accent="#d99a00" />
       </div>
 
       <div className="pa-cols">
         <section className="pa-card">
           <h2>Últimos 6 meses{hasUsd && " (pesos)"}</h2>
-          <div className="pa-bars">
-            {series.map((s) => (
-              <button key={s.m} className={s.m === ym ? "active" : ""} onClick={() => setYm(s.m)} title={`${money(s.inc)} / ${money(s.exp)}`}>
-                <div>
-                  <i style={{ height: `${(s.inc / max) * 100}%` }} className="inc" />
-                  <i style={{ height: `${(s.exp / max) * 100}%` }} className="exp" />
-                </div>
-                <span>{monthLabel(s.m, true)}</span>
-                <em className={!s.inc && !s.exp ? "zero" : s.inc - s.exp < 0 ? "neg" : ""}>{!s.inc && !s.exp ? "—" : compact(s.inc - s.exp)}</em>
-              </button>
-            ))}
-          </div>
-          <p className="pa-legend">
-            <span className="inc" /> Ingresos <span className="exp" /> Gastos
-          </p>
+          <Dobles datos={series.map((x) => ({ ...x, label: monthLabel(x.m, true) }))} activo={ym} onPick={setYm} />
         </section>
         <section className="pa-card">
           <h2>Ingresos por cliente</h2>
@@ -253,7 +237,7 @@ export default function AccountingPage() {
                   </td>
                   <td className="pa-muted">{t.category}</td>
                   <td className="pa-muted">{[t.clients?.name, t.projects?.name].filter(Boolean).join(" · ") || "—"}</td>
-                  <td>{t.paid ? <Badge label={t.kind === "ingreso" ? "Cobrado" : "Pagado"} color="#4ade80" /> : <Badge label={t.kind === "ingreso" ? "Por cobrar" : "Por pagar"} color="#facc15" />}</td>
+                  <td>{t.paid ? <Badge label={t.kind === "ingreso" ? "Cobrado" : "Pagado"} color="#12a150" /> : <Badge label={t.kind === "ingreso" ? "Por cobrar" : "Por pagar"} color="#d99a00" />}</td>
                   <td className={`push ${t.kind === "ingreso" ? "pa-pos" : "pa-neg"}`} style={{ textAlign: "right" }}>
                     {(t.kind === "gasto" ? "−" : "") + money(t.amount, t.currency)}
                   </td>

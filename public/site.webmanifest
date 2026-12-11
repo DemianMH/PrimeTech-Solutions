@@ -1,12 +1,12 @@
 {
   "name": "PrimeTech Solutions",
   "short_name": "PrimeTech",
-  "description": "Sitios web, chatbots con IA, automatización WhatsApp, CRM, ecommerce y soporte IT para negocios de Jalisco.",
+  "description": "Páginas web, chatbots con IA y automatización para negocios de Guadalajara.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "theme_color": "#020617",
-  "background_color": "#020617",
+  "theme_color": "#0b5fea",
+  "background_color": "#dce8ff",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
