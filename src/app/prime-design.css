@@ -444,17 +444,22 @@ body:has(.design-header) {
 }
 
 @media (max-width: 1300px) {
+  /* Cuelga de la barra, sin cruzar el botón de cotizar. */
+  .pull-cord-design {
+    top: 84px;
+  }
+
   .pull-cord-design .cord-string {
-    height: 96px;
+    height: 34px;
   }
 
   .pull-cord-design:hover .cord-string {
-    height: 108px;
+    height: 46px;
   }
 
   .pull-cord-design .cord-hint,
   .pull-cord-design:hover .cord-hint {
-    top: 112px;
+    top: 50px;
   }
 }
 

@@ -54,7 +54,7 @@
 .m-burger { display: none; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 10px; background: var(--azul-l); color: #fff; cursor: pointer; }
 .m-drop { display: none; }
 /* El foco para cambiar a Prime Design cuelga a la derecha del encabezado. */
-body:has(.m-header) .pull-cord { position: absolute; top: 72px; right: max(0.4rem, calc((100vw - 1180px) / 2 - 4.2rem)); z-index: 35; }
+body:has(.m-header) .pull-cord { position: absolute; top: 72px; right: max(1.4rem, calc((100vw - 1180px) / 2 - 4.2rem)); z-index: 35; }
 body:has(.m-header) .cord-string { height: 34px; }
 
 @media (max-width: 860px) {
@@ -76,7 +76,7 @@ body:has(.m-header) .cord-string { height: 34px; }
 .m-hero p { color: #e4edff; }
 
 .m-home { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr); align-items: center; gap: 2rem; min-height: min(720px, calc(100svh - 72px)); }
-.m-home-copy { display: grid; gap: 1.5rem; padding: 3.5rem 0; }
+.m-home-copy { position: relative; z-index: 4; display: grid; gap: 1.5rem; padding: 3.5rem 0; }
 .m-home-copy p { max-width: 46ch; font-size: 1.2rem; }
 .m-home-copy .m-nota { color: #d3e1ff; font-size: 0.95rem; }
 
@@ -240,18 +240,22 @@ body:has(.m-header) .whatsapp-float { background: #11803a; box-shadow: 0 8px 20p
 @media (max-width: 980px) {
   .m-home { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
   .m-home-copy { padding: 4rem 0 1.4rem; }
-  .m-escena { min-height: 0; height: 400px; max-width: 520px; width: 100%; margin-inline: auto; }
+  /* El ancho va ligado a la altura: si crece más, el hexágono se monta en los botones. */
+  .m-escena { min-height: 0; height: 400px; max-width: 400px; width: 100%; margin-inline: auto; }
   .m-page.dos, .m-contacto, .m-detalle, .m-faq, .m-auto article { grid-template-columns: minmax(0, 1fr); }
   .m-contacto { gap: 2rem; }
   .m-serv { grid-template-columns: minmax(0, 1fr); }
   .m-proy article, .m-proy article:nth-child(-n + 2) { grid-column: span 3; }
   .m-pasos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .m-footer .m-in { grid-template-columns: 1fr 1fr; }
+  .m-cierre .m-in { grid-template-columns: minmax(0, 1fr); }
+  .m-cierre .copy { padding-bottom: 260px; }
+  .m-cierre .demi { top: auto; bottom: -290px; right: 50%; height: 540px; transform: translateX(50%); }
 }
 @media (max-width: 620px) {
   .m-in { width: calc(100% - 2.2rem); }
   .m-home-copy p { font-size: 1.08rem; }
-  .m-escena { height: 330px; }
+  .m-escena { height: 330px; max-width: 350px; }
   .m-btns .m-btn { flex: 1 1 100%; }
   .m-proy article:nth-child(n), .m-proy.tres article:nth-child(n) { grid-column: 1 / -1; }
   .m-juego { grid-template-columns: minmax(0, 1fr); padding: 1.6rem; }
@@ -265,9 +269,6 @@ body:has(.m-header) .whatsapp-float { background: #11803a; box-shadow: 0 8px 20p
   .m-hex { width: 54px; height: 60px; }
   .m-hex svg { width: 24px; }
   .m-busto { height: 300px; }
-  .m-cierre .m-in { grid-template-columns: minmax(0, 1fr); }
-  .m-cierre .copy { padding-bottom: 260px; }
-  .m-cierre .demi { top: auto; bottom: -290px; right: 50%; height: 540px; transform: translateX(50%); }
   .ct-form { padding: 1.3rem; }
   .m-footer .m-in { gap: 2rem 1.2rem; }
   .m-footer .m-in > div:first-child { grid-column: 1 / -1; }
