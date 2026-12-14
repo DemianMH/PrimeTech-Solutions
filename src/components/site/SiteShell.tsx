@@ -104,7 +104,12 @@ export function SiteFooter() {
           <span>
             © {new Date().getFullYear()} {siteConfig.name}. Guadalajara, México.
           </span>
-          <Link href="/aviso-de-privacidad">Aviso de privacidad</Link>
+          <span className="legales">
+            <Link href="/aviso-de-privacidad">Aviso de privacidad</Link>
+            <Link href="/privacidad">Política de privacidad</Link>
+            <Link href="/terminos">Términos</Link>
+            <Link href="/eliminacion-de-datos">Eliminación de datos</Link>
+          </span>
         </div>
       </div>
       <span className="gigante" aria-hidden="true">

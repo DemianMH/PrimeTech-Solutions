@@ -268,7 +268,7 @@
 .pie nav a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
 .pie .logo img { height: 74px; width: auto; }
 .pie .gigante { display: block; width: 100%; margin-bottom: -2.4vw; font-size: 17.6vw; font-weight: 860; font-stretch: 112%; letter-spacing: -0.06em; line-height: 0.82; text-align: center; white-space: nowrap; color: #0a52cf; user-select: none; }
-.pie .abajo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-block: 1rem 2rem; font-size: 1rem; } .pie .abajo a { text-decoration: underline; min-height: 44px; }
+.pie .abajo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-block: 1rem 2rem; font-size: 1rem; } .pie .abajo a { text-decoration: underline; min-height: 44px; } .pie .abajo .legales { display: flex; flex-wrap: wrap; gap: 0 1.4rem; }
 .pie.pd { background: #2a1a8a; } .pie.pd .gigante { color: #3a2aa5; font-size: 14.4vw; margin-bottom: -0.6vw; }
 @media (max-width: 760px) { .pie .arriba { grid-template-columns: 1fr 1fr; } .pie .logo { grid-column: 1 / -1; } }
 .wa { position: fixed; right: clamp(0.9rem, 2vw, 1.8rem); bottom: clamp(0.9rem, 2vw, 1.8rem); z-index: 40; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 1rem; background: #1faf54; color: #fff; box-shadow: 0 6px 0 #0d7434; transition: transform 0.25s var(--sale), opacity 0.2s, visibility 0.2s; }
