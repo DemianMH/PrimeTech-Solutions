@@ -10,6 +10,10 @@ export function Muro({ sitios }: { sitios: PlacaMuro[] }) {
   const router = useRouter();
   const [i, setI] = useState(-1);
   const [plano, setPlano] = useState(false);
+  // Enlaces viejos del juego. No va en next.config: Netlify guarda una sola copia de /portafolio sin ver el «?vista».
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("vista") === "juego") router.replace("/portafolio/juego");
+  }, [router]);
   useEffect(() => {
     let cerrar: (() => void) | undefined;
     let vivo = true;
