@@ -17,7 +17,7 @@ export default function TerminosPage() {
           <h1>Términos del servicio</h1>
           <p>
             Estos términos aplican al sitio {siteConfig.domain.replace("https://", "")} y a los servicios y aplicaciones de{" "}
-            {siteConfig.name}, que opera Demian Mora en {siteConfig.location}. Al usarlos aceptas estas condiciones.
+            {siteConfig.name}, con sede en {siteConfig.location}. Al usarlos aceptas estas condiciones.
           </p>
 
           <h2>Qué ofrecemos</h2>

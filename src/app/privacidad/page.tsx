@@ -23,7 +23,7 @@ export default function PrivacidadPage() {
 
           <h2>Quién es responsable de tus datos</h2>
           <p>
-            Demian Mora, que opera como {siteConfig.name}, con domicilio en {siteConfig.location}. Para cualquier tema de datos
+            {siteConfig.name}, con domicilio en {siteConfig.location}. Para cualquier tema de datos
             personales escríbenos a {mail}.
           </p>
 
