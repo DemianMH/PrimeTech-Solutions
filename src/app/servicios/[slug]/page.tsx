@@ -44,7 +44,14 @@ export default async function ServiceDetailPage({ params }: PageProps) {
               <Lema>{service.shortTitle}</Lema>
             </h1>
             <p>{service.hook}</p>
-            <BotonWhats mensaje={mensaje} tono={fondo === "#ffc928" ? "tinta" : ""} />
+            <div className="botones">
+              <BotonWhats mensaje={mensaje} tono={fondo === "#ffc928" ? "tinta" : ""} />
+              {service.slug === "venta-equipos" && (
+                <Link className="boton blanco" href="/tienda">
+                  Ver equipo recomendado
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </section>

@@ -3,10 +3,15 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { FichasProyectos, Lienzo } from "@/components/escena/Recorrido";
 import { BotonWhats, Lema, Preguntas, tinta } from "@/components/site/Piezas";
+import { EquipoDeHoy } from "@/components/tienda/Equipos";
 import { services } from "@/lib/site";
+import { diaDeHoy } from "@/lib/tienda";
 import { obraPorSlug } from "@/lib/showcase";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+// La franja de la tienda cambia cada día.
+export const revalidate = 1800;
 
 const faqs = [
   [
@@ -118,6 +123,7 @@ export default function HomePage() {
       </section>
 
       <div style={{ position: "relative", background: "#fff" }}>
+        <EquipoDeHoy dia={diaDeHoy()} />
         <section className="bloque">
           <div className="dentro">
             <ul className="gigantes">

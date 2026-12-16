@@ -25,6 +25,7 @@ export const siteConfig = {
 export const navItems = [
   { label: "Servicios", href: "/servicios" },
   { label: "Portafolio", href: "/portafolio" },
+  { label: "Tienda", href: "/tienda" },
   { label: "Nosotros", href: "/nosotros" },
   { label: "Prime Design", href: "/prime-design" },
   { label: "Contacto", href: "/contacto" },
