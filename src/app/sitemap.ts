@@ -31,6 +31,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...rutas.map((r) => ({ url: `${siteConfig.domain}${r}` })),
     // La tienda sí cambia cada día; las fichas, solo cuando se vuelven a revisar.
     { url: `${siteConfig.domain}/tienda`, lastModified: new Date(diaDeHoy() * 86400000).toISOString().slice(0, 10) },
-    ...equipos.map((e) => ({ url: `${siteConfig.domain}/tienda/${e.slug}`, lastModified: revisado.iso, images: [`${siteConfig.domain}/equipo/${e.slug}.webp`] })),
+    ...equipos.map((e) => ({ url: `${siteConfig.domain}/tienda/${e.slug}`, lastModified: revisado.iso, images: [`${siteConfig.domain}/productos/${e.slug}.webp`] })),
   ];
 }

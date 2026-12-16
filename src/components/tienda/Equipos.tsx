@@ -20,7 +20,7 @@ function useDia(inicial: number) {
 }
 
 export function Foto({ e, sizes, priority }: { e: Equipo; sizes: string; priority?: boolean }) {
-  return <Image src={`/equipo/${e.slug}.webp`} alt={`Ilustración 3D: ${e.nombre}`} width={900} height={900} sizes={sizes} priority={priority} />;
+  return <Image src={`/productos/${e.slug}.webp`} alt={e.nombre} width={1000} height={800} sizes={sizes} priority={priority} />;
 }
 
 export function BotonPrecio({ e, tono = "tinta", children = "Ver precio de hoy" }: { e: Equipo; tono?: string; children?: string }) {

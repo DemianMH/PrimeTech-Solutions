@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical: `/tienda/${e.slug}` },
-    openGraph: { title, description, url: `${siteConfig.domain}/tienda/${e.slug}`, siteName: siteConfig.name, locale: "es_MX", type: "article", images: [{ url: "/equipo/compartir.jpg", width: 1200, height: 630, alt: "Equipo recomendado por PrimeTech para negocios" }] },
+    openGraph: { title, description, url: `${siteConfig.domain}/tienda/${e.slug}`, siteName: siteConfig.name, locale: "es_MX", type: "article", images: [{ url: "/productos/compartir.jpg", width: 1200, height: 630, alt: "Equipo recomendado por PrimeTech para negocios" }] },
   };
 }
 
@@ -35,7 +35,7 @@ export default async function EquipoPage({ params }: PageProps) {
       "@type": "Product",
       name: e.nombre,
       brand: { "@type": "Brand", name: e.marca },
-      image: `${siteConfig.domain}/equipo/${e.slug}.webp`,
+      image: `${siteConfig.domain}/productos/${e.slug}.webp`,
       description: e.porque,
       url,
       review: {
@@ -138,7 +138,7 @@ export default async function EquipoPage({ params }: PageProps) {
                 </div>
               ))}
             </dl>
-            <p className="tv-aviso">Datos de la ficha del producto, revisados el {revisado.texto}. No lo probamos en laboratorio. La imagen es una ilustración nuestra: confirma color y versión antes de pagar.</p>
+            <p className="tv-aviso">Datos de la ficha del producto, revisados el {revisado.texto}. No lo probamos en laboratorio. Foto del anuncio en Mercado Libre: confirma color y versión antes de pagar.</p>
           </div>
         </div>
       </section>

@@ -1,7 +1,7 @@
 /**
  * Tienda de equipo recomendado. Los enlaces salen del generador oficial de afiliados de Mercado Libre
- * y se usan tal cual. No se publican precios ni fotos del vendedor: cambian y no son nuestros.
- * Las imágenes son modelos 3D propios (public/equipo).
+ * y se usan tal cual. No se publican precios: cambian a cada rato.
+ * Las fotos (public/productos) son las del anuncio enlazado, con permiso de uso.
  */
 export type Puesto = "computadoras" | "pantallas" | "cobro" | "videollamadas" | "escritorio" | "respaldo";
 

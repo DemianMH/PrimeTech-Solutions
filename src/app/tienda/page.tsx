@@ -16,8 +16,8 @@ export const metadata: Metadata = {
   title: titulo,
   description: descripcion,
   alternates: { canonical: "/tienda" },
-  openGraph: { title: titulo, description: descripcion, url, siteName: siteConfig.name, locale: "es_MX", type: "website", images: [{ url: "/equipo/compartir.jpg", width: 1200, height: 630, alt: "Equipo recomendado por PrimeTech para negocios" }] },
-  twitter: { card: "summary_large_image", images: ["/equipo/compartir.jpg"] },
+  openGraph: { title: titulo, description: descripcion, url, siteName: siteConfig.name, locale: "es_MX", type: "website", images: [{ url: "/productos/compartir.jpg", width: 1200, height: 630, alt: "Equipo recomendado por PrimeTech para negocios" }] },
+  twitter: { card: "summary_large_image", images: ["/productos/compartir.jpg"] },
 };
 
 const reglas: [string, string][] = [
