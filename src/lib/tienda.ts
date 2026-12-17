@@ -15,7 +15,7 @@ export const puestos: Record<Puesto, { nombre: string; color: string }> = {
 };
 
 /** Día en que se revisaron las fichas y la calificación de los compradores. */
-export const revisado = { iso: "2026-12-16", texto: "16 de diciembre de 2026" };
+export const revisado = { iso: "2026-12-17", texto: "17 de diciembre de 2026" };
 
 export type Equipo = {
   slug: string;
@@ -24,6 +24,8 @@ export type Equipo = {
   marca: string;
   puesto: Puesto;
   enlace: string;
+  /** Día en que empieza a salir en "Hoy en la tienda" (AAAA-MM-DD). Siempre mañana o después, para no mover lo de hoy. */
+  desde?: string;
   /** Una frase: por qué está aquí. */
   porque: string;
   si: string[];
@@ -395,6 +397,102 @@ export const equipos: Equipo[] = [
     datos: [["Equipos", "2"], ["Tecnología", "Wifi 6, AX3000"], ["Puertos", "3 de red por equipo"], ["Bandas", "2.4 y 5 GHz"], ["Modelo", "Deco X55"]],
     consejo: "Pon el segundo equipo a medio camino, no en el rincón sin señal. Si ahí no llega el wifi, tampoco tiene qué repetir.",
   },
+  {
+    slug: "aiyin-240",
+    nombre: "Impresora térmica de etiquetas Aiyin AE-240BT",
+    corto: "Impresora de etiquetas Aiyin",
+    marca: "Aiyin",
+    puesto: "cobro",
+    enlace: "https://meli.la/22K5MFF",
+    desde: "2026-12-18",
+    porque: "Tus guías de envío salen pegables, sin tinta ni tijeras.",
+    si: ["Mandas paquetes varias veces por semana.", "Pegas las guías con cinta y se te despegan."],
+    no: ["Haces un envío al mes.", "Trabajas en Chromebook o en Linux."],
+    bueno: ["No usa tinta ni tóner.", "Se conecta por USB o por Bluetooth.", "Imprime hasta 10.4 cm de ancho, la medida de una guía."],
+    ojo: ["Solo imprime en negro y en etiqueta térmica.", "La etiqueta térmica se borra con el calor y con el sol."],
+    datos: [["Impresión", "Térmica directa, 203 dpi"], ["Ancho", "Hasta 10.4 cm"], ["Conexión", "USB y Bluetooth"], ["Wifi", "No"], ["Modelo", "AE-240BT"]],
+    consejo: "Antes de mandar el primer paquete, escanea con tu celular el código de la etiqueta. Si tu celular lo lee, la paquetería también.",
+  },
+  {
+    slug: "cajon-shtark",
+    nombre: "Cajón de dinero metálico con llave y RJ11",
+    corto: "Cajón de dinero metálico",
+    marca: "Shtark",
+    puesto: "cobro",
+    enlace: "https://meli.la/2xjW2XG",
+    desde: "2026-12-18",
+    porque: "Se abre solo al imprimir el ticket, y el efectivo queda en orden.",
+    si: ["Cobras en efectivo en un mostrador.", "Ya tienes impresora de tickets."],
+    no: ["Casi todo te lo pagan con tarjeta o transferencia.", "No tienes impresora de tickets y quieres que abra solo."],
+    bueno: ["Cuatro espacios para billetes y cinco para monedas.", "La bandeja se saca para hacer el corte.", "Trae llave."],
+    ojo: ["Para abrir solo necesita conectarse a la impresora de tickets, no a la computadora.", "Mide 36 por 33 centímetros: aparta el lugar."],
+    datos: [["Billetes", "4 espacios"], ["Monedas", "5 espacios"], ["Conexión", "RJ11, a la impresora"], ["Medidas", "36.5 x 33 x 8.5 cm"], ["Material", "Metal"]],
+    consejo: "Empieza cada día con la misma cantidad de cambio. Así, cuando algo no cuadra, sabes de qué día fue.",
+  },
+  {
+    slug: "samsung-27",
+    nombre: "Monitor Samsung Essential S3 de 27 pulgadas",
+    corto: "Monitor Samsung de 27\"",
+    marca: "Samsung",
+    puesto: "pantallas",
+    enlace: "https://meli.la/2A8kHr5",
+    desde: "2026-12-18",
+    porque: "Dos ventanas lado a lado, sin achicar la letra.",
+    si: ["Pasas el día entre Excel, correo y WhatsApp.", "Acercas la cara a la pantalla para leer."],
+    no: ["Tu escritorio es angosto.", "Necesitas subirlo, bajarlo o girarlo."],
+    bueno: ["Panel IPS: se ve bien también de lado.", "100 Hz: el movimiento se ve más suave.", "Se puede montar en brazo o en pared (VESA)."],
+    ojo: ["No trae bocinas.", "La base no ajusta la altura."],
+    datos: [["Tamaño", "27 pulgadas"], ["Resolución", "Full HD"], ["Panel", "IPS, 100 Hz"], ["Bocinas", "No"], ["Modelo", "LS27D300GALXZX"]],
+    consejo: "Mide tu escritorio antes: con su base ocupa 61 centímetros de ancho y 20 de fondo.",
+  },
+  {
+    slug: "fifine-a6t",
+    nombre: "Micrófono USB Fifine A6T con brazo",
+    corto: "Micrófono Fifine A6T",
+    marca: "Fifine",
+    puesto: "videollamadas",
+    enlace: "https://meli.la/21kkYgD",
+    desde: "2026-12-22",
+    porque: "Se conecta por USB y tu voz deja de sonar a cueva.",
+    si: ["Grabas videos o cursos para tu negocio.", "Das clases o asesorías en línea."],
+    no: ["Trabajas en un lugar con mucho ruido.", "Te mueves mientras hablas."],
+    bueno: ["Trae brazo para el escritorio.", "Se usa en Windows y en Mac.", "Cable de 2.5 metros."],
+    ojo: ["Es de condensador: también oye el ruido del cuarto.", "Tiene luces de colores, y se ven en cámara."],
+    datos: [["Tipo", "Condensador, cardioide"], ["Conexión", "USB"], ["Incluye", "Brazo de escritorio"], ["Cable", "2.5 m"], ["Modelo", "A6T"]],
+    consejo: "Ponlo a una cuarta de tu boca. Acercarlo mejora más el sonido que subir el volumen.",
+  },
+  {
+    slug: "brother-l2660",
+    nombre: "Multifuncional láser Brother DCP-L2660DW",
+    corto: "Láser Brother L2660DW",
+    marca: "Brother",
+    puesto: "escritorio",
+    enlace: "https://meli.la/2xW7pqe",
+    desde: "2026-12-22",
+    porque: "Contratos y facturas en negro, rápido y por los dos lados.",
+    si: ["Imprimes muchos documentos en blanco y negro.", "Pasas semanas sin imprimir: el tóner no se seca."],
+    no: ["Imprimes fotos o volantes a color.", "Imprimes cinco hojas al mes."],
+    bueno: ["34 páginas por minuto.", "Imprime por ambos lados sin voltear la hoja.", "Copia y escanea hasta 50 hojas seguidas."],
+    ojo: ["Solo imprime en negro.", "Usa tóner: revisa cuánto cuesta el repuesto antes de comprar."],
+    datos: [["Impresión", "Láser, solo negro"], ["Velocidad", "34 páginas por minuto"], ["Papel", "Bandeja de 250 hojas"], ["Conexión", "Wifi y USB"], ["Modelo", "DCP-L2660DW"]],
+    consejo: "Cuenta cuántas hojas a color usaste el mes pasado. Si fueron menos de diez, mándalas a imprimir fuera y quédate con una láser.",
+  },
+  {
+    slug: "adata-hd710",
+    nombre: "Disco duro externo Adata HD710 Pro de 2 TB",
+    corto: "Disco externo Adata de 2 TB",
+    marca: "Adata",
+    puesto: "respaldo",
+    enlace: "https://meli.la/1Ywjs2t",
+    desde: "2026-12-18",
+    porque: "Una copia de todo tu negocio, en un disco que aguanta golpes.",
+    si: ["Guardas fotos, facturas y videos de años.", "Cargas el disco entre el local y tu casa."],
+    no: ["Quieres trabajar directo desde el disco: ahí conviene uno SSD.", "Solo mueves un par de archivos: te basta una USB."],
+    bueno: ["2 TB de espacio.", "Resiste golpes, polvo y agua.", "Sirve en Windows, Mac y Linux."],
+    ojo: ["Es de disco giratorio: más lento que un SSD.", "Un solo respaldo no basta: ten otra copia en la nube."],
+    datos: [["Capacidad", "2 TB"], ["Tipo", "Disco duro (HDD)"], ["Conexión", "USB 3.2"], ["Peso", "390 g"], ["Modelo", "AHD710P-2TU31"]],
+    consejo: "Pon un recordatorio cada viernes: conecta, copia y desconecta. Un respaldo siempre conectado se pierde junto con la computadora.",
+  },
 ];
 
 export const equipoPorSlug = (slug: string) => equipos.find((e) => e.slug === slug);
@@ -413,7 +511,7 @@ export const fechaDe = (dia: number) =>
 /** Lo de cada día: un producto al frente y seis más. Nada se repite de un día al siguiente. */
 export function seleccion(dia: number): Equipo[] {
   const de = (p: Puesto, n: number) => {
-    const lista = equipos.filter((e) => e.puesto === p);
+    const lista = equipos.filter((e) => e.puesto === p && (!e.desde || Date.parse(e.desde) / 86400000 <= dia));
     return lista[((n % lista.length) + lista.length) % lista.length];
   };
   const giro = dia % orden.length;
