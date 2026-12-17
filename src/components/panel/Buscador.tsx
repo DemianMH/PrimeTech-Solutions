@@ -23,6 +23,7 @@ const PANTALLAS: Hallazgo[] = [
   ["/panel/suscripciones", "Suscripciones"],
   ["/panel/pagos", "Pagos por hacer"],
   ["/panel/marketing", "Marketing, videos y redes"],
+  ["/panel/conexiones", "Conexiones de Facebook, Instagram y WhatsApp"],
 ].map(([href, titulo]) => ({ href, titulo, tipo: "Pantalla" }));
 const plano = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 

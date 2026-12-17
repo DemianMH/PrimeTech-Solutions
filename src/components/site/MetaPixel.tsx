@@ -30,7 +30,7 @@ function MetaPixelEvents() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   // El panel y el portal de clientes nunca se miden: su dirección lleva la clave del cliente.
-  const isPrivate = Boolean(pathname?.startsWith("/panel") || pathname?.startsWith("/soporte"));
+  const isPrivate = Boolean(pathname?.startsWith("/panel") || pathname?.startsWith("/soporte") || pathname?.startsWith("/conectar"));
   const skippedInitialPageView = useRef(false);
 
   useEffect(() => {

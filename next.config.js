@@ -21,6 +21,7 @@ const nextConfig = {
       { source: "/:path*", headers: security },
       { source: "/soporte/:path*", headers: priv },
       { source: "/panel/:path*", headers: priv },
+      { source: "/conectar/:path*", headers: priv },
     ];
   },
 };

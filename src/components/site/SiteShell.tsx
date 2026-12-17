@@ -9,7 +9,7 @@ import { navItems, services, siteConfig, whatsappUrl } from "@/lib/site";
 import { designNav } from "@/lib/prime-design";
 
 /** Rutas del sistema de tickets: no llevan el menú, pie ni botón flotante del sitio. */
-const isAppRoute = (p: string | null) => Boolean(p && (p.startsWith("/panel") || p.startsWith("/soporte")));
+const isAppRoute = (p: string | null) => Boolean(p && (p.startsWith("/panel") || p.startsWith("/soporte") || p.startsWith("/conectar")));
 const isDesign = (p: string | null) => Boolean(p?.startsWith("/prime-design"));
 
 export function SiteHeader() {

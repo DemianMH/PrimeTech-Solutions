@@ -647,3 +647,20 @@ body:has(.pa-loading) {
 .fl-list a { grid-template-columns: 96px minmax(0, 1fr) auto; min-height: 46px; border-left: 0; } .fl-list li.in a { background: #e9f1ff; } .fl-list li.out a { background: #fff3e0; } .fl-list a:hover { box-shadow: inset 0 0 0 1.5px var(--linea-2); }
 .pa-card > header .fl-sum { flex-direction: column; align-items: flex-end; gap: 0.1rem; }
 .cal em { padding: 0.1rem 0.18rem; font-size: 0.76rem; letter-spacing: -0.02em; }
+
+/* ---------- Conexiones ---------- */
+.cxp-lista { list-style: none; margin: 0; padding: 0; }
+.cxp-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; padding: 0.65rem 0; border-top: 1px solid var(--linea); }
+.cxp-fila:first-child { border-top: 0; }
+.cxp-fila > svg { flex: none; color: var(--t2); }
+.cxp-fila .pa-grow strong, .cxp-fila .pa-grow small { white-space: normal; overflow-wrap: anywhere; }
+.cxp-pasos { margin: 0 0 1rem; padding: 0; list-style: none; display: grid; gap: 0.4rem; color: var(--naranja); }
+.cxp-pasos .hecho { color: var(--verde); }
+.cxp-datos { display: grid; gap: 1.1rem; }
+.cxp-dato { display: grid; justify-items: start; gap: 0.5rem; }
+.cxp-datos .cxp-dato + .cxp-dato { padding-top: 1.1rem; border-top: 1px solid var(--linea); }
+.cxp-dato p { margin: 0; color: var(--t2); }
+.cxp-dato code { max-width: 100%; padding: 0.55rem 0.8rem; border-radius: 0.6rem; background: var(--cielo); color: var(--azul-2); overflow-wrap: anywhere; }
+.cxp-botones { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.cxp-sep { margin-top: 1.1rem; }
+@media (max-width: 640px) { .pa-card:has(.cxp-lista, .cxp-acciones) > header { flex-wrap: wrap; } }
