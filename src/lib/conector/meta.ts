@@ -28,6 +28,41 @@ async function graph<T>(metodo: "GET" | "POST" | "DELETE", ruta: string, token: 
   return j as T;
 }
 
+/** Avisos que la app recibe de Meta, por tipo de canal. */
+const AVISOS = {
+  page: "messages,messaging_postbacks,message_echoes",
+  instagram: "messages,messaging_postbacks",
+  whatsapp_business_account: "messages,account_update,history,smb_app_state_sync,smb_message_echoes",
+};
+export type Aviso = { objeto: string; estado: "listo" | "falta" | "ajeno" };
+const tokenApp = () => `${APP_ID}|${secreto()}`;
+
+/** Compara lo registrado en Meta con lo que necesitamos. «Ajeno»: ya apunta a otro sistema y no se toca. */
+export async function verAvisos(direccion: string): Promise<Aviso[]> {
+  type Registro = { object: string; callback_url?: string; active?: boolean; fields?: { name: string }[] };
+  const { data } = await graph<{ data: Registro[] }>("GET", `${APP_ID}/subscriptions`, tokenApp());
+  return Object.entries(AVISOS).map(([objeto, campos]) => {
+    const r = data.find((x) => x.object === objeto);
+    if (r?.callback_url && r.callback_url !== direccion) return { objeto, estado: "ajeno" };
+    const tiene = new Set(r?.fields?.map((f) => f.name));
+    return { objeto, estado: r?.active && campos.split(",").every((c) => tiene.has(c)) ? "listo" : "falta" };
+  });
+}
+
+/** Registra en Meta los avisos que faltan. Meta comprueba la dirección en ese momento. */
+export async function registrarAvisos(direccion: string, verificacion: string) {
+  for (const { objeto, estado } of await verAvisos(direccion))
+    if (estado === "falta")
+      await graph("POST", `${APP_ID}/subscriptions`, tokenApp(), {
+        object: objeto,
+        callback_url: direccion,
+        verify_token: verificacion,
+        fields: AVISOS[objeto as keyof typeof AVISOS],
+        include_values: true,
+      });
+  return verAvisos(direccion);
+}
+
 /** Cambia el código de un solo uso por el permiso. `regreso` solo va cuando se entró por redirección. */
 export async function canjear(codigo: string, regreso?: string) {
   const r = await graph<{ access_token: string }>("GET", "oauth/access_token", null, {
@@ -57,7 +92,7 @@ async function paginas(token: string): Promise<Pagina[]> {
   } while (despues && todas.length < 500);
   if (todas.length) return todas;
   // Con algunos permisos de empresa la lista llega vacía: los identificadores vienen en el detalle del permiso.
-  const d = await graph<{ data: { granular_scopes?: { scope: string; target_ids?: string[] }[] } }>("GET", "debug_token", `${APP_ID}|${secreto()}`, { input_token: token });
+  const d = await graph<{ data: { granular_scopes?: { scope: string; target_ids?: string[] }[] } }>("GET", "debug_token", tokenApp(), { input_token: token });
   const ids = new Set((d.data.granular_scopes || []).filter((g) => g.scope.startsWith("pages_")).flatMap((g) => g.target_ids || []));
   return Promise.all([...ids].map((id) => graph<Pagina>("GET", id, token, { fields: CAMPOS })));
 }

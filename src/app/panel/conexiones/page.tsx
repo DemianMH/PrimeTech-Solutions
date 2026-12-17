@@ -10,11 +10,12 @@ type Canal = { id: string; tipo: "facebook" | "instagram" | "whatsapp"; nombre: 
 type Proyecto = { id: string; nombre: string; client_id: string | null; enlace: string; webhook_url: string | null; webhook_clave: string; api_hash: string | null; bandeja: boolean; activo: boolean; clients: { name: string } | null; cx_canales: Canal[] };
 type Fallo = { id: number; error: string | null; estado: string; intentos: number; created_at: string; cx_proyectos: { nombre: string } | null };
 type Baja = { codigo: string; origen: string; created_at: string };
-type Estado = { secreto: boolean; llave: boolean; base: boolean; paginas: boolean; whatsapp: boolean; webhook: string; verificacion: string | null };
+type Estado = { secreto: boolean; base: boolean; avisos: { objeto: string; estado: "listo" | "falta" | "ajeno" }[] | null; error: string | null };
 
 const ICONO = { facebook: FaFacebook, instagram: FaInstagram, whatsapp: FaWhatsapp };
 const COLOR: Record<string, string> = { conectado: "#12a150", revisar: "#d99a00", desconectado: "#dc2f3c" };
 const TEXTO: Record<string, string> = { conectado: "Conectado", revisar: "Falta un paso", desconectado: "Sin conexión" };
+const AVISO: Record<string, string> = { page: "Facebook", instagram: "Instagram", whatsapp_business_account: "WhatsApp" };
 const enlaceDe = (p: Proyecto) => `${siteConfig.domain}/conectar/${p.enlace}`;
 
 export default function ConexionesPage() {
@@ -197,10 +198,14 @@ function Preparacion({ copiar }: { copiar: (t: string, q: string) => void }) {
   const [e, setE] = useState<Estado | null>(null);
   const [llave, setLlave] = useState("");
   const [error, setError] = useState("");
-  const cargar = async () => {
+  const [ocupado, setOcupado] = useState(false);
+  const cargar = async (method = "GET") => {
+    setOcupado(true);
     const { data } = await supabaseBrowser().auth.getSession();
-    const r = await fetch("/api/conector/estado", { headers: { Authorization: `Bearer ${data.session?.access_token}` } }).catch(() => null);
+    const r = await fetch("/api/conector/estado", { method, headers: { Authorization: `Bearer ${data.session?.access_token}` } }).catch(() => null);
+    setOcupado(false);
     if (r?.ok) setE(await r.json());
+    else setError("No se pudo revisar el conector. Recarga la página.");
   };
   useEffect(() => void cargar(), []);
 
@@ -216,7 +221,10 @@ function Preparacion({ copiar }: { copiar: (t: string, q: string) => void }) {
     setLlave(k);
   };
 
-  if (!e || (e.secreto && e.base && e.paginas && !llave)) return null;
+  if (!e) return error ? <p className="pa-error" role="alert">{error}</p> : null;
+  const avisos = Boolean(e.avisos?.every((a) => a.estado === "listo"));
+  const ajenos = e.avisos?.filter((a) => a.estado === "ajeno").map((a) => AVISO[a.objeto]) || [];
+  if (avisos && !llave) return null;
   const paso = (listo: boolean, texto: string) => <li className={listo ? "hecho" : ""}>{listo ? "Listo: " : "Falta: "}{texto}</li>;
   return (
     <section className="pa-card">
@@ -224,6 +232,7 @@ function Preparacion({ copiar }: { copiar: (t: string, q: string) => void }) {
       <ul className="cxp-pasos">
         {paso(e.secreto, "clave secreta de la app en Netlify, con el nombre META_APP_SECRET.")}
         {paso(e.base, "llave del conector en Netlify, con el nombre CONECTOR_LLAVE.")}
+        {paso(avisos, "avisar a Meta a dónde mandar los mensajes.")}
       </ul>
       {llave ? (
         <div className="cxp-dato">
@@ -236,15 +245,11 @@ function Preparacion({ copiar }: { copiar: (t: string, q: string) => void }) {
       ) : (
         !e.base && <button className="pa-btn" onClick={crear}>Crear llave del conector</button>
       )}
-      {e.verificacion && (
-        <div className="cxp-dato cxp-sep">
-          <p>Para los avisos (webhooks) en Meta:</p>
-          <div className="cxp-botones">
-            <button className="pa-btn ghost small" onClick={() => copiar(e.webhook, "Dirección")}>Copiar dirección</button>
-            <button className="pa-btn ghost small" onClick={() => copiar(e.verificacion!, "Código de verificación")}>Copiar código de verificación</button>
-          </div>
-        </div>
+      {e.avisos?.some((a) => a.estado === "falta") && (
+        <button className="pa-btn" disabled={ocupado} onClick={() => cargar("POST")}>{ocupado ? "Registrando…" : "Registrar avisos en Meta"}</button>
       )}
+      {ajenos.length > 0 && <p style={{ marginTop: "0.8rem" }}>{ajenos.join(" y ")}: los mensajes ya van a otro sistema, así que no se cambió nada.</p>}
+      {e.error && <p className="pa-error" role="alert">{e.error}</p>}
       {error && <p className="pa-error" role="alert">{error}</p>}
     </section>
   );
