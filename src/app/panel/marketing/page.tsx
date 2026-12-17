@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, CircleCheck, CircleX, FlaskConical, Plus, Trophy } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, CircleCheck, CircleX, FlaskConical, Plus, RefreshCw, Trophy } from "lucide-react";
 import { Columns } from "@/components/panel/Columns";
 import { Badge, Empty, FormModal, LoadError, Modal, PageHead, Stat, friendlyError, remove, rowProps, save, type Field } from "@/components/panel/ui";
 import { supabaseBrowser } from "@/lib/supabase";
 import { addDays, fdate, today } from "@/lib/tickets";
 import {
-  PILLARS, PLATFORMS, WINNER, buildRows, compactNum, median, monthName, num, shiftMonth,
+  PILLARS, PLATFORMS, WINNER, ago, buildRows, compactNum, median, monthName, num, shiftMonth, stale,
   type Followers, type Month, type Reading, type Row, type Scope, type Video,
 } from "@/lib/marketing";
 
@@ -47,6 +47,18 @@ const planFields: Field[] = [
   { name: "notes", label: "Notas", type: "textarea" },
 ];
 
+/** Pide al sitio que lea YouTube en este momento. Devuelve un aviso si no se pudo. */
+async function readYoutube(): Promise<string> {
+  try {
+    const { data } = await supabaseBrowser().auth.getSession();
+    const r = await fetch("/api/marketing/youtube", { method: "POST", headers: { Authorization: `Bearer ${data.session?.access_token || ""}` } });
+    if (r.ok) return "";
+    return (await r.json().catch(() => null))?.error || "No se pudo leer YouTube. Inténtalo de nuevo.";
+  } catch {
+    return "Sin conexión. Inténtalo de nuevo.";
+  }
+}
+
 /** Carga todo y se actualiza solo: en cuanto la base cambia, al volver a la pestaña y cada 2 minutos. */
 function useMarketing() {
   const [data, setData] = useState<Data | null>(null);
@@ -80,6 +92,8 @@ function useMarketing() {
 
   useEffect(() => {
     load();
+    readYoutube(); // lo que cambie llega por el canal de abajo
+    const youtube = setInterval(() => document.visibilityState === "visible" && readYoutube(), 300000);
     const sb = supabaseBrowser();
     let wait: ReturnType<typeof setTimeout> | undefined;
     const soon = () => {
@@ -97,6 +111,7 @@ function useMarketing() {
     return () => {
       clearTimeout(wait);
       clearInterval(every);
+      clearInterval(youtube);
       document.removeEventListener("visibilitychange", back);
       sb.removeChannel(channel);
     };
@@ -119,6 +134,7 @@ export default function MarketingPage() {
   const [open, setOpen] = useState<string | null>(null);
   const [edit, setEdit] = useState<Record<string, unknown> | null>(null);
   const [flash, setFlash] = useState("");
+  const [reading, setReading] = useState(false);
 
   const { rows, median: med } = useMemo(() => buildRows(data?.videos || [], data?.latest || [], scope), [data, scope]);
 
@@ -144,10 +160,11 @@ export default function MarketingPage() {
   const views = addUp(ym, (x) => x.views);
   const fans = addUp(ym, (x) => x.new_followers);
   const approx = shown.some((p) => cell(ym, p.id)?.approx);
+  const cut = shown.map((p) => cell(ym, p.id)?.read_on).filter((d): d is string => Boolean(d)).sort()[0];
   const totals = shown.map((p) => ({ ...p, total: data.followers.find((f) => f.platform === p.id)?.total ?? null }));
   const fansTotal = totals.reduce((a, t) => a + (t.total || 0), 0);
-  const lastRead = data.latest.map((r) => r.read_on).sort().pop();
-  const readDays = lastRead ? Math.round((Date.parse(today()) - Date.parse(lastRead)) / 864e5) : null;
+  const lastRead = PLATFORMS.map((p) => ({ ...p, at: data.latest.filter((r) => r.platform === p.id).map((r) => r.updated_at).sort().pop() }));
+  const late = lastRead.filter((p) => p.at && stale(p.at));
   const thisMonth = today().slice(0, 7);
   const note = (m: string) => (m === thisMonth ? "en curso" : undefined);
 
@@ -185,11 +202,28 @@ export default function MarketingPage() {
           </button>
         }
       />
-      <p className={`mk-live ${live ? "on" : ""}`}>
-        <i /> {live ? "Se actualiza solo" : "Conectando…"}
-        {lastRead && ` · números leídos el ${fdate(lastRead)}`}
-        {readDays != null && readDays > 3 && <strong> · hace {readDays} días que no llegan números nuevos</strong>}
-      </p>
+      <div className={`mk-live ${live ? "on" : ""}`}>
+        <i /> {live ? "En vivo" : "Conectando…"}
+        {lastRead.map((p) => (
+          <span key={p.id} title={p.at ? `Última lectura: ${fdate(p.at, true)}` : undefined}>
+            · {p.label} {p.at ? ago(p.at) : "sin lecturas"}
+          </span>
+        ))}
+        <button
+          type="button"
+          className="pa-link"
+          disabled={reading}
+          onClick={async () => {
+            setReading(true);
+            setFlash(await readYoutube());
+            await load();
+            setReading(false);
+          }}
+        >
+          <RefreshCw size={13} /> {reading ? "Leyendo…" : "Leer YouTube ahora"}
+        </button>
+        {late.length > 0 && <strong>Faltan números nuevos de {late.map((p) => p.label).join(" y ")}. Se leen con tu computadora prendida y la app abierta.</strong>}
+      </div>
       {error && <LoadError msg={error} onRetry={load} />}
       {flash && <p className="pa-flash" onClick={() => setFlash("")}>{flash}</p>}
 
@@ -225,11 +259,17 @@ export default function MarketingPage() {
       {tab === "resumen" && (
         <>
           <div className="pa-stats">
-            <Stat label="Vistas del mes" value={views == null ? "Sin dato" : `${approx ? "≈ " : ""}${compactNum(views)}`} hint={<Delta now={views} before={addUp(prev, (x) => x.views)} label={prevName} />} />
-            <Stat label="Videos publicados" value={videosIn(ym).length} hint={<Delta now={videosIn(ym).length} before={videosIn(prev).length} label={prevName} />} />
+            <Stat
+              label="Vistas hasta ahora"
+              value={num(videosIn(ym).reduce((a, v) => a + v.total, 0))}
+              hint={`De los ${videosIn(ym).length} videos de ${monthName(ym).split(" ")[0].toLowerCase()}`}
+            />
+            <Stat label="Vistas del mes en el canal" value={views == null ? "Sin dato" : `${approx ? "≈ " : ""}${compactNum(views)}`} hint={<Delta now={views} before={addUp(prev, (x) => x.views)} label={prevName} />} />
             <Stat label={scope === "youtube" ? "Suscriptores nuevos" : "Seguidores nuevos"} value={fans == null ? "Sin dato" : `${fans >= 0 ? "+" : "−"}${num(Math.abs(fans))}`} hint={<Delta now={fans} before={addUp(prev, (x) => x.new_followers)} label={prevName} />} />
             <Stat label={scope === "youtube" ? "Suscriptores en total" : "Seguidores en total"} value={num(fansTotal)} hint={totals.map((t) => `${t.label} ${t.total == null ? "sin dato" : num(t.total)}`).join(" · ")} />
           </div>
+
+          {cut && <p className="mk-lead">Las vistas del canal incluyen también videos de otros meses. Cada red las cierra al día siguiente; último corte: {fdate(cut)}.</p>}
 
           <div className="mk-grid">
             <Columns
@@ -608,7 +648,7 @@ function VideoModal({ v, onClose }: { v: Row; onClose: () => void }) {
               ["Compartidos", (r?: Reading) => n(r?.shares)],
               ["Segundos vistos en promedio", (r?: Reading) => n(r?.avg_seconds, " s")],
               ["Se quedó a verlo", (r?: Reading) => (r?.stay_pct == null ? "sin dato" : `${Number(r.stay_pct)} %`)],
-              ["Leído el", (r?: Reading) => (r ? fdate(r.read_on) : "sin dato")],
+              ["Leído", (r?: Reading) => (r ? ago(r.updated_at) : "sin dato")],
             ] as [string, (r?: Reading) => string][]).map(([label, get]) => (
               <tr key={label}>
                 <th scope="row">{label}</th>

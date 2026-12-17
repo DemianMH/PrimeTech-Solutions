@@ -11,12 +11,19 @@ export const PLATFORMS: { id: Platform; label: string; short: string; color: str
 ];
 
 export const PILLARS: Record<string, string> = {
+  humor: "Humor de clientes",
+  whatsapp: "WhatsApp y celular",
+  marca: "Historia de marca",
+  secretos: "Secretos de marcas",
+  ianegocio: "IA para tu negocio",
+  vende: "Vende un servicio",
+  productos: "Productos de la tienda",
+  // Temas de antes del 17 dic 2026: se conservan para el historial.
   casa: "Ahorro y casa",
   truco: "Truco de celular",
   historia: "Historia de Demi",
   alerta: "Alerta y seguridad",
   ia: "IA o noticia",
-  vende: "Vende un servicio",
   otro: "Otro",
 };
 
@@ -26,7 +33,7 @@ export type Video = {
 };
 export type Reading = {
   video_id: string; platform: Platform; read_on: string; views: number; likes: number | null; comments: number | null;
-  shares: number | null; saves: number | null; avg_seconds: number | null; stay_pct: number | null;
+  shares: number | null; saves: number | null; avg_seconds: number | null; stay_pct: number | null; updated_at: string;
 };
 export type Month = { month: string; platform: Platform; views: number; new_followers: number | null; approx: boolean; read_on: string };
 export type Followers = { platform: Platform; read_on: string; total: number };
@@ -75,3 +82,16 @@ export const monthName = (ym: string, short = false) => {
   const s = new Date(ym + "-15T12:00:00").toLocaleString("es-MX", short ? { month: "short" } : { month: "long", year: "numeric" });
   return (s.charAt(0).toUpperCase() + s.slice(1)).replace(".", "");
 };
+
+/** «hace 5 min», «hace 3 h», «hace 2 días». */
+export const ago = (iso: string) => {
+  const min = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  if (min < 1) return "ahora";
+  if (min < 60) return `hace ${min} min`;
+  const h = Math.round(min / 60);
+  if (h < 36) return `hace ${h} h`;
+  return `hace ${Math.round(h / 24)} días`;
+};
+
+/** Más de un día y medio sin lecturas nuevas. */
+export const stale = (iso: string) => Date.now() - Date.parse(iso) > 36 * 36e5;
