@@ -34,7 +34,9 @@ export function Bandeja({ enlace, canales, t, en }: { enlace: string; canales: C
     return [...m.entries()].sort((a, b) => b[1][b[1].length - 1].id - a[1][a[1].length - 1].id);
   }, [mensajes]);
   const hilo = hilos.find(([k]) => k === abierta)?.[1];
-  const nombre = (l: Mensaje[]) => l.find((x) => x.nombre)?.nombre || l[0].contacto;
+  // Messenger e Instagram no dan el nombre, solo un identificador largo. En WhatsApp es el teléfono.
+  const nombre = (l: Mensaje[]) =>
+    l.find((x) => x.nombre)?.nombre || (canal(l[0].canal_id)?.tipo === "whatsapp" ? l[0].contacto : `${t.persona} ${l[0].contacto.slice(-4)}`);
   const canal = (id: string) => canales.find((c) => c.id === id);
   const ver = (x: Mensaje) => x.texto || `${t.adjunto}${x.tipo ? ` (${x.tipo})` : ""}`;
 
