@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
+import { Caminata } from "@/components/escena/Caminata";
 import { BotonWhats, Lema, Telefono, tinta, Ventana } from "@/components/site/Piezas";
 import { obra, obraPorSlug } from "@/lib/showcase";
 import { siteConfig } from "@/lib/site";
@@ -68,6 +69,8 @@ export default async function ProjectPage({ params }: PageProps) {
           </div>
         </div>
       </section>
+
+      {slug === "constructora-444" && <Caminata titulo="Camina por Torres Tadeo" texto="Hicimos el recorrido virtual de sus departamentos. Se abre en el celular, sin instalar nada." />}
 
       <section className="franja bloque" style={tinta({ "--f": "var(--cielo)" })}>
         <div className="dentro">

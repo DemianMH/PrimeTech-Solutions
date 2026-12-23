@@ -154,6 +154,11 @@ export class Estudio {
         return;
       }
       this.ids = requestAnimationFrame(paso);
+      // Otra sección cubre toda la pantalla: no hay nada que pintar.
+      if (document.documentElement.classList.contains("tapado")) {
+        this.antes = ahora;
+        return;
+      }
       // Sin movimiento basta con repintar de vez en cuando (por si llegó una captura).
       if (this.quieto && ahora - this.antes < 250 && ahora > this.antes) return;
       const dt = Math.min(0.05, (ahora - this.antes) / 1000);

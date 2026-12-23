@@ -112,7 +112,8 @@ export function iniciarRecorrido(canvas: HTMLCanvasElement, fondo: HTMLElement, 
     const p = est.quieto ? base : base + (base < n - 1 ? suave(limitar((frac - 0.72) / 0.28)) : 0);
     const ahora = Math.round(p);
     if (ahora !== activo && nube > 0) alCambiar((activo = ahora));
-    obra.visible = nube > 0.02;
+    // Pasados los proyectos ya no vuelven a asomarse detrás de la siguiente sección.
+    obra.visible = nube > 0.02 && scroll < M.top + M.alto;
     if (obra.visible) {
       const escala = vertical ? Math.min(1, est.anchoMundo / 4.3) : Math.min(1, est.anchoMundo / 11.5);
       obra.scale.setScalar(escala);

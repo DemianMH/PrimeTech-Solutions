@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { Caminata } from "@/components/escena/Caminata";
 import { FichasProyectos, Lienzo } from "@/components/escena/Recorrido";
 import { BotonWhats, Lema, Preguntas, tinta } from "@/components/site/Piezas";
 import { EquipoDeHoy } from "@/components/tienda/Equipos";
@@ -73,6 +74,8 @@ export default function HomePage() {
           <FichasProyectos sitios={sitios} />
         </div>
       </section>
+
+      <Caminata />
 
       <section className="esc larga" id="servicios" {...parada("ventana", "#ffc928")}>
         <div className="dentro">

@@ -109,7 +109,39 @@
 .con3d .fichas img { display: none; }
 .con3d .paseo .titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+/* Recorrido virtual: se camina con el scroll */
+@media (max-width: 520px) { .caminata .botones { gap: 0.6rem; } .caminata .botones .boton { padding-inline: 0.85rem; font-size: 0.98rem; } }
+.caminata { position: relative; height: 520vh; background: var(--tinta); color: #fff; }
+.caminata .cuadro { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; align-items: end; overflow: clip; isolation: isolate; }
+.caminata picture img, .caminata canvas { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.caminata canvas { opacity: 0; }
+/* Sombra fija abajo y otra que solo acompaña a los títulos largos. */
+.caminata .cuadro::before, .caminata .cuadro::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(24deg, rgb(10 19 48 / 0.95), rgb(10 19 48 / 0.72) 24%, rgb(10 19 48 / 0) 48%); }
+.caminata .cuadro::after { background: linear-gradient(28deg, rgb(10 19 48 / 0.8), rgb(10 19 48 / 0.68) 42%, rgb(10 19 48 / 0) 70%); transition: opacity 0.6s; }
+.caminata[data-parte="medio"] .cuadro::after { opacity: 0; }
+.caminata .dentro { padding-bottom: clamp(1.4rem, 4vh, 2.6rem); }
+.caminata .dichos { display: grid; align-items: end; margin-bottom: clamp(1.2rem, 3vh, 2rem); }
+.caminata .dichos > * { grid-area: 1 / 1; transition: opacity 0.35s, translate 0.55s var(--sale), visibility 0.35s; }
+.caminata .abre { display: grid; gap: 1rem; width: min(70%, 1050px); }
+.caminata .abre p { max-width: 36ch; font-size: clamp(1.15rem, 1.5vw, 1.6rem); line-height: 1.35; }
+.caminata .cuarto, .caminata .cierra { width: min(70%, 1050px); font-size: clamp(2.2rem, 5vw, 5.4rem); font-weight: 820; font-stretch: 112%; letter-spacing: -0.04em; line-height: 0.95; text-wrap: balance; }
+.caminata:not([data-parte="inicio"]) .abre, .caminata:not([data-parte="medio"]) .cuarto, .caminata:not([data-parte="fin"]) .cierra { opacity: 0; visibility: hidden; translate: 0 1.5rem; }
+.caminata .credito { margin-top: 1.4rem; font-size: 0.92rem; }
+.caminata :focus-visible { outline-color: #fff; }
+.planito { position: absolute; right: var(--margen); bottom: clamp(6.6rem, 14vh, 8rem); width: clamp(96px, 12vw, 190px); padding: 0.55rem; border-radius: 1rem; background: var(--tinta); }
+.planito img { display: block; width: 100%; height: auto; border-radius: 0.5rem; }
+.planito > div { position: relative; }
+.planito i { position: absolute; width: 0; height: 0; }
+.planito i::before { content: ""; position: absolute; left: -1.5rem; top: -2.7rem; width: 3rem; height: 2.7rem; background: linear-gradient(to top, rgb(11 95 234 / 0.75), rgb(11 95 234 / 0)); clip-path: polygon(50% 100%, 0 0, 100% 0); }
+.planito i::after { content: ""; position: absolute; left: -0.5rem; top: -0.5rem; width: 1rem; height: 1rem; border: 3px solid #fff; border-radius: 50%; background: var(--azul); }
+@media (prefers-reduced-motion: reduce) { .caminata { height: auto; } }
+
 @media (max-width: 980px), (max-aspect-ratio: 4/5) {
+  .caminata { height: 440vh; }
+  .caminata .abre, .caminata .cuarto, .caminata .cierra { width: 100%; }
+  .planito { top: 6rem; bottom: auto; }
+  .caminata .cuadro::before { background: linear-gradient(to top, rgb(10 19 48 / 0.95), rgb(10 19 48 / 0.74) 35%, rgb(10 19 48 / 0) 58%); }
+  .caminata .cuadro::after { background: linear-gradient(to top, rgb(10 19 48 / 0.8), rgb(10 19 48 / 0.68) 54%, rgb(10 19 48 / 0) 78%); }
   .esc { align-items: end; }
   .esc .copia, .esc.der .copia, .esc.inicio .copia { width: 100%; padding-bottom: clamp(2.2rem, 6vh, 5rem); justify-self: start; }
   .esc.larga .copia { align-content: end; }
@@ -118,6 +150,16 @@
   .poster { right: 50%; top: 31%; width: min(52vw, 38vh); translate: 50% -50%; }
   .sitio .fichas h3 { font-size: clamp(2rem, 9.4vw, 4rem) !important; }
   .con3d .fichas li { flex-direction: column; align-items: start; gap: 0.8rem; }
+}
+@media (max-height: 600px) and (max-aspect-ratio: 4/5) {
+  .planito { display: none; }
+  .caminata .cuadro::before { background: linear-gradient(to top, rgb(10 19 48 / 0.95), rgb(10 19 48 / 0.74) 55%, rgb(10 19 48 / 0) 80%); }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 5/4) {
+  .caminata .cuadro::before { background: linear-gradient(to top, rgb(10 19 48 / 0.95), rgb(10 19 48 / 0.74) 62%, rgb(10 19 48 / 0) 88%); }
+  .caminata .abre h2, .caminata .cuarto, .caminata .cierra { font-size: 11vh; }
+  .caminata .abre, .caminata .cuarto, .caminata .cierra { width: 74%; }
+  .planito { width: 84px; top: 5.6rem; bottom: auto; }
 }
 @media (max-height: 560px) and (min-aspect-ratio: 5/4) { .sitio h1, .esc.inicio h1 { font-size: 13vh; } .sitio h2 { font-size: 12vh; } }
 
