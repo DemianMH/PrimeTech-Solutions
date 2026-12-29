@@ -168,7 +168,7 @@ export async function revisa(c: Candidato): Promise<Hallado> {
   if (c.fuente !== "A mano") {
     // El directorio a veces clasifica mal: el título, la descripción o el nombre deben hablar del giro.
     const frente = llano(desescapa([c.negocio, c.clave, inicio.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1], inicio.html.match(/<meta[^>]+name=["']description["'][^>]*>/i)?.[0], ...(inicio.html.match(/<h[12]\b[\s\S]*?<\/h[12]>/gi) || []).map(texto)].join(" ")));
-    if (!G.es.test(frente) || /limpieza|lavado de|fumiga/.test(frente)) return { ok: false, motivo: "Su sitio es de otro giro" };
+    if (!G.es.test(frente) || (/limpieza|lavado de|fumiga/.test(frente) && !G.es.test("limpieza"))) return { ok: false, motivo: "Su sitio es de otro giro" };
   }
   const nums = whatsapps(todo);
   const num = nums.find((n) => n.startsWith("5233")) || nums[0];
@@ -191,7 +191,7 @@ export async function revisa(c: Candidato): Promise<Hallado> {
     : anio > 2000 && anio <= hoy - 4 ? T.viejo
     : pdf >= 3 && !carrito ? T.pdf
     : G.visual && !tour.length ? T.vista
-    : c.giro === "Salud y belleza" && !agenda ? T.citas
+    : G.citas && !agenda ? T.citas
     : carrito && !bots.length ? T.dudas
     : !carrito && precios < 3 && /cotiza/.test(v) ? T.cotiza
     : !carrito && precios < 3 ? T.precios

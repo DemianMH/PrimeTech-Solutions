@@ -37,7 +37,6 @@
 .pr-res p { margin: 0; color: var(--t2); }
 .pr-res strong { margin-right: 0.4rem; color: var(--tinta); font-size: 1.2rem; }
 .pr-ficha { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1rem 1.6rem; }
-.pr-ficha.ya { background: #e6ecfa; }
 .pr-ficha h2 { margin: 0; font-size: 1.35rem; overflow-wrap: anywhere; }
 .pr-ficha p { margin: 0; }
 .pr-ficha .pr-meta { margin-top: 0.35rem; color: var(--t2); }
@@ -58,6 +57,57 @@
 .pr-ficha td { padding: 0.5rem 0.8rem 0.5rem 0; border-top: 1px solid var(--linea); vertical-align: top; }
 .pr-ficha td:nth-child(2) { white-space: nowrap; }
 
+/* Probabilidad: el color siempre va con su palabra. */
+.pr-nivel { display: flex; align-items: baseline; gap: 0.5rem; margin: 1.6rem 0 0.8rem; font-size: 1.25rem; font-weight: 740; }
+.pr-res + .pr-nivel { margin-top: 0; }
+.pr-nivel small, .pr-grupo h2 small { color: var(--t2); font-size: 1rem; font-weight: 600; }
+.pr-nivel::before { content: ""; align-self: center; width: 13px; height: 13px; border-radius: 50%; background: var(--linea-2); }
+.pr-nivel[data-n="Alta"]::before { background: #0b6b3c; }
+.pr-nivel[data-n="Media"]::before { background: var(--amarillo); }
+.pr-prob { margin-top: 0.9rem; }
+.pr-prob > strong { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 0.45rem; background: var(--velo); color: var(--tinta); font-weight: 660; }
+.pr-prob[data-n="Alta"] > strong { background: #0b6b3c; color: #fff; }
+.pr-prob ul { margin: 0.4rem 0 0; padding-left: 1.1rem; list-style: disc; color: var(--t2); line-height: 1.45; }
+.pr-recien { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 1rem; padding: 0.6rem 1rem; border-radius: 0.8rem; background: #dff3e7; color: #064526; }
+.pr-recien button { margin-left: auto; }
+
+/* Seguimiento */
+.pr-vistas { width: fit-content; margin-bottom: 1.1rem; }
+.pr-vistas button { min-height: 46px; padding: 0 1.2rem; font-size: 1.05rem; }
+.pr-vistas b { margin-left: 0.25rem; font-variant-numeric: tabular-nums; }
+.pr-vistas em { margin-left: 0.5rem; padding: 0.15rem 0.5rem; border-radius: 0.45rem; background: var(--amarillo); color: var(--tinta); font-size: 0.9rem; font-style: normal; }
+.pr-etapas { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 0.6rem; margin-bottom: 1.1rem; }
+.pr-etapas button { display: grid; gap: 0.1rem; min-height: 72px; padding: 0.6rem 0.9rem; border: 2px solid transparent; border-radius: 0.8rem; background: #fff; color: var(--t2); font-size: 0.98rem; text-align: left; cursor: pointer; }
+.pr-etapas strong { color: var(--tinta); font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pr-etapas button[aria-pressed="true"] { border-color: var(--azul); color: var(--tinta); }
+.pr-etapas button:disabled { background: transparent; border-color: var(--linea); cursor: default; }
+.pr-etapas button:disabled strong { color: var(--t2); }
+.pr-res .pa-search { flex: 0 1 320px; }
+.pr-grupo h2 { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.6rem; font-size: 1.25rem; font-weight: 740; }
+.pr-grupo.ya h2 { width: fit-content; margin-left: -0.6rem; padding: 0.2rem 0.6rem; border-radius: 0.5rem; background: var(--amarillo); }
+.pr-grupo.ya h2 small { color: var(--tinta); }
+.pr-grupo ul { margin: 0; padding: 0; list-style: none; }
+.pr-cab, .pr-fila { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.35fr) minmax(0, 0.8fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 0.6rem 1.2rem; }
+.pr-cab { padding-bottom: 0.5rem; color: var(--t2); font-size: 0.92rem; }
+.pr-grupo > ul > li { padding: 1rem 0; border-top: 1px solid var(--linea); }
+.pr-fila > div { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.pr-fila > div > strong { display: block; font-weight: 660; }
+.pr-fila > div > span { display: block; color: var(--t2); font-size: 0.95rem; }
+.pr-fila .pr-neg > strong { font-size: 1.12rem; }
+.pr-fila .pr-neg > .pr-num { color: var(--tinta); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pa-app .pr-fila input, .pa-app .pr-fila select { width: 100%; max-width: 210px; min-height: 38px; padding: 0.25rem 0.55rem; }
+.pr-prox { display: block; margin-top: 0.3rem; }
+.pr-grupo .pr-notas { margin: 0.7rem 0 0; padding-left: 0.8rem; border-left: 3px solid var(--amarillo); white-space: pre-wrap; }
+.pr-mas { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 36px; padding: 0 0.4rem; border: 0; background: none; color: var(--azul-2); font-weight: 620; cursor: pointer; }
+.pr-mas[aria-expanded="true"] svg { rotate: 180deg; }
+.pr-detalle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem 2rem; margin-top: 1rem; padding: 1.1rem; border-radius: 0.8rem; background: var(--fondo); }
+.pr-detalle h3 { font-weight: 720; margin: 0 0 0.4rem; font-size: 1.02rem; }
+.pr-detalle p { margin: 0; line-height: 1.5; }
+.pr-detalle ol { list-style: decimal; margin: 0 0 1rem; padding-left: 1.2rem; line-height: 1.6; }
+.pr-detalle .pr-msg { margin-bottom: 1rem; }
+.pr-resp { padding: 0.7rem 0; border-top: 1px solid var(--linea); }
+.pr-resp button { margin-top: 0.5rem; }
+
 @media (max-width: 1280px) { .pr-ficha { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1080px) {
   .pr-cuerpo { grid-template-columns: minmax(0, 1fr); }
@@ -66,9 +116,21 @@
   .pr-lado.abierto > div { display: block; margin-top: 0.8rem; }
   .pr-abre { display: flex; align-items: center; gap: 0.5rem; width: 100%; min-height: 44px; border: 0; background: none; color: var(--tinta); font-size: 1.1rem; font-weight: 700; cursor: pointer; }
   .pr-abre span { margin-left: auto; color: var(--azul-2); font-size: 1rem; }
+  .pr-cab { display: none; }
+  .pr-fila { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pr-fila .pr-neg { grid-column: 1 / -1; }
+  .pr-fila > div[data-t]::before { content: attr(data-t); display: block; color: var(--t2); font-size: 0.9rem; }
   .pr-op label, .pr-op > button, .pr-todo button { min-height: 44px; }
 }
 @media (max-width: 700px) {
+  .pr-vistas { width: 100%; }
+  .pr-vistas button { flex: 1; padding: 0.35rem 0.5rem; }
+  .pr-vistas em { display: block; width: fit-content; margin: 0.15rem auto 0; }
+  .pr-etapas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pr-etapas button { padding: 0.5rem 0.6rem; font-size: 0.92rem; }
+  .pr-res .pa-search { flex: 1 1 100%; }
+  .pr-detalle { grid-template-columns: minmax(0, 1fr); }
+  .pa-app .pr-fila input, .pa-app .pr-fila select, .pr-mas { min-height: 44px; }
   .pr-gen > header { flex-wrap: wrap; }
   .pr-gen form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .pr-gen form > .pa-btn { grid-column: 1 / -1; }

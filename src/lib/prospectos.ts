@@ -1,17 +1,18 @@
 // Prospectos: lo que comparten el panel y el servidor.
 
-export const ESTADOS = ["Pendiente", "Enviado", "Respondió", "Cliente", "No contactar"] as const;
+/** Etapas en orden. Las tres últimas ya no piden nada. */
+export const ESTADOS = ["Pendiente", "Enviado", "Seguimiento", "Respondió", "Cotización", "Cliente", "Sin respuesta", "No contactar"] as const;
 export const ZONAS = ["Zapopan", "Guadalajara y zona"] as const;
 export const META_DIA = 10;
 
 export type Prospecto = {
   id: string; clave: string; negocio: string; giro: string; zona: string; prioridad: "A" | "B"; num: string; contacto: string | null;
   sitio: string | null; tipo: string; dolor: string; servicio: string; mensaje: string; alcance: string | null;
-  diagnostico: [string, string][]; estado: string; estado_on: string | null; notas: string | null; fuente: string; created_at: string;
+  diagnostico: [string, string][]; estado: string; estado_on: string | null; enviado_on?: string | null; proximo_on?: string | null; historial?: { on: string; que: string }[]; notas: string | null; fuente: string; created_at: string;
 };
 export type Candidato = { clave: string; negocio: string; url: string | null; giro: string; zona: string; fuente: string; wa?: string; tel?: string; supuesto?: boolean };
 
-type Giro = { es: RegExp; sa: string[]; osm: string[]; inegi: string[]; cosas: string; cliente: string; visual?: boolean };
+type Giro = { es: RegExp; sa: string[]; osm: string[]; inegi: string[]; cosas: string; cliente: string; visual?: boolean; citas?: boolean };
 /** `es`: palabras que confirman el giro en el título del sitio. `sa`: apartados de Sección Amarilla. `osm`: etiquetas de OpenStreetMap. `inegi`: palabras para el DENUE. */
 export const GIROS: Record<string, Giro> = {
   Reclutamiento: { es: /reclut|vacante|empleo|personal|talento|recursos humanos|\brh\b|outsourcing|staffing|human/, sa: ["agencias-de-empleos", "recursos-humanos"], osm: ['"office"="employment_agency"'], inegi: ["reclutamiento", "colocacion de personal"], cosas: "sus vacantes", cliente: "el candidato" },
@@ -25,9 +26,26 @@ export const GIROS: Record<string, Giro> = {
   Uniformes: { es: /uniform|bordad|industrial|playera|bandera|corbata|seguridad/, sa: ["uniformes-industriales", "uniformes", "uniformes-escolares", "bordados"], osm: ['"craft"~"^(embroiderer|tailor)$"'], inegi: ["uniformes"], cosas: "sus uniformes", cliente: "la empresa que compra" },
   Eventos: { es: /evento|banquet|salon|terraza|boda|fiesta|taqui|mobiliario|renta|alquil|catering|quinta/, sa: ["banquetes", "eventos-sociales", "salones-para-fiestas", "salones-para-eventos", "renta-de-mobiliario", "alquiler-de-sillas-y-mesas"], osm: ['"amenity"="events_venue"', '"craft"="caterer"', '"shop"="party"'], inegi: ["salon de eventos", "banquetes"], cosas: "su salón o su montaje", cliente: "quien organiza el evento", visual: true },
   "Acabados y materiales": { es: /piso|cancel|persian|cortina|marmol|vidrio|alumin|herrer|ilumina|puerta|ventana|cantera|recubri|material|barro|acabado|alfombra|muro|block|granito|lampar|azulej|pvc/, sa: ["pisos", "canceles", "persianas", "marmol", "vidrios", "aluminio", "herrerias", "iluminacion", "materiales-para-construccion"], osm: ['"shop"~"^(tiles|flooring|curtain|lighting|glaziery|paint|bathroom_furnishing|building_materials)$"', '"craft"~"^(glaziery|window_construction|metal_construction|stonemason)$"'], inegi: ["pisos y recubrimientos", "canceleria"], cosas: "sus acabados", cliente: "el cliente", visual: true },
-  Tiendas: { es: /tienda|regalo|ferreter|flor|papel|veterin|mascota|juguet|vino|electr|moto|optic|lente|refaccion|herramient/, sa: ["regalos", "ferreterias", "florerias", "papelerias", "veterinarias"], osm: ['"shop"~"^(gift|hardware|florist|stationery|pet|electronics|bicycle|toys|houseware|optician|alcohol)$"'], inegi: ["ferreteria", "floreria", "regalos"], cosas: "sus productos", cliente: "el cliente" },
+  Tiendas: { es: /tienda|regalo|ferreter|flor|papel|veterin|mascota|juguet|vino|electr|moto|optic|lente|refaccion|herramient/, sa: ["regalos", "ferreterias", "florerias", "papelerias"], osm: ['"shop"~"^(gift|hardware|florist|stationery|electronics|bicycle|toys|houseware|optician|alcohol)$"'], inegi: ["ferreteria", "floreria", "regalos"], cosas: "sus productos", cliente: "el cliente" },
   "Autos y refacciones": { es: /auto|refaccion|vehic|carro|renta de|car rental|llanta|amortigua|motor|camion|cars?\b/, sa: ["refaccionarias", "autos-usados", "renta-de-autos"], osm: ['"shop"~"^(car|car_parts|motorcycle|tyres)$"', '"amenity"="car_rental"'], inegi: ["refaccionaria", "venta de autos"], cosas: "sus autos o refacciones", cliente: "el cliente" },
-  "Salud y belleza": { es: /dent|clinic|spa\b|optic|lente|dermat|belleza|estetic|salud|terapia|medic|facial|piel|vision|podolog/, sa: ["dentistas", "clinicas-de-belleza", "spas", "opticas", "medicos-dermatologos"], osm: ['"amenity"~"^(dentist|clinic|doctors)$"', '"shop"~"^(beauty|hairdresser|massage)$"'], inegi: ["dentista", "clinica de belleza"], cosas: "sus tratamientos", cliente: "el paciente" },
+  "Salud y belleza": { es: /dent|clinic|spa\b|optic|lente|dermat|belleza|estetic|salud|terapia|medic|facial|piel|vision|podolog/, sa: ["dentistas", "clinicas-de-belleza", "spas", "opticas", "medicos-dermatologos"], osm: ['"amenity"~"^(dentist|clinic|doctors)$"', '"shop"~"^(beauty|hairdresser|massage)$"'], inegi: ["dentista", "clinica de belleza"], cosas: "sus tratamientos", cliente: "el paciente", citas: true },
+  "Restaurantes y cafés": { es: /restaur|cafe|pizz|taco|taquer|marisc|cocina|comida|burger|hambur|sushi|cenadur|birria|carnes|asador|bistro|\bbar\b|menu|grill/, sa: ["restaurantes", "cafeterias", "mariscos", "comida-para-llevar", "taquerias"], osm: ['"amenity"~"^(restaurant|cafe|fast_food|bar)$"'], inegi: ["restaurante", "cafeteria"], cosas: "sus platillos", cliente: "el comensal" },
+  "Pastelerías y alimentos": { es: /pastel|panader|\bpan\b|reposter|dulce|chocolat|helad|carnicer|\bcarnes?\b|abarrot|alimento|gourmet|queso|botana|tequila|vinos?\b|licor|\bmiel\b/, sa: ["pastelerias", "panaderias", "dulcerias", "dulces", "carnicerias", "vinos-y-licores"], osm: ['"shop"~"^(bakery|pastry|confectionery|chocolate|butcher|deli|ice_cream|wine|beverages)$"'], inegi: ["pasteleria", "dulceria"], cosas: "sus productos", cliente: "el cliente" },
+  "Escuelas y cursos": { es: /escuel|colegio|academi|curso|clases|guarder|kinder|preescolar|primaria|instituto|idioma|ingles|universi|educa|manejo|natacion|estancia infantil|montessori/, sa: ["escuelas", "colegios", "jardines-de-ninos", "guarderias", "escuelas-de-idiomas", "escuelas-de-computacion", "escuelas-de-manejo", "escuelas-de-natacion"], osm: ['"amenity"~"^(kindergarten|language_school|driving_school|music_school|college|prep_school|childcare)$"', '"amenity"="school"'], inegi: ["escuela", "academia"], cosas: "sus cursos y horarios", cliente: "quien busca inscribirse" },
+  "Gimnasios y deporte": { es: /gimnas|\bgym\b|fitness|crossfit|yoga|pilates|deport|padel|cancha|entrena|box\b|danza|baile|natacion/, sa: ["gimnasios", "canchas-deportivas", "academias-de-baile", "articulos-deportivos"], osm: ['"leisure"~"^(fitness_centre|sports_centre|dance)$"', '"shop"="sports"'], inegi: ["gimnasio", "articulos deportivos"], cosas: "sus clases y planes", cliente: "quien quiere inscribirse", citas: true },
+  "Despachos y asesoría": { es: /contador|contab|contable|fiscal|abogad|jurid|legal|\bley|notar|aduan|consultor|asesor|despacho|auditor|patente|tramite/, sa: ["contadores", "abogados", "despachos-juridicos", "agentes-aduanales", "consultorias"], osm: ['"office"~"^(lawyer|accountant|tax_advisor|notary|consulting|financial_advisor)$"'], inegi: ["despacho contable", "bufete juridico"], cosas: "sus servicios", cliente: "quien necesita asesoría", citas: true },
+  "Seguros y finanzas": { es: /(agente|asesor|agencia|venta|promotor|correduria)[a-z ]{0,14} seguros|seguros (de|para|medic|y fianzas)|\bseguros$|asegurad|poliza|fianza|gastos medicos|credito|financier|prestamo|hipotec/, sa: ["seguros", "agentes-de-seguros"], osm: ['"office"~"^(insurance|financial)$"'], inegi: ["agente de seguros", "fianzas"], cosas: "sus seguros o planes", cliente: "quien quiere cotizar" },
+  "Viajes y hoteles": { es: /hotel|hosta|viaje|tour|turis|excursion|agencia|reserva|suites|hosped|vuelo|crucero/, sa: ["agencias-de-viajes", "hoteles", "transporte-turistico", "autobuses-turismo"], osm: ['"tourism"~"^(hotel|hostel|guest_house|motel|apartment)$"', '"shop"="travel_agency"'], inegi: ["agencia de viajes", "hotel"], cosas: "sus paquetes o habitaciones", cliente: "el viajero" },
+  "Veterinarias y mascotas": { es: /veterin|mascota|\bpets?\b|perr|canin|felin|animal|estetica can|acuario/, sa: ["veterinarias", "clinicas-veterinarias", "tiendas-de-mascotas"], osm: ['"amenity"="veterinary"', '"shop"~"^(pet|pet_grooming)$"'], inegi: ["veterinaria", "mascotas"], cosas: "sus servicios y productos", cliente: "el dueño de la mascota", citas: true },
+  "Imprenta y publicidad": { es: /impren|impres|publicid|lona|rotul|anuncio|promocional|serigraf|etiquet|grafic|vinil|sublim|letrero|señal|senal/, sa: ["imprentas", "anuncios-luminosos", "publicidad", "articulos-promocionales", "lonas", "rotulos"], osm: ['"shop"~"^(copyshop|printing|signs)$"', '"craft"~"^(printer|signmaker|print_shop)$"', '"office"="advertising_agency"'], inegi: ["imprenta", "anuncios publicitarios"], cosas: "sus impresos", cliente: "el cliente" },
+  "Servicios para casa y oficina": { es: /limpieza|fumiga|plaga|plomer|imperme|jardin|tapicer|aire acondicionado|climat|lavander|tintorer|electricist|manten|repara|alberca|cerrajer|mudanza/, sa: ["limpieza", "fumigaciones", "impermeabilizantes", "aire-acondicionado", "jardineria", "tapicerias", "tintorerias", "albercas"], osm: ['"shop"~"^(laundry|dry_cleaning|locksmith|swimming_pool)$"', '"craft"~"^(plumber|electrician|hvac|gardener|upholsterer|cleaning|pest_control|roofer|painter)$"'], inegi: ["fumigacion", "servicios de limpieza"], cosas: "sus servicios", cliente: "el cliente" },
+  "Mudanzas y transporte": { es: /mudanza|flete|transport|logistic|paqueter|carga|grua|envio|almacen|bodega/, sa: ["mudanzas", "fletes", "transportes", "gruas", "paqueteria"], osm: ['"office"~"^(moving_company|logistics|courier)$"', '"shop"="storage_rental"'], inegi: ["mudanzas", "autotransporte de carga"], cosas: "sus fletes o mudanzas", cliente: "quien necesita mover algo" },
+  "Talleres mecánicos": { es: /taller|mecanic|automotriz|hojalater|afinacion|frenos|llanta|suspension|transmision|detallado|car wash|autolavado|servicio automotriz|rines/, sa: ["talleres-mecanicos", "hojalateria-y-pintura"], osm: ['"shop"~"^(car_repair|motorcycle_repair)$"', '"amenity"="car_wash"'], inegi: ["taller mecanico", "hojalateria"], cosas: "sus servicios", cliente: "el dueño del auto", citas: true },
+  "Industria y mayoreo": { es: /industri|maquin|empaque|carton|plasticos?\b|quimic|montacarga|fabric|manufactur|torno|\bcnc\b|acero|proveedor|mayoreo|distribuid|herramienta|valvula|tornill/, sa: ["maquinaria", "empaques", "cajas-de-carton", "plasticos", "productos-quimicos", "montacargas", "torno"], osm: ['"shop"~"^(trade|wholesale|chemist_wholesale|industrial)$"', '"craft"~"^(metal_construction|electronics_repair|plastics)$"'], inegi: ["maquinaria", "empaques de carton"], cosas: "sus productos", cliente: "el comprador" },
+  "Energía solar y equipos": { es: /solar|fotovolt|panel|elevador|energia|bomba|calentador|purifica|filtro|\bagua\b/, sa: ["energia-solar", "paneles-solares", "elevadores", "computadoras"], osm: ['"shop"~"^(energy|computer|water_filter)$"', '"office"="energy_supplier"'], inegi: ["paneles solares", "elevadores"], cosas: "sus equipos", cliente: "quien quiere cotizar" },
+  "Fotografía y video": { es: /fotogra|\bfoto|video|\bstudio|estudio|produccion|audiovisual/, sa: ["fotografos", "fotografia"], osm: ['"shop"~"^(photo|photo_studio)$"', '"craft"="photographer"'], inegi: ["fotografia"], cosas: "sus paquetes de foto", cliente: "el cliente", citas: true },
+  "Terapias y consultorios": { es: /psicolog|terapi|nutri|fisio|rehabilit|laborator|analisis|consultorio|quiropr|adulto mayor|asilo|geriatr|medic|clinic|salud|hospital/, sa: ["psicologos", "nutriologos", "fisioterapia", "laboratorios-de-analisis-clinicos", "asilos", "hospitales"], osm: ['"healthcare"~"^(psychotherapist|physiotherapist|laboratory|nutrition_counselling|podiatrist|alternative|rehabilitation|speech_therapist)$"', '"amenity"="nursing_home"'], inegi: ["psicologia", "fisioterapia"], cosas: "sus consultas", cliente: "el paciente", citas: true },
+  "Telas, libros y música": { es: /\btelas?\b|merceri|\bhilo|estambre|libro|librer|instrumento|musica|guitarra|biciclet|\bbici|cicl/, sa: ["telas", "mercerias", "libros", "instrumentos-musicales", "bicicletas"], osm: ['"shop"~"^(fabric|sewing|wool|books|musical_instrument|bicycle|art|craft)$"'], inegi: ["telas", "libreria"], cosas: "sus productos", cliente: "el cliente" },
 };
 
 export const T = {
@@ -116,9 +134,95 @@ export function leeCsv(t: string) {
     if (!/^52\d{10}$/.test(num) || !/^https?:\/\//.test(sitio) || !v("Negocio") || !v("Primer mensaje") || !Object.hasOwn(GIROS, v("Giro")) || !(Object.values(T) as string[]).includes(tipo)) { malos++; continue; }
     datos.push({
       clave: claveSimple(sitio), negocio: v("Negocio"), giro: v("Giro"), zona: v("Zona"), prioridad: v("Prioridad") === "A" ? "A" : "B", num, contacto: v("Contacto") || null, sitio, tipo,
-      dolor: v("Dolor principal") || tipo, servicio: v("Servicio") || "Por definir", mensaje: v("Primer mensaje"), alcance: v("Páginas") || null, fuente: "Lista importada",
+      dolor: v("Dolor principal") || tipo, servicio: v("Servicio") || "Por definir", mensaje: v("Primer mensaje"), alcance: v("Páginas") || null, fuente: v("Fuente") || "Lista importada",
       diagnostico: ["1 ", "2 ", "3 ", "4 "].map((n) => { const [a, ...b] = v(n).split(": "); return [a, b.join(": ")]; }),
     });
   }
   return { datos, malos };
+}
+
+/* ---------- Seguimiento ---------- */
+
+export const hoy = () => new Date().toLocaleDateString("en-CA");
+/** Suma días hábiles: se salta fines de semana, Navidad, Año Nuevo, 1 de mayo y 16 de septiembre. */
+export function habiles(desde: string, n: number) {
+  const d = new Date(`${desde}T12:00:00`);
+  while (n > 0) {
+    d.setDate(d.getDate() + 1);
+    if (d.getDay() % 6 && !["01-01", "05-01", "09-16", "12-25"].includes(d.toLocaleDateString("en-CA").slice(5))) n--;
+  }
+  return d.toLocaleDateString("en-CA");
+}
+/** Qué toca después de cada etapa y en cuántos días hábiles. */
+export const PASO: Record<string, { que: string; dias: number }> = {
+  Enviado: { que: "Mandar un recordatorio", dias: 3 },
+  Seguimiento: { que: "Cerrar si no contestó", dias: 5 },
+  Respondió: { que: "Contestarle y mandar una muestra", dias: 1 },
+  Cotización: { que: "Preguntar qué decidió", dias: 3 },
+};
+export const fechaEnvio = (r: Prospecto) => r.enviado_on || (r.estado === "Pendiente" ? null : r.estado_on);
+export const proximo = (r: Prospecto) => (PASO[r.estado] ? r.proximo_on || habiles(r.estado_on || hoy(), PASO[r.estado].dias) : null);
+/** Todo lo que cambia al pasar a otra etapa. */
+export function pasaA(r: Prospecto, estado: string): Partial<Prospecto> {
+  const h = hoy();
+  if (estado === "Pendiente") return { estado, estado_on: null, enviado_on: null, proximo_on: null, historial: [] };
+  return { estado, estado_on: h, enviado_on: fechaEnvio(r) || (estado === "No contactar" ? null : h), proximo_on: PASO[estado] ? habiles(h, PASO[estado].dias) : null, historial: [...(r.historial || []), { on: h, que: estado }] };
+}
+const CONTESTO = ["Respondió", "Cotización", "Cliente"];
+export const contesto = (r: Prospecto) => CONTESTO.includes(r.estado) || (r.historial || []).some((x) => CONTESTO.includes(x.que));
+
+export const RECORDATORIO = "Hola, retomo mi mensaje por si se perdió. Si no es prioridad ahorita, sin problema, no le insisto. ¿Lo ve usted o alguien más de su equipo?";
+export function respuestas(r: Prospecto): [string, string][] {
+  const g = GIROS[r.giro];
+  const interes =
+    r.giro === "Reclutamiento" ? "Este sistema lo hice para una empresa de talento humano: https://primetechsolutionsmx.org/portafolio/thu-crm ¿Qué paso les quita más tiempo: filtrar, agendar o dar seguimiento?"
+    : r.giro === "Construcción" || r.giro === "Inmobiliaria" ? "Este recorrido lo hice para una constructora de Guadalajara: https://constructora444.com/tour-torres-tadeo/recorrido.html?d=depa1 Si me pasa planos o fotos de una propiedad, le digo qué se puede hacer y cuánto costaría."
+    : g?.citas || r.tipo === T.citas || r.tipo === T.horario ? "¿Me comparte las cinco preguntas que más le hacen? Con eso le enseño cómo respondería el asistente."
+    : "Le preparo una muestra con tres de sus productos o servicios para que la vea en su celular. ¿Me manda fotos y los datos que siempre le preguntan?";
+  return [
+    ["Le interesa", interes],
+    ["Pregunta el precio", "Depende de lo que necesite, por eso primero le mando el alcance y el precio cerrado por escrito. Trabajo por mi cuenta, así que no paga costos de agencia. ¿Qué le urge resolver primero?"],
+    ["Pregunta de dónde salió su número", r.sitio ? "De su propia página web, en el botón de WhatsApp. Si prefiere que no le escriba, lo quito de mi lista ahora mismo." : "De su ficha pública en Sección Amarilla. Si prefiere que no le escriba, lo quito de mi lista ahora mismo."],
+  ];
+}
+
+/* ---------- Probabilidad de que contesten ---------- */
+
+export const NIVELES = ["Alta", "Media", "Baja"] as const;
+export type Puntos = { n: number; nivel: (typeof NIVELES)[number]; porque: string[] };
+
+/** Qué tan fácil es ver el problema en su propio sitio: entre más evidente, más fácil que contesten. */
+const EVIDENTE: Record<string, number> = { [T.pdf]: 12, [T.viejo]: 12, [T.precios]: 9, [T.interesados]: 9, [T.cotiza]: 8, [T.citas]: 7, [T.existencias]: 7, [T.horario]: 5, [T.vista]: 4, [T.dudas]: 3, [T.sinsitio]: 2 };
+/** Negocios donde el WhatsApp casi siempre lo ve recepción, un conmutador o un área de compras. */
+const CON_FILTRO = ["Industria y mayoreo", "Escuelas y cursos", "Viajes y hoteles", "Seguros y finanzas", "Energía solar y equipos"];
+const DIRECTO = ["Joyería", "Muebles y cocinas", "Ropa y accesorios", "Eventos", "Fotografía y video", "Pastelerías y alimentos", "Imprenta y publicidad", "Acabados y materiales"];
+
+/** Estimación por señales públicas, corregida con lo que de verdad ha contestado cada giro. No es una garantía. */
+export function calificador(todos: Prospecto[]) {
+  const listo = habiles(hoy(), 0);
+  const medidos = todos.filter((r) => fechaEnvio(r) && (contesto(r) || habiles(fechaEnvio(r)!, 3) <= listo));
+  const base = medidos.filter(contesto).length / (medidos.length || 1);
+  const real = new Map<string, number>();
+  if (medidos.length >= 10) for (const g of new Set(medidos.map((r) => r.giro))) {
+    const l = medidos.filter((r) => r.giro === g);
+    if (l.length >= 3) real.set(g, Math.max(-15, Math.min(15, Math.round(((l.filter(contesto).length + 5 * base) / (l.length + 5) - base) * 60))));
+  }
+  return (r: Prospecto): Puntos => {
+    const s: [number, string][] = [];
+    const d = r.diagnostico.map((x) => x.join(" "));
+    if (r.contacto && r.contacto !== "WhatsApp del negocio") s.push([18, "Contacto directo con quien decide"]);
+    if (r.fuente === "Lista importada") s.push([12, "Mensaje hecho a su medida"]);
+    s.push([EVIDENTE[r.tipo] || 0, EVIDENTE[r.tipo] >= 8 ? "El problema se ve en su propio sitio" : ""]);
+    if (r.zona === "Zapopan") s.push([5, "Está en Zapopan, cerca de ti"]);
+    if (r.prioridad === "A") s.push([8, "Lo que haces le queda bien"]);
+    if (DIRECTO.includes(r.giro)) s.push([7, "En su giro venden por WhatsApp"]);
+    if (CON_FILTRO.includes(r.giro)) s.push([-8, "Suele contestar recepción"]);
+    if (/^Chat|: Chat|Chat en el sitio/.test(d[0] || "")) s.push([-8, "Primero contesta un chat automático"]);
+    if (/tienda o carrito/.test(d[1] || "")) s.push([-4, ""]);
+    if (/\b(grupo|corporativo|m[eé]xico|consulting|solutions|desarrollos|universidad|instituto|hospital|hotel)\b/i.test(r.negocio)) s.push([-7, "Parece empresa con más filtros"]);
+    const a = real.get(r.giro);
+    if (a) s.push([a, a > 0 ? "Este giro te ha contestado más" : "Este giro te ha contestado menos"]);
+    const n = 40 + s.reduce((t, x) => t + x[0], 0);
+    return { n, nivel: n >= 75 ? "Alta" : n >= 60 ? "Media" : "Baja", porque: s.filter((x) => x[1]).sort((x, y) => Math.abs(y[0]) - Math.abs(x[0])).map((x) => x[1]).slice(0, 4) };
+  };
 }

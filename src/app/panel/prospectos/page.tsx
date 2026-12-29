@@ -1,15 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Copy, ExternalLink, MessageCircle, Pencil, Search, SlidersHorizontal, Sparkles } from "lucide-react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Check, Copy, ExternalLink, MessageCircle, Pencil, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 import { Empty, FormModal, LoadError, PageHead, remove, save, type Field } from "@/components/panel/ui";
-import { ESTADOS, GIROS, META_DIA, T, ZONAS, claveSimple, leeCsv, llano, telefono, type Candidato, type Prospecto } from "@/lib/prospectos";
+import { GIROS, META_DIA, NIVELES, T, ZONAS, calificador, claveSimple, fechaEnvio, hoy, leeCsv, llano, pasaA, telefono, type Candidato, type Prospecto, type Puntos } from "@/lib/prospectos";
 import { supabaseBrowser } from "@/lib/supabase";
+import { Seguimiento, tocaHoy, type Cambia } from "./seguimiento";
 import "./prospectos.css";
 
 const PILARES = ["Automatización y atención", "Web y conversión", "Visualización 3D / 360°", "Inventario y gestión"];
 const POR_VEZ = 30;
-const hoy = () => new Date().toLocaleDateString("en-CA");
+const TODOS = "Todos los giros";
 
 async function pide(cuerpo: Record<string, unknown>) {
   const { data } = await supabaseBrowser().auth.getSession();
@@ -28,11 +29,12 @@ export default function ProspectosPage() {
   const [sinGiro, setSinGiro] = useState<Set<string>>(new Set());
   const [sinTipo, setSinTipo] = useState<Set<string>>(new Set());
   const [zona, setZona] = useState("");
-  const [prioridad, setPrioridad] = useState("");
-  const [estado, setEstado] = useState("");
+  const [nivel, setNivel] = useState("");
+  const [vista, setVista] = useState<"nuevos" | "seguimiento">("nuevos");
   const [tope, setTope] = useState(POR_VEZ);
   const [edita, setEdita] = useState<Prospecto | null>(null);
   const [aviso, setAviso] = useState("");
+  const [recien, setRecien] = useState<Prospecto | null>(null);
 
   const carga = useCallback(async () => {
     const todo: Prospecto[] = [];
@@ -49,23 +51,28 @@ export default function ProspectosPage() {
     carga();
   }, [carga]);
 
+  const pendientes = useMemo(() => (datos || []).filter((r) => r.estado === "Pendiente"), [datos]);
+  const puntos = useMemo(() => {
+    const f = calificador(datos || []);
+    return new Map((datos || []).map((r) => [r.id, f(r)]));
+  }, [datos]);
   const pasa = useCallback(
     (r: Prospecto, sin?: "giro" | "tipo") =>
-      (sin === "giro" || !sinGiro.has(r.giro)) && (sin === "tipo" || !sinTipo.has(r.tipo)) && (!zona || r.zona === zona) && (!prioridad || r.prioridad === prioridad) && (!estado || r.estado === estado) &&
+      (sin === "giro" || !sinGiro.has(r.giro)) && (sin === "tipo" || !sinTipo.has(r.tipo)) && (!zona || r.zona === zona) && (!nivel || puntos.get(r.id)?.nivel === nivel) &&
       llano(`${r.negocio} ${r.dolor} ${r.tipo} ${r.servicio} ${r.giro} ${r.notas || ""}`).includes(llano(q.trim())),
-    [sinGiro, sinTipo, zona, prioridad, estado, q]
+    [sinGiro, sinTipo, zona, nivel, puntos, q]
   );
-  const lista = useMemo(() => (datos || []).filter((r) => pasa(r)), [datos, pasa]);
-  useEffect(() => setTope(POR_VEZ), [pasa]);
+  const lista = useMemo(() => pendientes.filter((r) => pasa(r)).sort((a, b) => puntos.get(b.id)!.n - puntos.get(a.id)!.n), [pendientes, pasa, puntos]);
+  useEffect(() => setTope(POR_VEZ), [sinGiro, sinTipo, zona, nivel, q]);
 
-  const enviadosHoy = (datos || []).filter((r) => r.estado === "Enviado" && r.estado_on === hoy()).length;
-  const contactados = (datos || []).filter((r) => !["Pendiente", "No contactar"].includes(r.estado)).length;
-  const filtrado = Boolean(q || zona || prioridad || estado || sinGiro.size || sinTipo.size);
+  const enviadosHoy = (datos || []).filter((r) => fechaEnvio(r) === hoy()).length;
+  const porAtender = (datos || []).filter(tocaHoy).length;
+  const filtrado = Boolean(q || zona || nivel || sinGiro.size || sinTipo.size);
   const limpia = () => {
-    setQ(""); setZona(""); setPrioridad(""); setEstado(""); setSinGiro(new Set()); setSinTipo(new Set());
+    setQ(""); setZona(""); setNivel(""); setSinGiro(new Set()); setSinTipo(new Set());
   };
 
-  const cambia = async (r: Prospecto, v: Partial<Prospecto>) => {
+  const cambia: Cambia = async (r, v) => {
     const pon = (x: Partial<Prospecto>) => setDatos((d) => d && d.map((y) => (y.id === r.id ? { ...y, ...x } : y)));
     pon(v);
     const e = await save("prospectos", v, r.id);
@@ -74,6 +81,10 @@ export default function ProspectosPage() {
       setAviso(`No se guardó el cambio de ${r.negocio}. Intenta de nuevo.`);
     } else setAviso("");
     return e;
+  };
+
+  const enviado = async (r: Prospecto) => {
+    if (!(await cambia(r, pasaA(r, "Enviado")))) setRecien(r);
   };
 
   return (
@@ -88,33 +99,48 @@ export default function ProspectosPage() {
           </div>
         }
       />
-      <Generador yaHay={datos} recarga={carga} alGuardar={(p) => setDatos((d) => [p, ...(d || [])])} alVer={() => { limpia(); setEstado("Pendiente"); }} />
+      <div className="pr-modo pr-vistas" role="group" aria-label="Qué ver">
+        <button type="button" aria-pressed={vista === "nuevos"} onClick={() => setVista("nuevos")}>Por escribir <b>{pendientes.length}</b></button>
+        <button type="button" aria-pressed={vista === "seguimiento"} onClick={() => setVista("seguimiento")}>Seguimiento <b>{(datos?.length || 0) - pendientes.length}</b>{porAtender > 0 && <em>{porAtender} para hoy</em>}</button>
+      </div>
+      {aviso && <p className="pa-error" role="alert">{aviso}</p>}
+      {/* Se oculta en lugar de quitarse para que una búsqueda en marcha no se corte. */}
+      <div hidden={vista !== "nuevos"}><Generador yaHay={datos} recarga={carga} alGuardar={(p) => setDatos((d) => [p, ...(d || [])])} alVer={limpia} /></div>
 
       {error && <LoadError msg={error} onRetry={carga} />}
       {!datos && !error && <p className="pa-muted">Cargando prospectos…</p>}
-      {datos && (
+      {datos && vista === "seguimiento" && <Seguimiento datos={datos} cambia={cambia} edita={setEdita} />}
+      {datos && vista === "nuevos" && (
         <div className="pr-cuerpo">
           <Filtros>
             <label className="pa-search">
               <Search size={17} aria-hidden="true" />
               <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar negocio o dolor" aria-label="Buscar negocio o dolor" />
             </label>
-            <Casillas titulo="Giro" todos={Object.keys(GIROS)} fuera={sinGiro} pon={setSinGiro} filas={datos.filter((r) => pasa(r, "giro")).map((r) => r.giro)} usados={datos.map((r) => r.giro)} />
-            <Casillas titulo="Dolor" todos={Object.values(T)} fuera={sinTipo} pon={setSinTipo} filas={datos.filter((r) => pasa(r, "tipo")).map((r) => r.tipo)} usados={datos.map((r) => r.tipo)} />
+            <Casillas titulo="Giro" todos={Object.keys(GIROS)} fuera={sinGiro} pon={setSinGiro} filas={pendientes.filter((r) => pasa(r, "giro")).map((r) => r.giro)} usados={pendientes.map((r) => r.giro)} />
+            <Casillas titulo="Dolor" todos={Object.values(T)} fuera={sinTipo} pon={setSinTipo} filas={pendientes.filter((r) => pasa(r, "tipo")).map((r) => r.tipo)} usados={pendientes.map((r) => r.tipo)} />
             <div className="pr-sel">
               <label>Zona<select value={zona} onChange={(e) => setZona(e.target.value)}><option value="">Todas</option>{ZONAS.map((z) => <option key={z}>{z}</option>)}</select></label>
-              <label>Prioridad<select value={prioridad} onChange={(e) => setPrioridad(e.target.value)}><option value="">A y B</option><option value="A">Solo A</option><option value="B">Solo B</option></select></label>
-              <label>Estado<select value={estado} onChange={(e) => setEstado(e.target.value)}><option value="">Todos</option>{ESTADOS.map((s) => <option key={s}>{s}</option>)}</select></label>
+              <label>Probabilidad de respuesta<select value={nivel} onChange={(e) => setNivel(e.target.value)}><option value="">Todas</option>{NIVELES.map((n) => <option key={n}>{n}</option>)}</select></label>
             </div>
           </Filtros>
           <div>
             <div className="pr-res">
-              <p aria-live="polite"><strong>{lista.length} {lista.length === 1 ? "negocio" : "negocios"}</strong> {contactados} de {datos.length} ya contactados</p>
+              <p aria-live="polite"><strong>{lista.length} {lista.length === 1 ? "negocio" : "negocios"}</strong> por escribir, primero los más probables</p>
               {filtrado && <button type="button" className="pa-btn ghost small" onClick={limpia}>Quitar filtros</button>}
             </div>
-            {aviso && <p className="pa-error" role="alert">{aviso}</p>}
-            {lista.length === 0 && <div className="pa-card"><Empty>{datos.length ? "Ningún negocio coincide. Marca al menos un giro y un dolor, o quita los filtros." : "Todavía no hay prospectos. Genera los primeros aquí arriba."}</Empty></div>}
-            {lista.slice(0, tope).map((r) => <Ficha key={r.id} r={r} cambia={cambia} edita={() => setEdita(r)} />)}
+            {recien && <p className="pr-recien" role="status"><Check size={18} aria-hidden="true" /> <span><strong>{recien.negocio}</strong> pasó a Seguimiento.</span> <button type="button" className="pa-btn ghost small" onClick={async () => { if (!(await cambia(recien, pasaA(recien, "Pendiente")))) setRecien(null); }}>Deshacer</button></p>}
+            {lista.length === 0 && <div className="pa-card"><Empty>{pendientes.length ? "Ningún negocio coincide. Marca al menos un giro y un dolor, o quita los filtros." : datos.length ? "Ya les escribiste a todos. Genera más aquí arriba." : "Todavía no hay prospectos. Genera los primeros aquí arriba."}</Empty></div>}
+            {lista.slice(0, tope).map((r, i) => {
+              const p = puntos.get(r.id)!;
+              const nuevo = !i || puntos.get(lista[i - 1].id)!.nivel !== p.nivel;
+              return (
+                <Fragment key={r.id}>
+                  {nuevo && <h2 className="pr-nivel" data-n={p.nivel}>{TITULO[p.nivel]} <small>{lista.filter((x) => puntos.get(x.id)!.nivel === p.nivel).length}</small></h2>}
+                  <Ficha r={r} p={p} enviado={() => enviado(r)} edita={() => setEdita(r)} />
+                </Fragment>
+              );
+            })}
             {lista.length > tope && <button type="button" className="pa-btn ghost" onClick={() => setTope(tope + POR_VEZ)}>Ver {Math.min(POR_VEZ, lista.length - tope)} más</button>}
           </div>
         </div>
@@ -122,7 +148,7 @@ export default function ProspectosPage() {
       {edita && (
         <FormModal
           title={edita.negocio}
-          fields={CAMPOS}
+          fields={edita.estado === "Pendiente" ? CAMPOS : CAMPOS.filter((c) => c.name === "notas" || c.name === "negocio")}
           initial={edita}
           onClose={() => setEdita(null)}
           onSave={async (v) => (await cambia(edita, v as Partial<Prospecto>)) || undefined}
@@ -139,6 +165,8 @@ export default function ProspectosPage() {
   );
 }
 
+const TITULO = { Alta: "Principales: probabilidad alta", Media: "Buenos: probabilidad media", Baja: "Al final: probabilidad baja" };
+
 const CAMPOS: Field[] = [
   { name: "negocio", label: "Negocio", required: true },
   { name: "prioridad", label: "Prioridad", type: "select", required: true, options: [{ value: "A", label: "A" }, { value: "B", label: "B" }] },
@@ -154,7 +182,7 @@ type Renglon = { negocio: string; ok: boolean; texto: string };
 
 function Generador({ yaHay, recarga, alGuardar, alVer }: { yaHay: Prospecto[] | null; recarga: () => Promise<void>; alGuardar: (p: Prospecto) => void; alVer: () => void }) {
   const [modo, setModo] = useState<"buscar" | "enlaces" | "lista">("buscar");
-  const [giro, setGiro] = useState("Construcción");
+  const [giro, setGiro] = useState(TODOS);
   const [zona, setZona] = useState<string>("Zapopan");
   const [meta, setMeta] = useState(10);
   const [enlaces, setEnlaces] = useState("");
@@ -214,12 +242,18 @@ function Generador({ yaHay, recarga, alGuardar, alVer }: { yaHay: Prospecto[] | 
       const l = [...new Set(enlaces.split(/[\s,]+/).filter(Boolean))].slice(0, 20);
       await revisaTodos(l.map((url) => ({ clave: claveSimple(url), negocio: "", url, giro, zona, fuente: "A mano" })), Infinity);
     } else {
-      for (let vuelta = 0; vuelta < 10 && hallados < meta && !alto.current && !problema; vuelta++) {
-        setPaso(vuelta ? "Buscando más negocios…" : "Buscando negocios en los directorios…");
-        const r = await pide({ accion: "buscar", giro, zona, vuelta });
+      // Con todos los giros se da una pasada a cada uno, en orden al azar para que la lista salga variada.
+      const pasos = giro === TODOS
+        ? [0, 1].flatMap((v) => Object.keys(GIROS).sort(() => Math.random() - 0.5).map((g) => [g, v] as const))
+        : Array.from({ length: 10 }, (_, v) => [giro, v] as const);
+      for (const [g, vuelta] of pasos) {
+        if (hallados >= meta || alto.current || problema) break;
+        setPaso(giro === TODOS ? `Buscando en ${g}…` : vuelta ? "Buscando más negocios…" : "Buscando negocios en los directorios…");
+        const r = await pide({ accion: "buscar", giro: g, zona, vuelta });
         if (!r.ok) { problema = r.error || "La búsqueda no respondió."; break; }
         r.fallas.forEach((x: string) => caidas.add(x));
-        await revisaTodos(r.candidatos, meta);
+        // Con todos los giros, ninguno se lleva más de la quinta parte.
+        await revisaTodos(r.candidatos, giro === TODOS ? Math.min(meta, hallados + Math.ceil(meta / 5)) : meta);
       }
     }
     setCorre(false); setPaso("");
@@ -227,7 +261,7 @@ function Generador({ yaHay, recarga, alGuardar, alVer }: { yaHay: Prospecto[] | 
       problema,
       `${hallados === 1 ? "1 lead nuevo guardado" : `${hallados} leads nuevos guardados`} de ${revisados} ${revisados === 1 ? "negocio revisado" : "negocios revisados"}.`,
       alto.current && "Lo detuviste.",
-      !problema && !alto.current && modo === "buscar" && hallados < meta && "Ya no hay más de este giro en los directorios. Prueba otra zona u otro giro.",
+      !problema && !alto.current && modo === "buscar" && hallados < meta && "No encontré más en los directorios. Prueba otra zona u otro giro.",
       caidas.size > 0 && `No respondió a tiempo: ${[...caidas].join(", ")}.`,
     ].filter(Boolean).join(" "));
   };
@@ -238,7 +272,7 @@ function Generador({ yaHay, recarga, alGuardar, alVer }: { yaHay: Prospecto[] | 
         <h2 id="pr-gen-t">Generar leads</h2>
         <div className="pr-modo" role="group" aria-label="Forma de buscar">
           <button type="button" aria-pressed={modo === "buscar"} disabled={corre} onClick={() => setModo("buscar")}>Por giro</button>
-          <button type="button" aria-pressed={modo === "enlaces"} disabled={corre} onClick={() => setModo("enlaces")}>Con su enlace</button>
+          <button type="button" aria-pressed={modo === "enlaces"} disabled={corre} onClick={() => { setModo("enlaces"); if (giro === TODOS) setGiro("Tiendas"); }}>Con su enlace</button>
           <button type="button" aria-pressed={modo === "lista"} disabled={corre} onClick={() => setModo("lista")}>Importar lista</button>
         </div>
       </header>
@@ -246,7 +280,7 @@ function Generador({ yaHay, recarga, alGuardar, alVer }: { yaHay: Prospecto[] | 
         <label className="pr-archivo">Archivo CSV de prospectos<input type="file" accept=".csv,text/csv" disabled={corre || !yaHay} onChange={(e) => { importa(e.target.files?.[0]); e.target.value = ""; }} /></label>
       ) : (
       <form onSubmit={arranca}>
-        <label>Giro<select value={giro} disabled={corre} onChange={(e) => setGiro(e.target.value)}>{Object.keys(GIROS).map((g) => <option key={g}>{g}</option>)}</select></label>
+        <label>Giro<select value={giro} disabled={corre} onChange={(e) => setGiro(e.target.value)}>{modo === "buscar" && <option>{TODOS}</option>}{Object.keys(GIROS).sort((a, b) => a.localeCompare(b)).map((g) => <option key={g}>{g}</option>)}</select></label>
         <label>Zona<select value={zona} disabled={corre} onChange={(e) => setZona(e.target.value)}>{ZONAS.map((z) => <option key={z}>{z}</option>)}</select></label>
         {modo === "buscar" ? (
           <label>Cuántos<select value={meta} disabled={corre} onChange={(e) => setMeta(Number(e.target.value))}>{[5, 10, 20].map((n) => <option key={n} value={n}>{n} leads</option>)}</select></label>
@@ -304,7 +338,7 @@ function Casillas({ titulo, todos, fuera, pon, filas, usados }: { titulo: string
 
 /* ---------- Un prospecto ---------- */
 
-function Ficha({ r, cambia, edita }: { r: Prospecto; cambia: (r: Prospecto, v: Partial<Prospecto>) => void; edita: () => void }) {
+function Ficha({ r, p, enviado, edita }: { r: Prospecto; p: Puntos; enviado: () => void; edita: () => void }) {
   const [copiado, setCopiado] = useState("");
   const copia = async () => {
     try {
@@ -316,21 +350,22 @@ function Ficha({ r, cambia, edita }: { r: Prospecto; cambia: (r: Prospecto, v: P
     setTimeout(() => setCopiado(""), 2500);
   };
   return (
-    <article className={`pa-card pr-ficha ${r.estado === "Pendiente" ? "" : "ya"}`}>
+    <article className="pa-card pr-ficha">
       <div>
         <h2>{r.negocio}</h2>
-        <p className="pr-meta">{r.giro}, {r.zona}. Prioridad {r.prioridad}</p>
+        <p className="pr-meta">{r.giro}, {r.zona}</p>
         <p className="pr-tel">{telefono(r.num)}<small>{r.contacto}</small></p>
         <div className="pr-dolor"><mark>{r.tipo}</mark><strong>{r.dolor}</strong><span>Ofrecer: {r.servicio}</span></div>
+        <div className="pr-prob" data-n={p.nivel}><strong>Probabilidad {p.nivel.toLowerCase()}</strong><ul>{p.porque.map((x) => <li key={x}>{x}</li>)}</ul></div>
       </div>
       <div>
         <p className="pr-msg">{r.mensaje}</p>
         <div className="pr-botones">
           <a className="pa-btn small pr-wa" href={`https://wa.me/${r.num}?text=${encodeURIComponent(r.mensaje)}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} aria-hidden="true" /> Abrir en WhatsApp</a>
+          <button type="button" className="pa-btn small" onClick={enviado}><Check size={15} aria-hidden="true" /> Ya lo envié</button>
           <button type="button" className="pa-btn ghost small" onClick={copia}><Copy size={15} aria-hidden="true" /> {copiado || "Copiar"}</button>
           {r.sitio && <a className="pa-btn ghost small" href={r.sitio} target="_blank" rel="noopener noreferrer"><ExternalLink size={15} aria-hidden="true" /> Su sitio</a>}
           <button type="button" className="pa-btn ghost small" onClick={edita}><Pencil size={15} aria-hidden="true" /> Editar</button>
-          <select value={r.estado} aria-label={`Estado de ${r.negocio}`} onChange={(e) => cambia(r, { estado: e.target.value, estado_on: hoy() })}>{ESTADOS.map((s) => <option key={s}>{s}</option>)}</select>
         </div>
         {r.notas && <p className="pr-notas">{r.notas}</p>}
       </div>

@@ -35,3 +35,10 @@ drop policy if exists admin_all on public.prospectos_vistos;
 create policy admin_all on public.prospectos_vistos for all to authenticated using (public.is_admin()) with check (public.is_admin());
 revoke all on public.prospectos, public.prospectos_vistos from anon;
 grant select, insert, update, delete on public.prospectos, public.prospectos_vistos to authenticated;
+-- Seguimiento (29 dic 2026): cuándo se le escribió, qué toca después y el historial de etapas.
+alter table public.prospectos
+  add column if not exists enviado_on date,
+  add column if not exists proximo_on date,
+  add column if not exists historial jsonb not null default '[]';
+alter table public.prospectos drop constraint if exists prospectos_estado_check;
+alter table public.prospectos add constraint prospectos_estado_check check (estado in ('Pendiente','Enviado','Seguimiento','Respondió','Cotización','Cliente','Sin respuesta','No contactar'));
