@@ -577,9 +577,11 @@ export function PortfolioGame({ projects }: { projects: ShowcaseProject[] }) {
                 <p>{automationProjects[panel.index].description}</p>
                 <p className="exhibit-impact">{automationProjects[panel.index].result}</p>
                 <small>{automationProjects[panel.index].stack}</small>
-                <a href={automationProjects[panel.index].url} target="_blank" rel="noreferrer" className="pj-cta">
-                  Ver {automationProjects[panel.index].client} <ArrowUpRight size={17} />
-                </a>
+                {automationProjects[panel.index].url && (
+                  <a href={automationProjects[panel.index].url} target="_blank" rel="noreferrer" className="pj-cta">
+                    Ver {automationProjects[panel.index].client} <ArrowUpRight size={17} />
+                  </a>
+                )}
               </div>
             )}
             {panel.type === "arcade" && <Arcade onExit={closePanel} />}

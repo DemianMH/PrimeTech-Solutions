@@ -385,7 +385,19 @@ export const portfolioProjects = [
   },
 ];
 
-export const automationProjects = [
+type AutomationProject = {
+  client: string;
+  /** Sitio del cliente, si tiene. */
+  url?: string;
+  title: string;
+  stack: string;
+  category: string;
+  description: string;
+  result: string;
+  steps: string[];
+};
+
+export const automationProjects: AutomationProject[] = [
   {
     client: "KEX",
     url: "https://kex.com.mx/",
@@ -409,6 +421,27 @@ export const automationProjects = [
     result:
       "Respuestas más consistentes entre canales y una ruta definida para orientar al cliente antes de la intervención del equipo.",
     steps: ["Facebook / Instagram", "WhatsApp", "Router de intención", "5 chatbots", "Equipo humano"],
+  },
+  {
+    client: "Mr. Clean",
+    title: "Chatbot de WhatsApp para limpieza de tenis y gorras",
+    stack: "WhatsApp + n8n + PostgreSQL",
+    category: "Chatbot de atención",
+    description:
+      "Asistente de WhatsApp para la sucursal Tampico: responde precios, promociones, sucursales y horarios, recibe los datos para el servicio a domicilio y pasa la conversación a una persona cuando hace falta.",
+    result:
+      "El cliente recibe precios y horarios al momento, y el equipo recibe un aviso cuando alguien espera a un asesor.",
+    steps: ["WhatsApp", "Menú y preguntas", "Precios y promociones", "Domicilio o sucursal", "Aviso al equipo"],
+  },
+  {
+    client: "Asesoría y Defensa Laboral",
+    title: "Chatbot de WhatsApp para un despacho laboral",
+    stack: "WhatsApp + n8n + PostgreSQL",
+    category: "Chatbot de atención",
+    description:
+      "Primer contacto por WhatsApp para un despacho laboral: distingue si escribe un patrón o un trabajador, ubica el tipo de asunto y transcribe los audios antes de pasar el caso al abogado.",
+    result: "El abogado recibe cada consulta ya ubicada y continúa la conversación en el mismo chat.",
+    steps: ["WhatsApp", "Patrón o trabajador", "Tipo de asunto", "Abogado"],
   },
 ];
 
