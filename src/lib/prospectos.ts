@@ -55,46 +55,46 @@ export const T = {
 } as const;
 
 type Plantilla = { dolor: string; servicio: string; textos: ((c: string, q: string) => string)[] };
-/** Un dolor, un servicio y varias formas de decirlo. Solo se afirma lo que el sitio muestra. */
+/** Un dolor, un servicio y varias formas de decirlo. Primero qué hago (para que no crean que soy cliente), luego lo que muestra su sitio y al final una muestra fácil de aceptar. */
 export const PLANTILLAS: Record<string, Plantilla> = {
   [T.vista]: { dolor: "No encontré recorrido ni vista en 3D en su sitio", servicio: "Recorrido 360° o render", textos: [
-    (c, q) => `Revisé su sitio y no encontré recorrido 360° ni vista en 3D de ${c}. Así ${q} decide solo con fotos. Hago recorridos y renders que se abren desde el celular. ¿Les enseño un ejemplo?`,
-    (c, q) => `En su página ${q} ve fotos de ${c}, pero no encontré forma de recorrerlo ni verlo terminado. Eso alarga la decisión. Hago renders y recorridos 360° para resolverlo antes de la visita. ¿Ya manejan algo así?`,
+    (c, q) => `Hago renders y recorridos 360° para negocios. Revisé su sitio y no encontré recorrido ni vista en 3D de ${c}. Así ${q} decide solo con fotos. Con un enlace lo recorre desde su celular. ¿Le enseño uno que ya hice?`,
+    (c, q) => `Hago renders y recorridos 360° para negocios. En su página ${q} ve fotos de ${c}, pero no encontré forma de recorrerlo ni verlo terminado. Eso alarga la decisión. ¿Le enseño un ejemplo en su celular?`,
   ] },
   [T.pdf]: { dolor: "Parte de su información se consulta en PDF", servicio: "Catálogo en línea con filtros y pedido a WhatsApp", textos: [
-    (c, q) => `Vi que en su sitio hay que abrir archivos PDF para consultar información. En el celular ${q} tiene que descargar, ampliar y luego preguntar. Hago catálogos en línea con buscador y pedido directo a WhatsApp. ¿Cada cuánto actualizan ${c}?`,
-    (c) => `Su sitio enlaza varios PDF. Cada cambio obliga a rehacer el archivo y volver a enviarlo. Hago catálogos en línea para que ustedes mismos actualicen ${c} y el pedido llegue armado a WhatsApp. ¿Quién lo actualiza hoy?`,
+    (c, q) => `Hago catálogos en línea para negocios. En su sitio hay que abrir archivos PDF, y desde el celular ${q} tiene que descargar, ampliar y luego preguntar. En línea lo busca y lo pide por WhatsApp. ¿Le preparo una muestra con su propia información, sin costo?`,
+    (c) => `Hago catálogos en línea para negocios. Su sitio enlaza varios PDF, y cada cambio obliga a rehacer el archivo y volver a enviarlo. En línea, ustedes mismos actualizan ${c}. ¿Le preparo una muestra con parte de esa información, sin costo?`,
   ] },
   [T.cotiza]: { dolor: "La cotización se pide por mensaje o formulario", servicio: "Cotizador en línea o bot que toma los datos", textos: [
-    (c, q) => `En su sitio la cotización se pide por mensaje. Cada solicitud cuesta varias preguntas antes de poder dar un precio. Hago cotizadores donde ${q} captura todo y ustedes reciben los datos completos. ¿Cuántas cotizaciones hacen por semana?`,
-    (c, q) => `Para saber cuánto cuestan ${c}, ${q} tiene que escribirles y esperar. Hago bots de WhatsApp que piden medidas, cantidades y fotos antes de que ustedes contesten. ¿Qué dato les falta más seguido al cotizar?`,
+    () => `Hago cotizadores en línea para negocios. En su sitio la cotización se pide por mensaje, y cada una cuesta varias preguntas antes de dar un precio. Con un cotizador les llega con los datos completos. ¿Le preparo un ejemplo con lo que más le cotizan, sin costo?`,
+    (c, q) => `Hago chatbots de WhatsApp para negocios. Para saber cuánto cuestan ${c}, ${q} tiene que escribirles y esperar. Un chatbot puede pedir los datos y las fotos antes de que ustedes contesten. ¿Le enseño cómo tomaría una cotización?`,
   ] },
   [T.precios]: { dolor: "No encontré precios ni catálogo con detalle", servicio: "Catálogo administrable con precios o rangos", textos: [
-    (c, q) => `Revisé su sitio y no encontré precios ni rangos de ${c}. Entonces ${q} tiene que preguntar por mensaje o sigue buscando. Hago catálogos que ustedes mismos actualizan, con botón a WhatsApp. ¿Es lo que más les preguntan?`,
-    (c) => `En su página no encontré un catálogo con precios de ${c}. Cada consulta termina siendo una conversación desde cero. Hago catálogos con fichas y rangos, y el mensaje llega ya con el producto elegido. ¿Lo han considerado?`,
+    (c, q) => `Hago catálogos en línea para negocios. Revisé su sitio y no encontré precios ni rangos de ${c}. Entonces ${q} pregunta por mensaje o sigue buscando. ¿Le preparo una muestra con lo que más le preguntan, sin costo?`,
+    (c) => `Hago catálogos en línea para negocios. En su página no encontré ${c} con precios o rangos, así que cada consulta empieza desde cero. Con un catálogo, el mensaje llega con la opción ya elegida. ¿Le preparo una muestra, sin costo?`,
   ] },
   [T.horario]: { dolor: "Su sitio publica un horario fijo de atención", servicio: "Bot de WhatsApp fuera de horario", textos: [
-    (c, q) => `Su sitio publica un horario fijo de atención. Si ${q} escribe después de cerrar, el mensaje espera hasta el día siguiente. Hago bots de WhatsApp que contestan lo básico y dejan los datos listos. ¿Reciben muchos mensajes en la noche?`,
-    (c) => `Vi su horario de atención en el sitio. Las preguntas sobre ${c} que llegan de noche o en domingo se quedan esperando. Hago bots de WhatsApp que responden y apartan al interesado. ¿Hoy quién contesta fuera de horario?`,
+    (c, q) => `Hago chatbots de WhatsApp para negocios. Su sitio publica un horario fijo de atención. Si ${q} escribe después de cerrar, espera hasta el día siguiente o busca en otro lado. ¿Le enseño cómo contestaría un chatbot a esa hora?`,
+    (c) => `Hago chatbots de WhatsApp para negocios. Vi su horario de atención. Las preguntas sobre ${c} que llegan de noche o en domingo se quedan esperando. Un chatbot contesta lo básico y les deja los datos. ¿Le enseño cómo lo haría?`,
   ] },
   [T.dudas]: { dolor: "Venden en línea, pero las dudas llegan por chat", servicio: "Bot de WhatsApp conectado a la tienda", textos: [
-    (c, q) => `Ya venden en línea, pero las dudas siguen llegando por WhatsApp. Cada respuesta tardada puede dejar un carrito a medias. Hago bots que contestan sobre ${c}, envíos y pagos a cualquier hora. ¿Qué es lo que más les preguntan?`,
-    (c, q) => `Su tienda en línea ya cobra; lo que no encontré es una respuesta automática para dudas antes de pagar. Hago bots de WhatsApp que orientan a ${q === "el cliente" ? "quien compra" : q} y mandan el enlace correcto. ¿Cuántos chats atienden al día?`,
+    (c) => `Hago chatbots de WhatsApp para negocios. Ya venden en línea, y no encontré respuesta automática para las dudas antes de pagar. Quien espera puede dejar el carrito a medias. ¿Le enseño cómo contestaría con ${c}?`,
+    () => `Hago chatbots de WhatsApp para negocios. Su tienda en línea ya cobra; lo que no encontré es quién resuelva dudas de envío o de pago cuando están cerrados. Un chatbot puede hacerlo y mandar el enlace correcto. ¿Le enseño cómo contestaría?`,
   ] },
   [T.citas]: { dolor: "No encontré agenda en línea; la cita se pide por mensaje", servicio: "Agenda con recordatorios por WhatsApp", textos: [
-    (c, q) => `En su sitio no encontré agenda en línea; la cita se pide por mensaje. Eso ocupa a recepción y deja huecos cuando alguien no llega. Hago agendas por WhatsApp con recordatorio automático. ¿Cuántas citas se les caen por semana?`,
-    (c, q) => `Para apartar lugar, ${q} tiene que escribirles y esperar respuesta. Hago agendas que muestran los horarios libres y mandan recordatorio por WhatsApp. ¿Hoy confirman las citas uno por uno?`,
+    () => `Hago agendas y chatbots de WhatsApp para negocios. En su sitio no encontré agenda en línea; la cita se pide por mensaje. Eso ocupa a quien atiende y deja huecos cuando alguien no llega. ¿Le enseño cómo agendaría y mandaría el recordatorio?`,
+    (c, q) => `Hago agendas y chatbots de WhatsApp para negocios. Para apartar lugar, ${q} tiene que escribirles y esperar respuesta. Con una agenda ve los horarios libres y recibe su recordatorio. ¿Le enseño cómo funcionaría con sus horarios?`,
   ] },
-  [T.interesados]: { dolor: "Los candidatos llegan por mensaje, sin filtro a la vista", servicio: "Filtro de candidatos por WhatsApp y seguimiento", textos: [
-    () => `En su sitio el candidato contacta por WhatsApp y no encontré un filtro previo. Alguien tiene que preguntar lo mismo a cada persona. Hago bots que piden datos, descartan y ordenan por vacante. ¿Cuántos candidatos revisan por semana?`,
-    () => `Cuando una vacante jala, los mensajes se juntan y se pierde el seguimiento. Hago un sistema donde cada candidato entra por WhatsApp, contesta el filtro y queda ordenado por etapa. ¿Hoy lo llevan en Excel?`,
+  [T.interesados]: { dolor: "Los candidatos llegan por mensaje, sin filtro a la vista", servicio: "Chatbot para seguimiento de candidatos", textos: [
+    () => `Hago chatbots de WhatsApp para empresas. En su sitio el candidato contacta por WhatsApp y no encontré un filtro previo. Un chatbot puede hacer las primeras preguntas y dar seguimiento a cada persona. ¿Le enseño cómo contestaría a un candidato?`,
+    () => `Hago chatbots de WhatsApp para empresas. Cuando una vacante atrae a muchas personas, varias se quedan sin respuesta. Un chatbot les contesta al momento, hace las primeras preguntas y les recuerda su entrevista. ¿Le enseño cómo lo haría?`,
   ] },
   [T.viejo]: { dolor: "El sitio muestra un aviso de años anteriores", servicio: "Rediseño del sitio con portafolio", textos: [
-    (c, q) => `El aviso al pie de su sitio es de hace varios años. Aunque sigan trabajando igual, ${q} puede pensar que está abandonado. Hago sitios nuevos que muestran ${c} y llevan directo a WhatsApp. ¿Ustedes pueden actualizar el suyo?`,
+    (c, q) => `Hago páginas web para negocios. El aviso al pie de su sitio es de hace varios años. Aunque sigan trabajando igual, ${q} puede pensar que está abandonado. ¿Le enseño cómo se vería una página nueva con ${c}, sin costo?`,
   ] },
   [T.sinsitio]: { dolor: "Su ficha del directorio no enlaza un sitio web", servicio: "Sitio web con catálogo y botón a WhatsApp", textos: [
-    (c, q) => `Los encontré en Sección Amarilla y su ficha no enlaza un sitio web. Si ${q} quiere ver ${c} antes de escribir, no tiene dónde. Hago sitios sencillos con catálogo y botón a WhatsApp. ¿Ya tienen página o venden solo por redes?`,
-    (c) => `En su ficha de Sección Amarilla aparece el teléfono, pero no una página donde ver ${c}. Hago sitios con fotos, ubicación y botón a WhatsApp que ustedes mismos actualizan. ¿Tienen alguna página que no esté enlazada ahí?`,
+    (c, q) => `Hago páginas web para negocios. Los encontré en Sección Amarilla y su ficha no enlaza un sitio. Si ${q} quiere ver ${c} antes de escribir, no tiene dónde. ¿Le preparo una muestra con sus fotos, sin costo?`,
+    (c) => `Hago páginas web para negocios. En su ficha de Sección Amarilla aparece el teléfono, pero no una página donde ver ${c}. Puede llevar fotos, ubicación y botón a WhatsApp. ¿Le preparo una muestra, sin costo?`,
   ] },
 };
 
@@ -171,17 +171,25 @@ export function pasaA(r: Prospecto, estado: string): Partial<Prospecto> {
 const CONTESTO = ["Respondió", "Cotización", "Cliente"];
 export const contesto = (r: Prospecto) => CONTESTO.includes(r.estado) || (r.historial || []).some((x) => CONTESTO.includes(x.que));
 
-export const RECORDATORIO = "Hola, retomo mi mensaje por si se perdió. Si no es prioridad ahorita, sin problema, no le insisto. ¿Lo ve usted o alguien más de su equipo?";
+export const RECORDATORIO = "Hola, soy Demian, el de las páginas web y chatbots. Retomo mi mensaje por si se perdió. ¿Le mando el ejemplo para que lo vea cuando tenga un momento? Si no le interesa, dígame y no le insisto.";
+/** Qué contestar según lo que respondan. Nada de precios, plazos ni resultados que no estén confirmados. */
 export function respuestas(r: Prospecto): [string, string][] {
   const g = GIROS[r.giro];
+  const visual = r.giro === "Construcción" || r.giro === "Inmobiliaria";
   const interes =
-    r.giro === "Reclutamiento" ? "Este sistema lo hice para una empresa de talento humano: https://primetechsolutionsmx.org/portafolio/thu-crm ¿Qué paso les quita más tiempo: filtrar, agendar o dar seguimiento?"
-    : r.giro === "Construcción" || r.giro === "Inmobiliaria" ? "Este recorrido lo hice para una constructora de Guadalajara: https://constructora444.com/tour-torres-tadeo/recorrido.html?d=depa1 Si me pasa planos o fotos de una propiedad, le digo qué se puede hacer y cuánto costaría."
+    r.giro === "Reclutamiento" ? "Con gusto. ¿Qué tres preguntas le hace siempre a un candidato antes de citarlo? Con eso le enseño cómo contestaría el chatbot y cómo le daría seguimiento."
+    : visual ? "Este recorrido lo hice para una constructora de Guadalajara: https://constructora444.com/tour-torres-tadeo/recorrido.html?d=depa1 Si me pasa planos o fotos de una propiedad, le digo qué se puede hacer y cuánto costaría."
     : g?.citas || r.tipo === T.citas || r.tipo === T.horario ? "¿Me comparte las cinco preguntas que más le hacen? Con eso le enseño cómo respondería el asistente."
     : "Le preparo una muestra con tres de sus productos o servicios para que la vea en su celular. ¿Me manda fotos y los datos que siempre le preguntan?";
   return [
     ["Le interesa", interes],
+    ["Cree que eres cliente", "¡Mucho gusto! No es para comprar, le escribo porque hago páginas web y chatbots para negocios. Justo lo que me acaba de preguntar lo puede contestar el cliente solo, y a usted le llega completo por WhatsApp. ¿Le enseño un ejemplo?"],
+    ["Ya tiene quien se lo haga", "Qué bueno que ya lo tienen. No le pido cambiar nada: le preparo la muestra y la compara. ¿Qué le gustaría que hiciera y que hoy no hace el que tiene?"],
     ["Pregunta el precio", "Depende de lo que necesite, por eso primero le mando el alcance y el precio cerrado por escrito. Trabajo por mi cuenta, así que no paga costos de agencia. ¿Qué le urge resolver primero?"],
+    ["Dice que está caro", "Lo entiendo. ¿Es el monto total o pagarlo de una vez? Podemos empezar solo con la parte que más tiempo le quita y dejar lo demás para después."],
+    ["Lo va a pensar", "Claro, tómese su tiempo. Para ayudarle a decidir, ¿qué le falta saber: el costo, el tiempo o cómo funcionaría en su negocio?"],
+    ["Decide otra persona", "Perfecto. ¿Me dice a quién se lo mando? O le preparo un resumen corto para que usted se lo reenvíe."],
+    ["No le interesa", "Gracias por contestarme. Que les vaya muy bien."],
     ["Pregunta de dónde salió su número", r.sitio ? "De su propia página web, en el botón de WhatsApp. Si prefiere que no le escriba, lo quito de mi lista ahora mismo." : "De su ficha pública en Sección Amarilla. Si prefiere que no le escriba, lo quito de mi lista ahora mismo."],
   ];
 }
