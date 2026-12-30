@@ -23,11 +23,11 @@ export async function POST(req: Request) {
   const r = data as { ok: boolean; msg: string; next?: string; repetido?: boolean };
   if (r.ok && !r.repetido)
     await sendPush({
-      title: kind === "pago" ? "✅ Pago registrado" : "✅ Cobro registrado",
+      title: kind === "prospecto" ? "✅ Seguimiento registrado" : kind === "pago" ? "✅ Pago registrado" : "✅ Cobro registrado",
       message: `${r.msg}${r.next ? `\nSiguiente: ${r.next}` : ""}`,
       priority: 2,
       tags: ["white_check_mark"],
-      click: `https://primetechsolutionsmx.org/panel/${kind === "pago" ? "pagos" : "suscripciones"}`,
+      click: `https://primetechsolutionsmx.org/panel/${kind === "prospecto" ? "prospectos?vista=seguimiento" : kind === "pago" ? "pagos" : "suscripciones"}`,
     });
   return NextResponse.json(r);
 }

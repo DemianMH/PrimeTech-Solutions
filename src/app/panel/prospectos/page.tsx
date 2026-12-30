@@ -49,6 +49,8 @@ export default function ProspectosPage() {
   }, []);
   useEffect(() => {
     carga();
+    // Las alertas del celular abren directo en Seguimiento.
+    if (new URLSearchParams(window.location.search).get("vista") === "seguimiento") setVista("seguimiento");
   }, [carga]);
 
   const pendientes = useMemo(() => (datos || []).filter((r) => r.estado === "Pendiente"), [datos]);
@@ -148,7 +150,7 @@ export default function ProspectosPage() {
       {edita && (
         <FormModal
           title={edita.negocio}
-          fields={edita.estado === "Pendiente" ? CAMPOS : CAMPOS.filter((c) => c.name === "notas" || c.name === "negocio")}
+          fields={edita.estado === "Pendiente" ? CAMPOS : SEGUIR}
           initial={edita}
           onClose={() => setEdita(null)}
           onSave={async (v) => (await cambia(edita, v as Partial<Prospecto>)) || undefined}
@@ -174,6 +176,13 @@ const CAMPOS: Field[] = [
   { name: "servicio", label: "Qué ofrecer", required: true, full: true },
   { name: "mensaje", label: "Primer mensaje", type: "textarea", required: true },
   { name: "notas", label: "Notas", type: "textarea", placeholder: "Con quién hablaste, qué te dijo, cuándo volver a escribir…" },
+];
+
+const SEGUIR: Field[] = [
+  { name: "negocio", label: "Negocio", required: true },
+  { name: "contacto", label: "Con quién hablas", placeholder: "Nombre y, si le escribes por correo, su dirección" },
+  { name: "siguiente", label: "Siguiente mensaje", type: "textarea", placeholder: "Si lo dejas vacío se usa el de su etapa", hint: "Es el que te llega al celular el día que toca." },
+  { name: "notas", label: "Notas", type: "textarea", placeholder: "Qué te dijo, qué falta…" },
 ];
 
 /* ---------- Generador ---------- */

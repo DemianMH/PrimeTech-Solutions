@@ -8,7 +8,7 @@ export const META_DIA = 10;
 export type Prospecto = {
   id: string; clave: string; negocio: string; giro: string; zona: string; prioridad: "A" | "B"; num: string; contacto: string | null;
   sitio: string | null; tipo: string; dolor: string; servicio: string; mensaje: string; alcance: string | null;
-  diagnostico: [string, string][]; estado: string; estado_on: string | null; enviado_on?: string | null; proximo_on?: string | null; historial?: { on: string; que: string }[]; notas: string | null; fuente: string; created_at: string;
+  diagnostico: [string, string][]; estado: string; estado_on: string | null; enviado_on?: string | null; proximo_on?: string | null; historial?: { on: string; que: string }[]; siguiente?: string | null; notas: string | null; fuente: string; created_at: string;
 };
 export type Candidato = { clave: string; negocio: string; url: string | null; giro: string; zona: string; fuente: string; wa?: string; tel?: string; supuesto?: boolean };
 
@@ -172,6 +172,20 @@ const CONTESTO = ["Respondió", "Cotización", "Cliente"];
 export const contesto = (r: Prospecto) => CONTESTO.includes(r.estado) || (r.historial || []).some((x) => CONTESTO.includes(x.que));
 
 export const RECORDATORIO = "Hola, soy Demian, el de las páginas web y chatbots. Retomo mi mensaje por si se perdió. ¿Le mando el ejemplo para que lo vea cuando tenga un momento? Si no le interesa, dígame y no le insisto.";
+/** El mensaje que toca mandar: el escrito para ese negocio o, si no hay, el de su etapa. */
+export const mensajeSiguiente = (r: { estado: string; siguiente?: string | null }) =>
+  r.siguiente || ({
+    Enviado: RECORDATORIO,
+    Respondió: "Hola. Retomo lo que platicamos. ¿Le preparo la muestra o prefiere que lo dejemos para más adelante?",
+    Cotización: "Hola. ¿Pudo revisar la propuesta? Si algo no va con lo que necesita, dígame qué y lo ajustamos.",
+  } as Record<string, string>)[r.estado] || "";
+/** Cuando con esa persona se habla por correo y no por WhatsApp. */
+export const porCorreo = (r: { contacto?: string | null }) => r.contacto?.match(/[^\s:,<]+@[^\s,>]+/)?.[0] || "";
+/** Ya le escribió: a los enviados se les marca el recordatorio; a los demás se les pone otra fecha. */
+export function yaEscribi(r: Prospecto): Partial<Prospecto> {
+  if (r.estado === "Enviado") return { ...pasaA(r, "Seguimiento"), siguiente: null };
+  return { siguiente: null, proximo_on: habiles(hoy(), 3), historial: [...(r.historial || []), { on: hoy(), que: "Le volví a escribir" }] };
+}
 /** Qué contestar según lo que respondan. Nada de precios, plazos ni resultados que no estén confirmados. */
 export function respuestas(r: Prospecto): [string, string][] {
   const g = GIROS[r.giro];

@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BellRing, Check, ChevronDown, Copy, ExternalLink, MessageCircle, Pencil, Search } from "lucide-react";
+import { BellRing, Check, ChevronDown, Copy, ExternalLink, Mail, MessageCircle, Pencil, Search } from "lucide-react";
 import { Empty } from "@/components/panel/ui";
-import { ESTADOS, PASO, RECORDATORIO, contesto, fechaEnvio, hoy, llano, pasaA, proximo, respuestas, telefono, type Prospecto } from "@/lib/prospectos";
+import { ESTADOS, PASO, contesto, fechaEnvio, hoy, llano, mensajeSiguiente, pasaA, porCorreo, proximo, respuestas, telefono, yaEscribi, type Prospecto } from "@/lib/prospectos";
 
 export type Cambia = (r: Prospecto, v: Partial<Prospecto>) => Promise<string | null | undefined | void>;
 
@@ -77,23 +77,33 @@ function Renglon({ r, cambia, edita }: { r: Prospecto; cambia: Cambia; edita: ()
   const envio = fechaEnvio(r);
   const sigue = proximo(r);
   const wa = `https://wa.me/${r.num}`;
-  const recuerda = r.estado === "Enviado" && tocaHoy(r);
+  const manda = mensajeSiguiente(r);
+  const correo = porCorreo(r);
   return (
     <li className={abierto ? "abierto" : ""}>
       <div className="pr-fila">
-        <div className="pr-neg"><strong>{r.negocio}</strong><span>{r.giro}, {r.zona}</span><span className="pr-num">{telefono(r.num)}</span></div>
+        <div className="pr-neg"><strong>{r.negocio}</strong><span>{r.giro}, {r.zona}</span><span className="pr-num">{telefono(r.num)}</span>{r.contacto && r.contacto !== "WhatsApp del negocio" && <span>{r.contacto}</span>}</div>
         <div data-t="Qué le ofreciste"><strong>{r.servicio}</strong><span>{r.tipo}</span></div>
         <div data-t="Le escribiste">{envio ? <><strong>{dia(envio)}</strong><span>{hace(envio)}</span></> : <span>Sin envío</span>}</div>
         <div data-t="Qué sigue">{sigue ? <><strong>{PASO[r.estado].que}</strong><label className="pr-prox"><input type="date" value={sigue} aria-label={`Fecha para volver con ${r.negocio}`} onChange={(e) => e.target.value && cambia(r, { proximo_on: e.target.value })} /></label></> : <span>Nada pendiente</span>}</div>
         <div data-t="Etapa"><select value={r.estado} data-e={r.estado} aria-label={`Etapa de ${r.negocio}`} onChange={(e) => cambia(r, pasaA(r, e.target.value))}>{ESTADOS.map((s) => <option key={s} value={s}>{s === "Pendiente" ? "Regresar a pendientes" : nombre(s)}</option>)}</select></div>
       </div>
       {r.notas && <p className="pr-notas">{r.notas}</p>}
+      {manda && sigue && (
+        <div className="pr-sigue">
+          <h3>{tocaHoy(r) ? "Mándale esto hoy" : `Mándale esto el ${dia(sigue)}, si no te ha escrito`}{correo && `, por correo a ${correo}`}</h3>
+          <p>{manda}</p>
+        </div>
+      )}
       <div className="pr-botones">
-        <a className="pa-btn small pr-wa" href={recuerda ? `${wa}?text=${encodeURIComponent(RECORDATORIO)}` : wa} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} aria-hidden="true" /> {recuerda ? "Escribir recordatorio" : "Abrir chat"}</a>
-        {recuerda && <button type="button" className="pa-btn ghost small" onClick={() => cambia(r, pasaA(r, "Seguimiento"))}><Check size={15} aria-hidden="true" /> Ya lo recordé</button>}
+        {manda && correo && <a className="pa-btn small" href="https://mail.zoho.com/zm/#mail/folder/sent" target="_blank" rel="noopener noreferrer"><Mail size={16} aria-hidden="true" /> Abrir mis enviados</a>}
+        {manda && !correo && <a className="pa-btn small pr-wa" href={`${wa}?text=${encodeURIComponent(manda)}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} aria-hidden="true" /> Mandar por WhatsApp</a>}
+        {manda && <button type="button" className="pa-btn ghost small" onClick={() => copia("sigue", manda)}><Copy size={15} aria-hidden="true" /> {copiado === "sigue" ? "Copiado" : "Copiar"}</button>}
+        {manda && <button type="button" className="pa-btn ghost small" onClick={() => cambia(r, yaEscribi(r))}><Check size={15} aria-hidden="true" /> Ya se lo mandé</button>}
+        {!manda && <a className="pa-btn small pr-wa" href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} aria-hidden="true" /> Abrir chat</a>}
         {["Enviado", "Seguimiento"].includes(r.estado) && <button type="button" className="pa-btn ghost small" onClick={() => cambia(r, pasaA(r, "Respondió"))}><Check size={15} aria-hidden="true" /> Me contestó</button>}
         {r.estado === "Seguimiento" && tocaHoy(r) && <button type="button" className="pa-btn ghost small" onClick={() => cambia(r, pasaA(r, "Sin respuesta"))}>No contestó</button>}
-        <button type="button" className="pa-btn ghost small" onClick={edita}><Pencil size={15} aria-hidden="true" /> Notas</button>
+        <button type="button" className="pa-btn ghost small" onClick={edita}><Pencil size={15} aria-hidden="true" /> Editar</button>
         <button type="button" className="pr-mas" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>{abierto ? "Ocultar" : "Ver mensaje e historial"} <ChevronDown size={16} aria-hidden="true" /></button>
       </div>
       {abierto && (

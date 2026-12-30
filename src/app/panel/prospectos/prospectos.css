@@ -98,6 +98,9 @@
 .pa-app .pr-fila input, .pa-app .pr-fila select { width: 100%; max-width: 210px; min-height: 38px; padding: 0.25rem 0.55rem; }
 .pr-prox { display: block; margin-top: 0.3rem; }
 .pr-grupo .pr-notas { margin: 0.7rem 0 0; padding-left: 0.8rem; border-left: 3px solid var(--amarillo); white-space: pre-wrap; }
+.pr-sigue { margin-top: 0.8rem; padding: 0.85rem 1.1rem; border-radius: 0.8rem; background: var(--cielo); color: var(--tinta); }
+.pr-sigue h3 { margin: 0 0 0.3rem; font-size: 1.02rem; font-weight: 720; overflow-wrap: anywhere; }
+.pr-sigue p { margin: 0; line-height: 1.5; white-space: pre-wrap; }
 .pr-mas { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 36px; padding: 0 0.4rem; border: 0; background: none; color: var(--azul-2); font-weight: 620; cursor: pointer; }
 .pr-mas[aria-expanded="true"] svg { rotate: 180deg; }
 .pr-detalle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem 2rem; margin-top: 1rem; padding: 1.1rem; border-radius: 0.8rem; background: var(--fondo); }

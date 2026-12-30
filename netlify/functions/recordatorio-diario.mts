@@ -1,11 +1,14 @@
 // Alertas diarias al celular (ntfy), 8:00 a. m. hora de Guadalajara (14:00 UTC):
 // - Una alerta por cada pago y cobro que se acerca (según «avisarme días antes») o está atrasado,
 //   con botones para ir a pagar, avisar al cliente por WhatsApp y marcarlo como pagado/cobrado.
+// - Una alerta por cada prospecto que contestó y al que toca escribirle, y una sola con los recordatorios.
 // - Un resumen del día (entregas y tickets).
 import { createHmac } from "node:crypto";
+import { mensajeSiguiente, porCorreo } from "../../src/lib/prospectos";
 
 type Cobro = { id: string; cliente: string; telefono: string | null; servicio: string; monto: number; moneda: string; fecha: string };
 type Pago = { id: string; concepto: string; proveedor: string | null; monto: number; moneda: string; fecha: string; pay_url: string | null; scope: string };
+type Lead = { id: string; negocio: string; contacto: string | null; num: string; estado: string; siguiente: string | null; fecha: string };
 type Digest = {
   hoy: string;
   cobros: Cobro[];
@@ -13,6 +16,7 @@ type Digest = {
   entregas: { proyecto: string; cliente: string | null; fecha: string }[];
   tickets_abiertos: number;
   tickets_urgentes: number;
+  prospectos?: Lead[];
 };
 
 const SITE = "https://primetechsolutionsmx.org";
@@ -84,6 +88,38 @@ export default async () => {
     });
   }
 
+  // Prospectos: los que ya contestaron van uno por uno, con el mensaje listo; los demás en una sola alerta.
+  const leads = d.prospectos || [];
+  const verLeads = `${SITE}/panel/prospectos?vista=seguimiento`;
+  const activos = leads.filter((l) => ["Respondió", "Cotización"].includes(l.estado));
+  for (const l of activos) {
+    const texto = mensajeSiguiente(l);
+    const correo = porCorreo(l);
+    await push({
+      title: `💬 Escríbele a ${l.negocio}`,
+      message: `${correo ? `Por correo a ${correo}` : l.contacto && l.contacto !== "WhatsApp del negocio" ? `Con ${l.contacto}` : "Por WhatsApp"} · ${cuando(l.fecha, d.hoy)}\n\n${texto}`,
+      priority: 4,
+      tags: ["speech_balloon"],
+      click: verLeads,
+      actions: [
+        correo ? { action: "view", label: "Abrir panel", url: verLeads } : { action: "view", label: "Mandar WhatsApp", url: `https://wa.me/${l.num}?text=${encodeURIComponent(texto)}` },
+        { action: "http", label: "Ya le escribí", url: markUrl("prospecto", l.id, l.fecha), method: "POST", clear: true },
+      ],
+    });
+  }
+  const recordar = leads.filter((l) => l.estado === "Enviado");
+  const cerrar = leads.filter((l) => l.estado === "Seguimiento");
+  const lista = (l: Lead[]) => l.slice(0, 12).map((x) => `• ${x.negocio}`).join("\n") + (l.length > 12 ? `\ny ${l.length - 12} más` : "");
+  if (recordar.length || cerrar.length)
+    await push({
+      title: `📋 Seguimiento de prospectos: ${recordar.length + cerrar.length}`,
+      message: [recordar.length && `Mándales el recordatorio:\n${lista(recordar)}`, cerrar.length && `Si no contestaron, ciérralos:\n${lista(cerrar)}`].filter(Boolean).join("\n\n"),
+      priority: 3,
+      tags: ["clipboard"],
+      click: verLeads,
+      actions: [{ action: "view", label: "Abrir seguimiento", url: verLeads }],
+    });
+
   // Resumen del día
   const lines: string[] = [];
   if (d.entregas.length) {
@@ -96,7 +132,7 @@ export default async () => {
   if (lines.length)
     await push({ title: "☀️ Tu día en PrimeTech", message: lines.join("\n"), priority: d.tickets_urgentes ? 4 : 3, tags: ["calendar"], click: `${SITE}/panel` });
 
-  return new Response(`Alertas: ${d.pagos.length} pagos, ${d.cobros.length} cobros`);
+  return new Response(`Alertas: ${d.pagos.length} pagos, ${d.cobros.length} cobros, ${leads.length} prospectos`);
 };
 
 export const config = { schedule: "0 14 * * *" };
